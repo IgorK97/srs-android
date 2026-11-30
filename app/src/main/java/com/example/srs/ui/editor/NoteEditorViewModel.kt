@@ -1,0 +1,141 @@
+package com.example.srs.ui.editor
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.srs.di.AppContainer
+import com.example.srs.domain.*
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+enum class SaveOutcome { INVALID, ADDED, UPDATED }
+
+data class EditorUiState(
+    val loading: Boolean = true,
+    val isNew: Boolean = true,
+    val deck: Deck? = null,
+    val decks: List<Deck> = emptyList(),
+    val front: String = "",
+    val ipa: String = "",
+    val back: String = "",
+    val ipaEditable: Boolean = false,
+) {
+    val showIpa: Boolean get() = deck?.isLanguage == true && deck.ipaEnabled
+}
+
+class NoteEditorViewModel(
+    private val c: AppContainer,
+    private val noteId: Long,
+    private val deckId: Long,
+) : ViewModel() {
+
+    private val _state = MutableStateFlow(EditorUiState())
+    val state: StateFlow<EditorUiState> = _state.asStateFlow()
+
+    val languages: List<Lang> get() = c.languageProvider.languages
+
+    private var existing: Note? = null
+    private var ipaJob: Job? = null
+
+    init {
+        viewModelScope.launch {
+            val decks = c.deckRepository.observeDecks().first().map { it.deck }
+            val note = if (noteId > 0) c.noteRepository.getNote(noteId) else null
+            existing = note
+            val deck = decks.firstOrNull { it.id == (note?.deckId ?: deckId) } ?: decks.firstOrNull()
+            _state.value = EditorUiState(
+                loading = false,
+                isNew = note == null,
+                deck = deck,
+                decks = decks,
+                front = note?.front.orEmpty(),
+                ipa = note?.ipa.orEmpty(),
+                back = note?.back.orEmpty(),
+            )
+        }
+    }
+
+    fun onFront(text: String) {
+        _state.update { it.copy(front = text) }
+        scheduleIpa()
+    }
+
+    fun onBack(text: String) = _state.update { it.copy(back = text) }
+    fun onIpa(text: String) = _state.update { it.copy(ipa = text) }
+    fun toggleIpaEdit() = _state.update { it.copy(ipaEditable = !it.ipaEditable) }
+
+    fun selectDeck(deck: Deck) {
+        _state.update { it.copy(deck = deck) }
+        scheduleIpa()
+    }
+
+    fun createDeck(name: String, type: DeckType, lang: Lang?) {
+        viewModelScope.launch {
+            val id = c.deckRepository.createDeck(name, type, lang)
+            val deck = c.deckRepository.getDeck(id) ?: return@launch
+            _state.update { it.copy(deck = deck, decks = it.decks + deck) }
+        }
+    }
+
+    private fun scheduleIpa() {
+        ipaJob?.cancel()
+        val st = _state.value
+        val deck = st.deck ?: return
+        val lang = deck.language ?: return
+        if (!deck.isLanguage || !deck.ipaEnabled || st.ipaEditable) return
+        if (st.front.isBlank()) {
+            _state.update { it.copy(ipa = "") }
+            return
+        }
+        val text = st.front
+        ipaJob = viewModelScope.launch {
+            delay(400)
+            val ipa = c.ipaGenerator.generate(text, lang)
+            _state.update { it.copy(ipa = ipa) }
+        }
+    }
+
+    fun regenerateIpa() {
+        val st = _state.value
+        val lang = st.deck?.language ?: return
+        if (st.front.isBlank()) return
+        viewModelScope.launch {
+            val ipa = c.ipaGenerator.generate(st.front, lang)
+            _state.update { it.copy(ipa = ipa, ipaEditable = false) }
+        }
+    }
+
+    fun speak() {
+        val st = _state.value
+        c.speechPlayer.speak(st.front, st.deck?.language)
+    }
+
+    fun clear() = _state.update { it.copy(front = "", back = "", ipa = "", ipaEditable = false) }
+
+    fun save(onDone: (SaveOutcome) -> Unit) {
+        viewModelScope.launch {
+            val st = _state.value
+            val deck = st.deck ?: return@launch onDone(SaveOutcome.INVALID)
+            if (st.front.isBlank() || st.back.isBlank()) return@launch onDone(SaveOutcome.INVALID)
+            val base = existing
+            val note = (base ?: Note(deckId = deck.id, front = "", back = "")).copy(
+                deckId = deck.id,
+                front = st.front.trim(),
+                back = st.back.trim(),
+                ipa = if (deck.isLanguage) st.ipa.trim() else "",
+            )
+            c.noteRepository.save(note)
+            if (base == null) {
+                clear()
+                onDone(SaveOutcome.ADDED)
+            } else {
+                onDone(SaveOutcome.UPDATED)
+            }
+        }
+    }
+}

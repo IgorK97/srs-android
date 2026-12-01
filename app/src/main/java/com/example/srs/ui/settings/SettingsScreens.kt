@@ -1,3 +1,5 @@
+@file:Suppress("ktlint:standard:no-wildcard-imports")
+
 package com.example.srs.ui.settings
 
 import androidx.compose.foundation.clickable
@@ -24,9 +26,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-class SettingsViewModel(private val c: AppContainer) : ViewModel() {
-    val themeMode: StateFlow<ThemeMode> = c.settingsRepository.themeMode
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ThemeMode.SYSTEM)
+class SettingsViewModel(
+    private val c: AppContainer,
+) : ViewModel() {
+    val themeMode: StateFlow<ThemeMode> =
+        c.settingsRepository.themeMode
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ThemeMode.SYSTEM)
 
     fun setTheme(mode: ThemeMode) {
         viewModelScope.launch { c.settingsRepository.setThemeMode(mode) }
@@ -67,12 +72,16 @@ fun SettingsScreen(onMenu: () -> Unit) {
             HorizontalDivider(color = c.divider)
             Text(
                 "Остальные настройки приложения появятся здесь.",
-                color = c.onSurfaceVariant, modifier = Modifier.padding(16.dp),
+                color = c.onSurfaceVariant,
+                modifier = Modifier.padding(16.dp),
             )
         }
     }
     if (showTheme) {
-        ThemeDialog(mode, { vm.setTheme(it); showTheme = false }, { showTheme = false })
+        ThemeDialog(mode, {
+            vm.setTheme(it)
+            showTheme = false
+        }, { showTheme = false })
     }
 }
 
@@ -90,7 +99,9 @@ fun HelpScreen(onMenu: () -> Unit) {
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text("Как пользоваться", fontWeight = FontWeight.Bold, fontSize = 20.sp)
-            Text("• Нажмите на колоду, чтобы начать повторение. Языковая колода сначала раскрывается — выберите режим «Обычный» или «Язык» и нажмите на неё ещё раз.")
+            Text(
+                "• Нажмите на колоду, чтобы начать повторение. Языковая колода сначала раскрывается — выберите режим «Обычный» или «Язык» и нажмите на неё ещё раз.",
+            )
             Text("• Кнопка «+» создаёт колоду или добавляет карточку.")
             Text("• Долгое нажатие в списке карточек включает режим выбора.")
         }

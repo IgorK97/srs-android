@@ -1,3 +1,5 @@
+@file:Suppress("ktlint:standard:no-wildcard-imports")
+
 package com.example.srs.ui.decks
 
 import androidx.compose.animation.AnimatedVisibility
@@ -28,19 +30,20 @@ import com.example.srs.ui.components.*
 import com.example.srs.ui.theme.Srs
 import kotlinx.coroutines.launch
 
+@Suppress("ktlint:standard:function-naming")
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun DecksScreen(
     onMenu: () -> Unit,
-    onStudy: (deckId: Long, mode: StudyMode) -> Unit,
-    onAddNote: (deckId: Long?) -> Unit,
+    onStudy: (deckId: ByteArray, mode: StudyMode) -> Unit,
+    onAddNote: (deckId: ByteArray?) -> Unit,
 ) {
     val vm = appViewModel { DecksViewModel(it) }
     val decks by vm.decks.collectAsStateWithLifecycle()
     val themeMode by vm.themeMode.collectAsStateWithLifecycle()
     val c = Srs.colors
 
-    var selectedId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var selectedId by rememberSaveable { mutableStateOf<ByteArray?>(null) }
     var fabOpen by rememberSaveable { mutableStateOf(false) }
     var showCreate by remember { mutableStateOf(false) }
     var showTheme by remember { mutableStateOf(false) }

@@ -32,11 +32,11 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun StudyScreen(
-    deckId: Long,
+    deckId: ByteArray,
     mode: StudyMode,
     onMenu: () -> Unit,
     onOpenDeckSettings: (Long) -> Unit,
-    onEditNote: (noteId: Long, deckId: Long) -> Unit,
+    onEditNote: (noteId: ByteArray, deckId: ByteArray) -> Unit,
     onFinished: () -> Unit,
 ) {
     val vm = appViewModel { StudyViewModel(it, deckId, mode) }

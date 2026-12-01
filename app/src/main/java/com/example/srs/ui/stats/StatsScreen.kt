@@ -2,10 +2,10 @@ package com.example.srs.ui.stats
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -32,8 +32,13 @@ import com.example.srs.ui.theme.Srs
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 
-enum class StatsRange(val label: String, val days: Int) {
-    WEEK("Неделя", 7), MONTH("Месяц", 30), ALL("Всё время", 31)
+enum class StatsRange(
+    val label: String,
+    val days: Int,
+) {
+    WEEK("Неделя", 7),
+    MONTH("Месяц", 30),
+    ALL("Всё время", 31),
 }
 
 data class StatsUiState(
@@ -44,22 +49,35 @@ data class StatsUiState(
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class StatsViewModel(private val c: AppContainer, initialDeckId: Long) : ViewModel() {
+class StatsViewModel(
+    private val c: AppContainer,
+    initialDeckId: ByteArray,
+) : ViewModel() {
     private val deckId = MutableStateFlow(initialDeckId)
     private val range = MutableStateFlow(StatsRange.ALL)
 
-    val state: StateFlow<StatsUiState> = combine(
-        c.deckRepository.observeDecks().map { l -> l.map { it.deck } }, deckId, range,
-    ) { decks, id, r -> Triple(decks, id, r) }
-        .flatMapLatest { (decks, id, r) ->
-            val deck = decks.firstOrNull { it.id == id } ?: decks.firstOrNull()
-            if (deck == null) flowOf(StatsUiState(decks = decks, range = r))
-            else c.statsRepository.observe(deck.id).map { StatsUiState(decks, deck, it, r) }
-        }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), StatsUiState())
+    val state: StateFlow<StatsUiState> =
+        combine(
+            c.deckRepository.observeDecks().map { l -> l.map { it.deck } },
+            deckId,
+            range,
+        ) { decks, id, r -> Triple(decks, id, r) }
+            .flatMapLatest { (decks, id, r) ->
+                val deck = decks.firstOrNull { it.id == id } ?: decks.firstOrNull()
+                if (deck == null) {
+                    flowOf(StatsUiState(decks = decks, range = r))
+                } else {
+                    c.statsRepository.observe(deck.id).map { StatsUiState(decks, deck, it, r) }
+                }
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), StatsUiState())
 
-    fun setDeck(id: Long) { deckId.value = id }
-    fun setRange(r: StatsRange) { range.value = r }
+    fun setDeck(id: ByteArray) {
+        deckId.value = id
+    }
+
+    fun setRange(r: StatsRange) {
+        range.value = r
+    }
 }
 
 private val BlueBar = Color(0xFF4F6FA8)
@@ -67,7 +85,10 @@ private val GreenBar = Color(0xFF66A57A)
 private val RedBar = Color(0xFFC00000)
 
 @Composable
-fun StatsScreen(deckId: Long, onMenu: () -> Unit) {
+fun StatsScreen(
+    deckId: ByteArray,
+    onMenu: () -> Unit,
+) {
     val vm = appViewModel { StatsViewModel(it, deckId) }
     val s by vm.state.collectAsStateWithLifecycle()
     val c = Srs.colors
@@ -79,7 +100,8 @@ fun StatsScreen(deckId: Long, onMenu: () -> Unit) {
             SrsTopBar(
                 title = {
                     TitleWithSubtitle(
-                        s.deck?.name ?: "Статистика", dropdown = true,
+                        s.deck?.name ?: "Статистика",
+                        dropdown = true,
                         modifier = Modifier.clickable { pickDeck = true },
                     )
                 },
@@ -100,14 +122,21 @@ fun StatsScreen(deckId: Long, onMenu: () -> Unit) {
         val totalReviews = reviews.sumOf { it.total }
         val addedTotal = added.sum()
 
-        Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp)) {
+        Column(
+            Modifier
+                .padding(padding)
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(16.dp),
+        ) {
             SectionTitle("Количество карточек")
-            val parts = listOf(
-                Triple("Новые", st.newCount, c.newCards),
-                Triple("Закреплённые", st.mature, c.review),
-                Triple("Свежие", st.young, Color(0xFF8BC34A)),
-                Triple("Переучиваемые", st.relearning, c.learning),
-            )
+            val parts =
+                listOf(
+                    Triple("Новые", st.newCount, c.newCards),
+                    Triple("Закреплённые", st.mature, c.review),
+                    Triple("Свежие", st.young, Color(0xFF8BC34A)),
+                    Triple("Переучиваемые", st.relearning, c.learning),
+                )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     parts.forEach { (name, n, color) ->
@@ -140,14 +169,19 @@ fun StatsScreen(deckId: Long, onMenu: () -> Unit) {
             StatLine("Всего:", "$addedTotal ${Fmt.plural(addedTotal, "карточка", "карточки", "карточек")}")
             StatLine("В среднем:", "${if (added.isEmpty()) 0 else addedTotal / added.size} карточек в день")
             Text(
-                "Графики пока строятся на демо-данных.", fontSize = 12.sp,
-                color = c.onSurfaceVariant, modifier = Modifier.padding(top = 16.dp),
+                "Графики пока строятся на демо-данных.",
+                fontSize = 12.sp,
+                color = c.onSurfaceVariant,
+                modifier = Modifier.padding(top = 16.dp),
             )
         }
     }
 
     if (pickDeck) {
-        DeckPickerDialog(s.decks, { vm.setDeck(it.id); pickDeck = false }, { pickDeck = false })
+        DeckPickerDialog(s.decks, {
+            vm.setDeck(it.id)
+            pickDeck = false
+        }, { pickDeck = false })
     }
 }
 
@@ -157,7 +191,10 @@ private fun SectionTitle(text: String) {
 }
 
 @Composable
-private fun StatLine(label: String, value: String) {
+private fun StatLine(
+    label: String,
+    value: String,
+) {
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp)) {
         Text(label, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
         Text(value, modifier = Modifier.weight(1f))
@@ -165,12 +202,17 @@ private fun StatLine(label: String, value: String) {
 }
 
 @Composable
-private fun RangeChips(selected: StatsRange, onSelect: (StatsRange) -> Unit) {
+private fun RangeChips(
+    selected: StatsRange,
+    onSelect: (StatsRange) -> Unit,
+) {
     val c = Srs.colors
     Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         StatsRange.entries.forEach { r ->
             FilterChip(
-                selected = r == selected, onClick = { onSelect(r) }, label = { Text(r.label) },
+                selected = r == selected,
+                onClick = { onSelect(r) },
+                label = { Text(r.label) },
                 colors = FilterChipDefaults.filterChipColors(selectedContainerColor = c.selected, selectedLabelColor = c.onSurface),
             )
         }
@@ -178,7 +220,10 @@ private fun RangeChips(selected: StatsRange, onSelect: (StatsRange) -> Unit) {
 }
 
 @Composable
-private fun Donut(values: List<Pair<Int, Color>>, modifier: Modifier) {
+private fun Donut(
+    values: List<Pair<Int, Color>>,
+    modifier: Modifier,
+) {
     val total = values.sumOf { it.first }.coerceAtLeast(1)
     Canvas(modifier) {
         val stroke = size.minDimension * 0.22f
@@ -186,7 +231,10 @@ private fun Donut(values: List<Pair<Int, Color>>, modifier: Modifier) {
         values.forEach { (v, color) ->
             val sweep = 360f * v / total
             drawArc(
-                color = color, startAngle = start, sweepAngle = sweep, useCenter = false,
+                color = color,
+                startAngle = start,
+                sweepAngle = sweep,
+                useCenter = false,
                 topLeft = Offset(stroke / 2, stroke / 2),
                 size = Size(size.width - stroke, size.height - stroke),
                 style = Stroke(stroke),
@@ -233,7 +281,10 @@ private fun AddedBars(data: List<Int>) {
 }
 
 @Composable
-private fun BarsFrame(top: Int, draw: androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit) {
+private fun BarsFrame(
+    top: Int,
+    draw: androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit,
+) {
     val c = Srs.colors
     Row(Modifier.fillMaxWidth().height(160.dp)) {
         Column(

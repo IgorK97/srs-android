@@ -30,10 +30,9 @@ data class EditorUiState(
 
 class NoteEditorViewModel(
     private val c: AppContainer,
-    private val noteId: Long,
-    private val deckId: Long,
+    private val noteId: ByteArray,
+    private val deckId: ByteArray,
 ) : ViewModel() {
-
     private val _state = MutableStateFlow(EditorUiState())
     val state: StateFlow<EditorUiState> = _state.asStateFlow()
 
@@ -44,19 +43,24 @@ class NoteEditorViewModel(
 
     init {
         viewModelScope.launch {
-            val decks = c.deckRepository.observeDecks().first().map { it.deck }
-            val note = if (noteId > 0) c.noteRepository.getNote(noteId) else null
+            val decks =
+                c.deckRepository
+                    .observeDecks()
+                    .first()
+                    .map { it.deck }
+            val note = if (noteId != null) c.noteRepository.getNote(noteId) else null
             existing = note
             val deck = decks.firstOrNull { it.id == (note?.deckId ?: deckId) } ?: decks.firstOrNull()
-            _state.value = EditorUiState(
-                loading = false,
-                isNew = note == null,
-                deck = deck,
-                decks = decks,
-                front = note?.front.orEmpty(),
-                ipa = note?.ipa.orEmpty(),
-                back = note?.back.orEmpty(),
-            )
+            _state.value =
+                EditorUiState(
+                    loading = false,
+                    isNew = note == null,
+                    deck = deck,
+                    decks = decks,
+                    front = note?.front.orEmpty(),
+                    ipa = note?.ipa.orEmpty(),
+                    back = note?.back.orEmpty(),
+                )
         }
     }
 
@@ -66,7 +70,9 @@ class NoteEditorViewModel(
     }
 
     fun onBack(text: String) = _state.update { it.copy(back = text) }
+
     fun onIpa(text: String) = _state.update { it.copy(ipa = text) }
+
     fun toggleIpaEdit() = _state.update { it.copy(ipaEditable = !it.ipaEditable) }
 
     fun selectDeck(deck: Deck) {
@@ -74,7 +80,11 @@ class NoteEditorViewModel(
         scheduleIpa()
     }
 
-    fun createDeck(name: String, type: DeckType, lang: Lang?) {
+    fun createDeck(
+        name: String,
+        type: DeckType,
+        lang: Lang?,
+    ) {
         viewModelScope.launch {
             val id = c.deckRepository.createDeck(name, type, lang)
             val deck = c.deckRepository.getDeck(id) ?: return@launch
@@ -93,11 +103,12 @@ class NoteEditorViewModel(
             return
         }
         val text = st.front
-        ipaJob = viewModelScope.launch {
-            delay(400)
-            val ipa = c.ipaGenerator.generate(text, lang)
-            _state.update { it.copy(ipa = ipa) }
-        }
+        ipaJob =
+            viewModelScope.launch {
+                delay(400)
+                val ipa = c.ipaGenerator.generate(text, lang)
+                _state.update { it.copy(ipa = ipa) }
+            }
     }
 
     fun regenerateIpa() {
@@ -123,12 +134,13 @@ class NoteEditorViewModel(
             val deck = st.deck ?: return@launch onDone(SaveOutcome.INVALID)
             if (st.front.isBlank() || st.back.isBlank()) return@launch onDone(SaveOutcome.INVALID)
             val base = existing
-            val note = (base ?: Note(deckId = deck.id, front = "", back = "")).copy(
-                deckId = deck.id,
-                front = st.front.trim(),
-                back = st.back.trim(),
-                ipa = if (deck.isLanguage) st.ipa.trim() else "",
-            )
+            val note =
+                (base ?: Note(deckId = deck.id, front = "", back = "")).copy(
+                    deckId = deck.id,
+                    front = st.front.trim(),
+                    back = st.back.trim(),
+                    ipa = if (deck.isLanguage) st.ipa.trim() else "",
+                )
             c.noteRepository.save(note)
             if (base == null) {
                 clear()

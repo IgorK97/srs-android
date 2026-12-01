@@ -12,9 +12,19 @@ object Routes {
     const val SETTINGS = "settings"
     const val HELP = "help"
 
-    fun study(deckId: Long, mode: StudyMode) = "study/$deckId/${mode.name}"
-    fun cards(deckId: Long = -1) = "cards?deckId=$deckId"
-    fun editor(noteId: Long = -1, deckId: Long = -1) = "editor?noteId=$noteId&deckId=$deckId"
-    fun deckSettings(deckId: Long) = "deckSettings/$deckId"
-    fun stats(deckId: Long = -1) = "stats?deckId=$deckId"
+    fun study(
+        deckId: ByteArray,
+        mode: StudyMode,
+    ) = "study/$deckId/${mode.name}"
+
+    fun cards(deckId: ByteArray) = "cards?deckId=$deckId"
+
+    fun editor(
+        noteId: ByteArray,
+        deckId: ByteArray,
+    ) = "editor?noteId=$noteId&deckId=$deckId"
+
+    fun deckSettings(deckId: ByteArray) = "deckSettings/$deckId"
+
+    fun stats(deckId: ByteArray) = "stats?deckId=$deckId"
 }

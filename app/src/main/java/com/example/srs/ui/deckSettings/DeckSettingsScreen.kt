@@ -1,3 +1,5 @@
+@file:Suppress("ktlint:standard:no-wildcard-imports")
+
 package com.example.srs.ui.deckSettings
 
 import androidx.compose.foundation.background
@@ -27,7 +29,11 @@ import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 @Composable
-fun DeckSettingsScreen(deckId: Long, onBack: () -> Unit, onDeleted: () -> Unit) {
+fun DeckSettingsScreen(
+    deckId: Long,
+    onBack: () -> Unit,
+    onDeleted: () -> Unit,
+) {
     val vm = appViewModel { DeckSettingsViewModel(it, deckId) }
     val deck by vm.deck.collectAsStateWithLifecycle()
     val c = Srs.colors
@@ -60,19 +66,24 @@ fun DeckSettingsScreen(deckId: Long, onBack: () -> Unit, onDeleted: () -> Unit) 
         Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState())) {
             SectionHeader("Основное")
             OutlinedTextField(
-                value = d.name, onValueChange = { v -> vm.edit { it.copy(name = v) } },
-                label = { Text("Название") }, singleLine = true,
+                value = d.name,
+                onValueChange = { v -> vm.edit { it.copy(name = v) } },
+                label = { Text("Название") },
+                singleLine = true,
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
             )
             Text(
-                "Тип колоды", color = c.onSurfaceVariant, fontSize = 14.sp,
+                "Тип колоды",
+                color = c.onSurfaceVariant,
+                fontSize = 14.sp,
                 modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 6.dp),
             )
             SegmentedToggle(
-                options = listOf(
-                    SegmentOption("Обычная", Icons.Default.Style),
-                    SegmentOption("Языковая", Icons.Default.Language),
-                ),
+                options =
+                    listOf(
+                        SegmentOption("Обычная", Icons.Default.Style),
+                        SegmentOption("Языковая", Icons.Default.Language),
+                    ),
                 selectedIndex = if (d.type == DeckType.REGULAR) 0 else 1,
                 onSelect = { vm.setType(if (it == 0) DeckType.REGULAR else DeckType.LANGUAGE) },
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(48.dp),
@@ -136,7 +147,9 @@ fun DeckSettingsScreen(deckId: Long, onBack: () -> Unit, onDeleted: () -> Unit) 
             }
             Text(
                 "Чем выше, тем надёжнее запоминание и тем больше повторений.",
-                fontSize = 13.sp, color = c.onSurfaceVariant, modifier = Modifier.padding(16.dp),
+                fontSize = 13.sp,
+                color = c.onSurfaceVariant,
+                modifier = Modifier.padding(16.dp),
             )
 
             SectionHeader("Действия")
@@ -153,28 +166,46 @@ fun DeckSettingsScreen(deckId: Long, onBack: () -> Unit, onDeleted: () -> Unit) 
         LanguagePickerDialog(
             languages = vm.languages,
             selected = deck?.language,
-            onSelect = { l -> vm.edit { it.copy(language = l) }; pickLang = false },
+            onSelect = { l ->
+                vm.edit { it.copy(language = l) }
+                pickLang = false
+            },
             onDismiss = { pickLang = false },
         )
     }
     if (confirmReset) {
         ConfirmDialog(
-            "Сбросить прогресс?", "Все карточки колоды станут новыми.", "Сбросить",
-            onConfirm = { vm.resetProgress(); confirmReset = false },
+            "Сбросить прогресс?",
+            "Все карточки колоды станут новыми.",
+            "Сбросить",
+            onConfirm = {
+                vm.resetProgress()
+                confirmReset = false
+            },
             onDismiss = { confirmReset = false },
         )
     }
     if (confirmDelete) {
         ConfirmDialog(
-            "Удалить колоду?", "Колода и все её карточки будут удалены без возможности восстановления.", "Удалить",
-            onConfirm = { confirmDelete = false; vm.delete(onDeleted) },
+            "Удалить колоду?",
+            "Колода и все её карточки будут удалены без возможности восстановления.",
+            "Удалить",
+            onConfirm = {
+                confirmDelete = false
+                vm.delete(onDeleted)
+            },
             onDismiss = { confirmDelete = false },
         )
     }
 }
 
 @Composable
-private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+private fun SwitchRow(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    onChange: (Boolean) -> Unit,
+) {
     val c = Srs.colors
     Row(
         Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(horizontal = 16.dp, vertical = 10.dp),
@@ -189,7 +220,12 @@ private fun SwitchRow(title: String, subtitle: String, checked: Boolean, onChang
 }
 
 @Composable
-private fun ActionRow(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, color: androidx.compose.ui.graphics.Color, onClick: () -> Unit) {
+private fun ActionRow(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    color: androidx.compose.ui.graphics.Color,
+    onClick: () -> Unit,
+) {
     Row(
         Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -201,7 +237,14 @@ private fun ActionRow(icon: androidx.compose.ui.graphics.vector.ImageVector, lab
 }
 
 @Composable
-private fun StepperRow(title: String, value: Int, step: Int, min: Int, max: Int, onChange: (Int) -> Unit) {
+private fun StepperRow(
+    title: String,
+    value: Int,
+    step: Int,
+    min: Int,
+    max: Int,
+    onChange: (Int) -> Unit,
+) {
     val c = Srs.colors
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(title, fontSize = 18.sp, modifier = Modifier.weight(1f))

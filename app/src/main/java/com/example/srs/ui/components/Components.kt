@@ -1,3 +1,5 @@
+@file:Suppress("ktlint:standard:no-wildcard-imports")
+
 package com.example.srs.ui.components
 
 import androidx.compose.foundation.background
@@ -65,6 +67,7 @@ fun BackButton(onClick: () -> Unit) {
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun TitleWithSubtitle(
     title: String,

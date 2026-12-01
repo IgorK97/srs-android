@@ -1,3 +1,5 @@
+@file:Suppress("ktlint:standard:no-wildcard-imports")
+
 package com.example.srs.ui.cards
 
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -33,10 +35,10 @@ import com.example.srs.ui.theme.Srs
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun CardListScreen(
-    deckId: Long,
+    deckId: ByteArray,
     onMenu: () -> Unit,
-    onAddNote: (deckId: Long) -> Unit,
-    onEditNote: (noteId: Long, deckId: Long) -> Unit,
+    onAddNote: (deckId: ByteArray) -> Unit,
+    onEditNote: (noteId: ByteArray, deckId: ByteArray) -> Unit,
 ) {
     val vm = appViewModel { CardListViewModel(it, deckId) }
     val s by vm.state.collectAsStateWithLifecycle()
@@ -55,86 +57,97 @@ fun CardListScreen(
         snackbarHost = { SnackbarHost(snack) },
         topBar = {
             when {
-                selecting -> SrsTopBar(
-                    title = { Text("Выбрано: ${s.selected.size}", fontWeight = FontWeight.Bold) },
-                    navigationIcon = {
-                        IconButton(onClick = { vm.clearSelection() }) { Icon(Icons.Default.Close, "Отмена") }
-                    },
-                    actions = {
-                        IconButton(onClick = { moveDialog = true }) { Icon(Icons.Default.Folder, "Переместить") }
-                        IconButton(onClick = { vm.rescheduleSelected() }) {
-                            Icon(Icons.Default.Schedule, "Повторить сегодня")
-                        }
-                        if (deck?.isLanguage == true) {
-                            IconButton(onClick = { vm.generateIpaForSelected() }) {
-                                Text("IPA", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                selecting -> {
+                    SrsTopBar(
+                        title = { Text("Выбрано: ${s.selected.size}", fontWeight = FontWeight.Bold) },
+                        navigationIcon = {
+                            IconButton(onClick = { vm.clearSelection() }) { Icon(Icons.Default.Close, "Отмена") }
+                        },
+                        actions = {
+                            IconButton(onClick = { moveDialog = true }) { Icon(Icons.Default.Folder, "Переместить") }
+                            IconButton(onClick = { vm.rescheduleSelected() }) {
+                                Icon(Icons.Default.Schedule, "Повторить сегодня")
                             }
-                        }
-                        IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Default.Delete, "Удалить") }
-                    },
-                )
-
-                s.searching -> SrsTopBar(
-                    title = {
-                        TextField(
-                            value = s.query, onValueChange = vm::setQuery, singleLine = true,
-                            placeholder = { Text("Поиск") },
-                            colors = TextFieldDefaults.colors(
-                                focusedContainerColor = Color.Transparent,
-                                unfocusedContainerColor = Color.Transparent,
-                                focusedIndicatorColor = Color.Transparent,
-                                unfocusedIndicatorColor = Color.Transparent,
-                                focusedTextColor = Color.White,
-                                unfocusedTextColor = Color.White,
-                                cursorColor = Color.White,
-                                focusedPlaceholderColor = Color.White.copy(alpha = 0.7f),
-                                unfocusedPlaceholderColor = Color.White.copy(alpha = 0.7f),
-                            ),
-                        )
-                    },
-                    navigationIcon = { BackButton { vm.setSearching(false) } },
-                )
-
-                else -> SrsTopBar(
-                    title = {
-                        val notesWord = Fmt.plural(s.total, "заметка", "заметки", "заметок")
-                        val cards = if (deck?.isLanguage == true) s.total * 2 else s.total
-                        val cardsWord = Fmt.plural(cards, "карточка", "карточки", "карточек")
-                        TitleWithSubtitle(
-                            title = deck?.name ?: "Нет колод",
-                            subtitle = "${s.total} $notesWord · $cards $cardsWord",
-                            badge = deck?.language?.tag,
-                            dropdown = true,
-                            modifier = Modifier.clickable { pickDeck = true },
-                        )
-                    },
-                    navigationIcon = { MenuButton(onMenu) },
-                    actions = {
-                        IconButton(onClick = { deck?.let { onAddNote(it.id) } }) {
-                            Icon(Icons.Default.Add, "Добавить")
-                        }
-                        IconButton(onClick = { vm.setSearching(true) }) { Icon(Icons.Default.Search, "Поиск") }
-                        Box {
-                            IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.MoreVert, "Ещё") }
-                            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                                DropdownMenuItem(
-                                    text = { Text("Выбрать все") },
-                                    onClick = {
-                                        menuOpen = false
-                                        s.notes.forEach { if (it.id !in s.selected) vm.toggleSelect(it.id) }
-                                    },
-                                )
+                            if (deck?.isLanguage == true) {
+                                IconButton(onClick = { vm.generateIpaForSelected() }) {
+                                    Text("IPA", fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                                }
                             }
-                        }
-                    },
-                )
+                            IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Default.Delete, "Удалить") }
+                        },
+                    )
+                }
+
+                s.searching -> {
+                    SrsTopBar(
+                        title = {
+                            TextField(
+                                value = s.query,
+                                onValueChange = vm::setQuery,
+                                singleLine = true,
+                                placeholder = { Text("Поиск") },
+                                colors =
+                                    TextFieldDefaults.colors(
+                                        focusedContainerColor = Color.Transparent,
+                                        unfocusedContainerColor = Color.Transparent,
+                                        focusedIndicatorColor = Color.Transparent,
+                                        unfocusedIndicatorColor = Color.Transparent,
+                                        focusedTextColor = Color.White,
+                                        unfocusedTextColor = Color.White,
+                                        cursorColor = Color.White,
+                                        focusedPlaceholderColor = Color.White.copy(alpha = 0.7f),
+                                        unfocusedPlaceholderColor = Color.White.copy(alpha = 0.7f),
+                                    ),
+                            )
+                        },
+                        navigationIcon = { BackButton { vm.setSearching(false) } },
+                    )
+                }
+
+                else -> {
+                    SrsTopBar(
+                        title = {
+                            val notesWord = Fmt.plural(s.total, "заметка", "заметки", "заметок")
+                            val cards = if (deck?.isLanguage == true) s.total * 2 else s.total
+                            val cardsWord = Fmt.plural(cards, "карточка", "карточки", "карточек")
+                            TitleWithSubtitle(
+                                title = deck?.name ?: "Нет колод",
+                                subtitle = "${s.total} $notesWord · $cards $cardsWord",
+                                badge = deck?.language?.tag,
+                                dropdown = true,
+                                modifier = Modifier.clickable { pickDeck = true },
+                            )
+                        },
+                        navigationIcon = { MenuButton(onMenu) },
+                        actions = {
+                            IconButton(onClick = { deck?.let { onAddNote(it.id) } }) {
+                                Icon(Icons.Default.Add, "Добавить")
+                            }
+                            IconButton(onClick = { vm.setSearching(true) }) { Icon(Icons.Default.Search, "Поиск") }
+                            Box {
+                                IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.MoreVert, "Ещё") }
+                                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                                    DropdownMenuItem(
+                                        text = { Text("Выбрать все") },
+                                        onClick = {
+                                            menuOpen = false
+                                            s.notes.forEach { if (it.id !in s.selected) vm.toggleSelect(it.id) }
+                                        },
+                                    )
+                                }
+                            }
+                        },
+                    )
+                }
             }
         },
     ) { padding ->
         LazyColumn(Modifier.padding(padding).fillMaxSize()) {
             item {
                 Row(
-                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
+                    Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
                         .padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -145,10 +158,11 @@ fun CardListScreen(
                             selected = s.filter == f,
                             onClick = { vm.setFilter(f) },
                             label = { Text(f.label) },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = c.selected,
-                                selectedLabelColor = c.onSurface,
-                            ),
+                            colors =
+                                FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = c.selected,
+                                    selectedLabelColor = c.onSurface,
+                                ),
                         )
                     }
                     IconButton(onClick = { vm.toggleSort() }) {
@@ -160,7 +174,9 @@ fun CardListScreen(
             if (s.notes.isEmpty()) {
                 item {
                     Text(
-                        "Здесь пока пусто", color = c.onSurfaceVariant, textAlign = TextAlign.Center,
+                        "Здесь пока пусто",
+                        color = c.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth().padding(48.dp),
                     )
                 }
@@ -183,14 +199,20 @@ fun CardListScreen(
     if (pickDeck) {
         DeckPickerDialog(
             decks = s.decks,
-            onPick = { vm.setDeck(it.id); pickDeck = false },
+            onPick = {
+                vm.setDeck(it.id)
+                pickDeck = false
+            },
             onDismiss = { pickDeck = false },
         )
     }
     if (moveDialog) {
         DeckPickerDialog(
             decks = s.decks.filter { it.id != deck?.id },
-            onPick = { vm.moveSelected(it.id); moveDialog = false },
+            onPick = {
+                vm.moveSelected(it.id)
+                moveDialog = false
+            },
             onDismiss = { moveDialog = false },
         )
     }
@@ -199,7 +221,10 @@ fun CardListScreen(
             title = "Удалить записи?",
             text = "Будет удалено: ${s.selected.size}. Это действие нельзя отменить.",
             confirmLabel = "Удалить",
-            onConfirm = { vm.deleteSelected(); confirmDelete = false },
+            onConfirm = {
+                vm.deleteSelected()
+                confirmDelete = false
+            },
             onDismiss = { confirmDelete = false },
         )
     }
@@ -217,19 +242,22 @@ private fun NoteRow(
 ) {
     val c = Srs.colors
     val overdue = Fmt.isOverdue(note, now)
-    val dot = when {
-        note.state == NoteState.NEW -> c.newCards
-        overdue -> c.learning
-        note.state == NoteState.LEARNING -> OrangeDot
-        else -> c.review
-    }
-    val dueColor = when {
-        note.state == NoteState.NEW -> c.newCards
-        overdue -> c.learning
-        else -> c.onSurfaceVariant
-    }
+    val dot =
+        when {
+            note.state == NoteState.NEW -> c.newCards
+            overdue -> c.learning
+            note.state == NoteState.LEARNING -> OrangeDot
+            else -> c.review
+        }
+    val dueColor =
+        when {
+            note.state == NoteState.NEW -> c.newCards
+            overdue -> c.learning
+            else -> c.onSurfaceVariant
+        }
     Row(
-        Modifier.fillMaxWidth()
+        Modifier
+            .fillMaxWidth()
             .background(if (selected) c.selected else c.background)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -251,8 +279,11 @@ private fun NoteRow(
         }
         Spacer(Modifier.width(8.dp))
         Text(
-            Fmt.dueLabel(note, now), color = dueColor, fontSize = 14.sp,
-            textAlign = TextAlign.End, modifier = Modifier.widthIn(max = 110.dp),
+            Fmt.dueLabel(note, now),
+            color = dueColor,
+            fontSize = 14.sp,
+            textAlign = TextAlign.End,
+            modifier = Modifier.widthIn(max = 110.dp),
         )
     }
     HorizontalDivider(color = c.divider)

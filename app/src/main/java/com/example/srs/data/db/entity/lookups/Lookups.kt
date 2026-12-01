@@ -61,7 +61,7 @@ object EntityTypeIds {
 
 /** USN (update sequence number): -1 = «изменено локально, ещё не синхронизировано». */
 object Usn {
-    const val PENDING = -1
+    const val PENDING: Long = -1
 }
 
 /** Поле Note.fields хранит значения полей через этот разделитель (U+001F, как в Anki). */

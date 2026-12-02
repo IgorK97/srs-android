@@ -1,3 +1,5 @@
+@file:Suppress("ktlint:standard:no-wildcard-imports")
+
 package com.example.srs.ui.deckSettings
 
 import androidx.lifecycle.ViewModel

@@ -106,7 +106,7 @@ fun DecksScreen(
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 120.dp)) {
                 items(decks, key = { it.deck.id }) { item ->
                     val deck = item.deck
-                    val selected = deck.id == selectedId
+                    val selected = deck.id.contentEquals(selectedId)
                     DeckRow(
                         item = item,
                         selected = selected,
@@ -171,6 +171,7 @@ fun DecksScreen(
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 private fun MiniFab(
     icon: ImageVector,
@@ -186,6 +187,7 @@ private fun MiniFab(
     ) { Icon(icon, description) }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun DeckRow(

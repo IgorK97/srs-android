@@ -1,3 +1,5 @@
+@file:Suppress("ktlint:standard:no-wildcard-imports")
+
 package com.example.srs.ui.editor
 
 import androidx.lifecycle.ViewModel
@@ -50,7 +52,7 @@ class NoteEditorViewModel(
                     .map { it.deck }
             val note = if (noteId != null) c.noteRepository.getNote(noteId) else null
             existing = note
-            val deck = decks.firstOrNull { it.id == (note?.deckId ?: deckId) } ?: decks.firstOrNull()
+            val deck = decks.firstOrNull { it.id.contentEquals((note?.deckId ?: deckId)) } ?: decks.firstOrNull()
             _state.value =
                 EditorUiState(
                     loading = false,

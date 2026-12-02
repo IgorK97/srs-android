@@ -1,3 +1,5 @@
+@file:Suppress("ktlint:standard:no-wildcard-imports")
+
 package com.example.srs.ui.cards
 
 import androidx.lifecycle.ViewModel
@@ -79,7 +81,7 @@ class CardListViewModel(
             params,
         ) { decks, p -> decks to p }
             .flatMapLatest { (decks, p) ->
-                val deck = decks.firstOrNull { it.id == p.deckId } ?: decks.firstOrNull()
+                val deck = decks.firstOrNull { it.id.contentEquals(p.deckId) } ?: decks.firstOrNull()
                 if (deck == null) {
                     flowOf(CardListUiState(decks = decks))
                 } else {

@@ -28,9 +28,10 @@ import com.example.srs.ui.theme.Srs
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun DeckSettingsScreen(
-    deckId: Long,
+    deckId: ByteArray,
     onBack: () -> Unit,
     onDeleted: () -> Unit,
 ) {
@@ -199,6 +200,7 @@ fun DeckSettingsScreen(
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 private fun SwitchRow(
     title: String,
@@ -219,6 +221,7 @@ private fun SwitchRow(
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 private fun ActionRow(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
@@ -236,6 +239,7 @@ private fun ActionRow(
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 private fun StepperRow(
     title: String,

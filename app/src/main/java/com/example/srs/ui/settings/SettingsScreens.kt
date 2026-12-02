@@ -38,6 +38,7 @@ class SettingsViewModel(
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun SettingsScreen(onMenu: () -> Unit) {
     val vm = appViewModel { SettingsViewModel(it) }
@@ -85,6 +86,7 @@ fun SettingsScreen(onMenu: () -> Unit) {
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun HelpScreen(onMenu: () -> Unit) {
     val c = Srs.colors

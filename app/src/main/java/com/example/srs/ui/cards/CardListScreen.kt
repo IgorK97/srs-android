@@ -32,6 +32,7 @@ import com.example.srs.ui.components.*
 import com.example.srs.ui.theme.OrangeDot
 import com.example.srs.ui.theme.Srs
 
+@Suppress("ktlint:standard:function-naming")
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun CardListScreen(
@@ -208,7 +209,7 @@ fun CardListScreen(
     }
     if (moveDialog) {
         DeckPickerDialog(
-            decks = s.decks.filter { it.id != deck?.id },
+            decks = s.decks.filter { !it.id.contentEquals(deck?.id) },
             onPick = {
                 vm.moveSelected(it.id)
                 moveDialog = false
@@ -230,6 +231,7 @@ fun CardListScreen(
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun NoteRow(

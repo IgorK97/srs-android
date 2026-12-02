@@ -1,3 +1,5 @@
+@file:Suppress("ktlint:standard:no-wildcard-imports")
+
 package com.example.srs.ui.stats
 
 import androidx.compose.foundation.Canvas
@@ -84,6 +86,7 @@ private val BlueBar = Color(0xFF4F6FA8)
 private val GreenBar = Color(0xFF66A57A)
 private val RedBar = Color(0xFFC00000)
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun StatsScreen(
     deckId: ByteArray,
@@ -185,11 +188,13 @@ fun StatsScreen(
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 private fun SectionTitle(text: String) {
     Text(text, fontWeight = FontWeight.Bold, fontSize = 18.sp, modifier = Modifier.padding(top = 20.dp, bottom = 10.dp))
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 private fun StatLine(
     label: String,
@@ -201,6 +206,7 @@ private fun StatLine(
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 private fun RangeChips(
     selected: StatsRange,
@@ -219,6 +225,7 @@ private fun RangeChips(
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 private fun Donut(
     values: List<Pair<Int, Color>>,
@@ -246,6 +253,7 @@ private fun Donut(
 
 private fun niceMax(max: Int): Int = (((max.coerceAtLeast(1)) + 39) / 40) * 40
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 private fun StackedBars(data: List<DayReviews>) {
     val c = Srs.colors
@@ -266,6 +274,7 @@ private fun StackedBars(data: List<DayReviews>) {
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 private fun AddedBars(data: List<Int>) {
     val top = niceMax(data.maxOrNull() ?: 1)
@@ -280,6 +289,7 @@ private fun AddedBars(data: List<Int>) {
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 private fun BarsFrame(
     top: Int,

@@ -22,10 +22,11 @@ import com.example.srs.ui.components.*
 import com.example.srs.ui.theme.Srs
 import kotlinx.coroutines.launch
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun NoteEditorScreen(
-    noteId: Long,
-    deckId: Long,
+    noteId: ByteArray,
+    deckId: ByteArray,
     onBack: () -> Unit,
 ) {
     val vm = appViewModel { NoteEditorViewModel(it, noteId, deckId) }
@@ -164,6 +165,7 @@ fun NoteEditorScreen(
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 private fun FieldBlock(
     label: String,

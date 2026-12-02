@@ -33,6 +33,7 @@ data class SegmentOption(
     val icon: ImageVector,
 )
 
+@Suppress("ktlint:standard:function-naming")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SrsTopBar(
@@ -55,11 +56,13 @@ fun SrsTopBar(
     )
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun MenuButton(onClick: () -> Unit) {
     IconButton(onClick = onClick) { Icon(Icons.Default.Menu, contentDescription = "Меню") }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun BackButton(onClick: () -> Unit) {
     IconButton(onClick = onClick) {
@@ -98,6 +101,7 @@ fun TitleWithSubtitle(
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun CountsRow(
     counts: DeckCounts,
@@ -120,6 +124,7 @@ fun CountsRow(
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun LanguageBadge(
     tag: String,
@@ -135,6 +140,7 @@ fun LanguageBadge(
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun SegmentedToggle(
     options: List<SegmentOption>,
@@ -170,6 +176,7 @@ fun SegmentedToggle(
 }
 
 /** Поле-«выпадашка»: подпись + значение, по клику — любое действие. */
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun PickerField(
     label: String,
@@ -194,6 +201,7 @@ fun PickerField(
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun LanguagePickerDialog(
     languages: List<Lang>,
@@ -250,6 +258,7 @@ fun LanguagePickerDialog(
     )
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun CreateDeckDialog(
     languages: List<Lang>,
@@ -325,6 +334,7 @@ fun CreateDeckDialog(
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun DeckPickerDialog(
     decks: List<Deck>,
@@ -364,6 +374,7 @@ fun DeckPickerDialog(
     )
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun ThemeDialog(
     current: ThemeMode,
@@ -402,6 +413,7 @@ fun ThemeDialog(
     )
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun ConfirmDialog(
     title: String,
@@ -424,6 +436,7 @@ fun ConfirmDialog(
     )
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun SectionHeader(
     text: String,

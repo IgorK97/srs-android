@@ -50,7 +50,7 @@ class NoteEditorViewModel(
                     .observeDecks()
                     .first()
                     .map { it.deck }
-            val note = if (noteId != null) c.noteRepository.getNote(noteId) else null
+            val note = if (noteId.isNotEmpty()) c.noteRepository.getNote(noteId) else null
             existing = note
             val deck = decks.firstOrNull { it.id.contentEquals((note?.deckId ?: deckId)) } ?: decks.firstOrNull()
             _state.value =

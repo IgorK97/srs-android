@@ -29,6 +29,7 @@ import com.example.srs.di.appViewModel
 import com.example.srs.domain.*
 import com.example.srs.ui.Fmt
 import com.example.srs.ui.components.*
+import com.example.srs.ui.navigation.toRouteId
 import com.example.srs.ui.theme.OrangeDot
 import com.example.srs.ui.theme.Srs
 
@@ -132,7 +133,7 @@ fun CardListScreen(
                                         text = { Text("Выбрать все") },
                                         onClick = {
                                             menuOpen = false
-                                            s.notes.forEach { if (it.id !in s.selected) vm.toggleSelect(it.id) }
+                                            s.notes.forEach { if (it.id.toRouteId() !in s.selected) vm.toggleSelect(it.id.toRouteId()) }
                                         },
                                     )
                                 }
@@ -182,16 +183,16 @@ fun CardListScreen(
                     )
                 }
             }
-            items(s.notes, key = { it.id }) { note ->
+            items(s.notes, key = { it.id.toRouteId() }) { note ->
                 NoteRow(
                     note = note,
                     now = now,
                     selecting = selecting,
-                    selected = note.id in s.selected,
+                    selected = note.id.toRouteId() in s.selected,
                     onClick = {
-                        if (selecting) vm.toggleSelect(note.id) else onEditNote(note.id, note.deckId)
+                        if (selecting) vm.toggleSelect(note.id.toRouteId()) else onEditNote(note.id, note.deckId)
                     },
-                    onLongClick = { vm.toggleSelect(note.id) },
+                    onLongClick = { vm.toggleSelect(note.id.toRouteId()) },
                 )
             }
         }

@@ -65,7 +65,7 @@ class StatsViewModel(
             range,
         ) { decks, id, r -> Triple(decks, id, r) }
             .flatMapLatest { (decks, id, r) ->
-                val deck = decks.firstOrNull { it.id == id } ?: decks.firstOrNull()
+                val deck = decks.firstOrNull { it.id.contentEquals(id) } ?: decks.firstOrNull()
                 if (deck == null) {
                     flowOf(StatsUiState(decks = decks, range = r))
                 } else {

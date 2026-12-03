@@ -30,7 +30,7 @@ data class CardListUiState(
     val sort: NoteSort = NoteSort.ALPHA,
     val query: String = "",
     val searching: Boolean = false,
-    val selected: Set<ByteArray> = emptySet(),
+    val selected: Set<String> = emptySet(),
 )
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -44,7 +44,7 @@ class CardListViewModel(
         val sort: NoteSort = NoteSort.ALPHA,
         val query: String = "",
         val searching: Boolean = false,
-        val selected: Set<ByteArray> = emptySet(),
+        val selected: Set<String> = emptySet(),
     ) {
         override fun equals(other: Any?): Boolean {
             if (this === other) return true
@@ -143,7 +143,7 @@ class CardListViewModel(
 
     fun clearSelection() = params.update { it.copy(selected = emptySet()) }
 
-    fun toggleSelect(id: ByteArray) =
+    fun toggleSelect(id: String) =
         params.update {
             it.copy(selected = if (id in it.selected) it.selected - id else it.selected + id)
         }
@@ -151,7 +151,8 @@ class CardListViewModel(
     fun deleteSelected() {
         val ids = params.value.selected
         viewModelScope.launch {
-            c.noteRepository.delete(ids)
+            val byteArrayIds = ids.map { it.toByteArray() }.toSet()
+            c.noteRepository.delete(byteArrayIds)
             clearSelection()
         }
     }
@@ -159,7 +160,8 @@ class CardListViewModel(
     fun moveSelected(deckId: ByteArray) {
         val ids = params.value.selected
         viewModelScope.launch {
-            c.noteRepository.move(ids, deckId)
+            val byteArrayIds = ids.map { it.toByteArray() }.toSet()
+            c.noteRepository.move(byteArrayIds, deckId)
             clearSelection()
         }
     }
@@ -167,7 +169,8 @@ class CardListViewModel(
     fun rescheduleSelected() {
         val ids = params.value.selected
         viewModelScope.launch {
-            c.noteRepository.rescheduleToNow(ids)
+            val byteArrayIds = ids.map { it.toByteArray() }.toSet()
+            c.noteRepository.rescheduleToNow(byteArrayIds)
             clearSelection()
         }
     }
@@ -177,7 +180,8 @@ class CardListViewModel(
         val lang = state.value.deck?.language ?: return
         viewModelScope.launch {
             ids.forEach { id ->
-                val note = c.noteRepository.getNote(id) ?: return@forEach
+                val byteId = id.toByteArray()
+                val note = c.noteRepository.getNote(byteId) ?: return@forEach
                 c.noteRepository.save(note.copy(ipa = c.ipaGenerator.generate(note.front, lang)))
             }
             clearSelection()

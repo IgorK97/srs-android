@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.srs.domain.*
+import com.example.srs.ui.navigation.toRouteId
 import com.example.srs.ui.theme.Srs
 
 data class SegmentOption(
@@ -348,7 +349,7 @@ fun DeckPickerDialog(
         title = { Text("Выбрать колоду") },
         text = {
             LazyColumn {
-                items(decks, key = { it.id }) { deck ->
+                items(decks, key = { it.id.toRouteId() }) { deck ->
                     Row(
                         Modifier.fillMaxWidth().clickable { onPick(deck) }.padding(vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically,

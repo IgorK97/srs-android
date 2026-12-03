@@ -61,7 +61,8 @@ private val drawerRoutes =
 private fun idArg(name: String) =
     navArgument(name) {
         type = NavType.StringType
-        defaultValue = NO_ID
+        nullable = true
+        defaultValue = null
     }
 
 @Suppress("ktlint:standard:function-naming")
@@ -108,7 +109,7 @@ fun AppNav() {
                         navArgument("mode") { type = NavType.StringType },
                     ),
             ) { e ->
-                val deckId = e.arguments?.getByteArray("deckId") ?: NO_ID
+                val deckId = e.arguments?.getString("deckId").toIdBytes()
                 val mode = StudyMode.valueOf(e.arguments?.getString("mode") ?: StudyMode.NORMAL.name)
                 StudyScreen(
                     deckId = deckId,
@@ -122,7 +123,7 @@ fun AppNav() {
 
             composable(Routes.CARDS, arguments = listOf(idArg("deckId"))) { e ->
                 CardListScreen(
-                    deckId = e.arguments?.getByteArray("deckId") ?: NO_ID,
+                    deckId = e.arguments?.getString("deckId").toIdBytes(),
                     onMenu = openDrawer,
                     onAddNote = { id -> nav.navigate(Routes.editor(ByteArray(0.toInt()), deckId = id)) },
                     onEditNote = { noteId, dId -> nav.navigate(Routes.editor(noteId, dId)) },
@@ -131,22 +132,22 @@ fun AppNav() {
 
             composable(Routes.EDITOR, arguments = listOf(idArg("noteId"), idArg("deckId"))) { e ->
                 NoteEditorScreen(
-                    noteId = e.arguments?.getByteArray("noteId") ?: NO_ID,
-                    deckId = e.arguments?.getByteArray("deckId") ?: NO_ID,
+                    noteId = e.arguments?.getString("noteId").toIdBytes(),
+                    deckId = e.arguments?.getString("deckId").toIdBytes(),
                     onBack = { nav.popBackStack() },
                 )
             }
 
             composable(Routes.DECK_SETTINGS, arguments = listOf(idArg("deckId"))) { e ->
                 DeckSettingsScreen(
-                    deckId = e.arguments?.getByteArray("deckId") ?: NO_ID,
+                    deckId = e.arguments?.getString("deckId").toIdBytes(),
                     onBack = { nav.popBackStack() },
                     onDeleted = { nav.popBackStack(Routes.DECKS, inclusive = false) },
                 )
             }
 
             composable(Routes.STATS, arguments = listOf(idArg("deckId"))) { e ->
-                StatsScreen(deckId = e.arguments?.getByteArray("deckId") ?: NO_ID, onMenu = openDrawer)
+                StatsScreen(deckId = e.arguments?.getString("deckId").toIdBytes(), onMenu = openDrawer)
             }
 
             composable(Routes.SETTINGS) { SettingsScreen(onMenu = openDrawer) }

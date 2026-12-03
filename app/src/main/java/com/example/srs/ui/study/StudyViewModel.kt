@@ -128,7 +128,7 @@ class StudyViewModel(
         val prev = history.removeLastOrNull() ?: return
         viewModelScope.launch {
             c.noteRepository.save(prev)
-            queue.removeAll { it.id == prev.id }
+            queue.removeAll { it.id.contentEquals(prev.id) }
             queue.addFirst(prev)
             publish()
         }

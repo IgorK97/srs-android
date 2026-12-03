@@ -8,10 +8,6 @@ import com.example.srs.domain.*
 import kotlinx.coroutines.delay
 import java.util.Locale
 
-/**
- * ЗАГЛУШКА алгоритма. Чтобы подключить FSRS: напишите класс FsrsScheduler : Scheduler
- * и подставьте его в AppContainer. Параметры алгоритма храните в Note.schedulerData.
- */
 class StubScheduler : Scheduler {
     private val steps =
         mapOf(

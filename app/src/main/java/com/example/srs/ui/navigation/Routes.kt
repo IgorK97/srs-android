@@ -12,9 +12,22 @@ object Routes {
     const val SETTINGS = "settings"
     const val HELP = "help"
 
-    fun study(deckId: Long, mode: StudyMode) = "study/$deckId/${mode.name}"
-    fun cards(deckId: Long = -1) = "cards?deckId=$deckId"
-    fun editor(noteId: Long = -1, deckId: Long = -1) = "editor?noteId=$noteId&deckId=$deckId"
-    fun deckSettings(deckId: Long) = "deckSettings/$deckId"
-    fun stats(deckId: Long = -1) = "stats?deckId=$deckId"
+    private fun query(vararg p: Pair<String, ByteArray>) =
+        p.filter { it.second.isNotEmpty() }.joinToString("&") { "${it.first}=${it.second.toRouteId()}" }
+
+    fun study(
+        deckId: ByteArray,
+        mode: StudyMode,
+    ) = "study/${deckId.toRouteId()}/${mode.name}"
+
+    fun cards(deckId: ByteArray) = "cards?" + query("deckId" to deckId)
+
+    fun editor(
+        noteId: ByteArray,
+        deckId: ByteArray,
+    ) = "editor?" + query("noteId" to noteId, "deckId" to deckId)
+
+    fun deckSettings(deckId: ByteArray) = "deckSettings/${deckId.toRouteId()}"
+
+    fun stats(deckId: ByteArray) = "stats?" + query("deckId" to deckId)
 }

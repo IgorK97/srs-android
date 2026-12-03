@@ -1,3 +1,5 @@
+@file:Suppress("ktlint:standard:no-wildcard-imports")
+
 package com.example.srs.ui.editor
 
 import androidx.compose.foundation.clickable
@@ -20,8 +22,13 @@ import com.example.srs.ui.components.*
 import com.example.srs.ui.theme.Srs
 import kotlinx.coroutines.launch
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
-fun NoteEditorScreen(noteId: Long, deckId: Long, onBack: () -> Unit) {
+fun NoteEditorScreen(
+    noteId: ByteArray,
+    deckId: ByteArray,
+    onBack: () -> Unit,
+) {
     val vm = appViewModel { NoteEditorViewModel(it, noteId, deckId) }
     val s by vm.state.collectAsStateWithLifecycle()
     val c = Srs.colors
@@ -60,7 +67,10 @@ fun NoteEditorScreen(noteId: Long, deckId: Long, onBack: () -> Unit) {
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                             DropdownMenuItem(
                                 text = { Text("Очистить поля") },
-                                onClick = { menuOpen = false; vm.clear() },
+                                onClick = {
+                                    menuOpen = false
+                                    vm.clear()
+                                },
                             )
                         }
                     }
@@ -84,7 +94,9 @@ fun NoteEditorScreen(noteId: Long, deckId: Long, onBack: () -> Unit) {
                         append(deck?.name ?: "—")
                         deck?.language?.let { append(" (${it.tag})") }
                     },
-                    fontWeight = FontWeight.Bold, fontSize = 15.sp, color = c.onSurfaceVariant,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp,
+                    color = c.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
                 )
                 Icon(Icons.Default.ArrowDropDown, null)
@@ -114,15 +126,24 @@ fun NoteEditorScreen(noteId: Long, deckId: Long, onBack: () -> Unit) {
     if (pickDeck) {
         DeckPickerDialog(
             decks = s.decks,
-            onPick = { vm.selectDeck(it); pickDeck = false },
+            onPick = {
+                vm.selectDeck(it)
+                pickDeck = false
+            },
             onDismiss = { pickDeck = false },
-            onNewDeck = { pickDeck = false; newDeck = true },
+            onNewDeck = {
+                pickDeck = false
+                newDeck = true
+            },
         )
     }
     if (newDeck) {
         CreateDeckDialog(
             languages = vm.languages,
-            onCreate = { name, type, lang -> vm.createDeck(name, type, lang); newDeck = false },
+            onCreate = { name, type, lang ->
+                vm.createDeck(name, type, lang)
+                newDeck = false
+            },
             onDismiss = { newDeck = false },
         )
     }
@@ -144,6 +165,7 @@ fun NoteEditorScreen(noteId: Long, deckId: Long, onBack: () -> Unit) {
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 private fun FieldBlock(
     label: String,
@@ -166,13 +188,16 @@ private fun FieldBlock(
             onValueChange = onChange,
             readOnly = readOnly,
             modifier = Modifier.fillMaxWidth(),
-            textStyle = androidx.compose.ui.text.TextStyle(fontSize = 22.sp),
-            colors = TextFieldDefaults.colors(
-                focusedContainerColor = gray,
-                unfocusedContainerColor = gray,
-                focusedIndicatorColor = c.onSurface,
-                unfocusedIndicatorColor = c.onSurface,
-            ),
+            textStyle =
+                androidx.compose.ui.text
+                    .TextStyle(fontSize = 22.sp),
+            colors =
+                TextFieldDefaults.colors(
+                    focusedContainerColor = gray,
+                    unfocusedContainerColor = gray,
+                    focusedIndicatorColor = c.onSurface,
+                    unfocusedIndicatorColor = c.onSurface,
+                ),
         )
     }
 }

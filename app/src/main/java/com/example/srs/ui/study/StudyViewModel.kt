@@ -1,3 +1,5 @@
+@file:Suppress("ktlint:standard:no-wildcard-imports")
+
 package com.example.srs.ui.study
 
 import androidx.lifecycle.ViewModel
@@ -27,10 +29,9 @@ data class StudyUiState(
 
 class StudyViewModel(
     private val c: AppContainer,
-    private val deckId: Long,
+    private val deckId: ByteArray,
     mode: StudyMode,
 ) : ViewModel() {
-
     private val _state = MutableStateFlow(StudyUiState(mode = mode))
     val state: StateFlow<StudyUiState> = _state.asStateFlow()
 
@@ -112,7 +113,7 @@ class StudyViewModel(
         viewModelScope.launch {
             val now = System.currentTimeMillis()
             val result = c.scheduler.schedule(note, rating, deck, now)
-            c.noteRepository.applyReview(note.id, result)
+            c.noteRepository.applyReview(note.id, rating, now, result)
             history.addLast(note)
             queue.removeFirst()
             val due = result.dueAt
@@ -127,7 +128,7 @@ class StudyViewModel(
         val prev = history.removeLastOrNull() ?: return
         viewModelScope.launch {
             c.noteRepository.save(prev)
-            queue.removeAll { it.id == prev.id }
+            queue.removeAll { it.id.contentEquals(prev.id) }
             queue.addFirst(prev)
             publish()
         }

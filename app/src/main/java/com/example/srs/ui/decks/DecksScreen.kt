@@ -1,3 +1,5 @@
+@file:Suppress("ktlint:standard:no-wildcard-imports")
+
 package com.example.srs.ui.decks
 
 import androidx.compose.animation.AnimatedVisibility
@@ -25,22 +27,24 @@ import com.example.srs.di.appViewModel
 import com.example.srs.domain.*
 import com.example.srs.ui.Fmt
 import com.example.srs.ui.components.*
+import com.example.srs.ui.navigation.toRouteId
 import com.example.srs.ui.theme.Srs
 import kotlinx.coroutines.launch
 
+@Suppress("ktlint:standard:function-naming")
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun DecksScreen(
     onMenu: () -> Unit,
-    onStudy: (deckId: Long, mode: StudyMode) -> Unit,
-    onAddNote: (deckId: Long?) -> Unit,
+    onStudy: (deckId: ByteArray, mode: StudyMode) -> Unit,
+    onAddNote: (deckId: ByteArray?) -> Unit,
 ) {
     val vm = appViewModel { DecksViewModel(it) }
     val decks by vm.decks.collectAsStateWithLifecycle()
     val themeMode by vm.themeMode.collectAsStateWithLifecycle()
     val c = Srs.colors
 
-    var selectedId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var selectedId by rememberSaveable { mutableStateOf<ByteArray?>(null) }
     var fabOpen by rememberSaveable { mutableStateOf(false) }
     var showCreate by remember { mutableStateOf(false) }
     var showTheme by remember { mutableStateOf(false) }
@@ -101,9 +105,9 @@ fun DecksScreen(
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 120.dp)) {
-                items(decks, key = { it.deck.id }) { item ->
+                items(decks, key = { it.deck.id.toRouteId() }) { item ->
                     val deck = item.deck
-                    val selected = deck.id == selectedId
+                    val selected = deck.id.contentEquals(selectedId)
                     DeckRow(
                         item = item,
                         selected = selected,
@@ -168,6 +172,7 @@ fun DecksScreen(
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 private fun MiniFab(
     icon: ImageVector,
@@ -183,6 +188,7 @@ private fun MiniFab(
     ) { Icon(icon, description) }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun DeckRow(

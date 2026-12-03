@@ -1,3 +1,5 @@
+@file:Suppress("ktlint:standard:no-wildcard-imports")
+
 package com.example.srs.ui.components
 
 import androidx.compose.foundation.background
@@ -24,6 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.srs.domain.*
+import com.example.srs.ui.navigation.toRouteId
 import com.example.srs.ui.theme.Srs
 
 data class SegmentOption(
@@ -31,6 +34,7 @@ data class SegmentOption(
     val icon: ImageVector,
 )
 
+@Suppress("ktlint:standard:function-naming")
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SrsTopBar(
@@ -53,11 +57,13 @@ fun SrsTopBar(
     )
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun MenuButton(onClick: () -> Unit) {
     IconButton(onClick = onClick) { Icon(Icons.Default.Menu, contentDescription = "Меню") }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun BackButton(onClick: () -> Unit) {
     IconButton(onClick = onClick) {
@@ -65,6 +71,7 @@ fun BackButton(onClick: () -> Unit) {
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun TitleWithSubtitle(
     title: String,
@@ -95,6 +102,7 @@ fun TitleWithSubtitle(
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun CountsRow(
     counts: DeckCounts,
@@ -117,6 +125,7 @@ fun CountsRow(
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun LanguageBadge(
     tag: String,
@@ -132,6 +141,7 @@ fun LanguageBadge(
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun SegmentedToggle(
     options: List<SegmentOption>,
@@ -167,6 +177,7 @@ fun SegmentedToggle(
 }
 
 /** Поле-«выпадашка»: подпись + значение, по клику — любое действие. */
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun PickerField(
     label: String,
@@ -191,6 +202,7 @@ fun PickerField(
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun LanguagePickerDialog(
     languages: List<Lang>,
@@ -247,6 +259,7 @@ fun LanguagePickerDialog(
     )
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun CreateDeckDialog(
     languages: List<Lang>,
@@ -322,6 +335,7 @@ fun CreateDeckDialog(
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun DeckPickerDialog(
     decks: List<Deck>,
@@ -335,7 +349,7 @@ fun DeckPickerDialog(
         title = { Text("Выбрать колоду") },
         text = {
             LazyColumn {
-                items(decks, key = { it.id }) { deck ->
+                items(decks, key = { it.id.toRouteId() }) { deck ->
                     Row(
                         Modifier.fillMaxWidth().clickable { onPick(deck) }.padding(vertical = 14.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -361,6 +375,7 @@ fun DeckPickerDialog(
     )
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun ThemeDialog(
     current: ThemeMode,
@@ -399,6 +414,7 @@ fun ThemeDialog(
     )
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun ConfirmDialog(
     title: String,
@@ -421,6 +437,7 @@ fun ConfirmDialog(
     )
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun SectionHeader(
     text: String,

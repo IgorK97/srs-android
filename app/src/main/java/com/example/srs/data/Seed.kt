@@ -1,64 +1,86 @@
+@file:Suppress("ktlint:standard:no-wildcard-imports")
+
 package com.example.srs.data
 
 import com.example.srs.domain.*
 
 object Languages {
-    val all = listOf(
-        Lang("en-US", "English (US)", "по-английски"),
-        Lang("en-GB", "English (UK)", "по-английски"),
-        Lang("de-DE", "Deutsch", "по-немецки"),
-        Lang("fr-FR", "Français", "по-французски"),
-        Lang("es-ES", "Español", "по-испански"),
-    )
+    val all =
+        listOf(
+            Lang("en-US", "English (US)", "по-английски"),
+            Lang("en-GB", "English (UK)", "по-английски"),
+            Lang("de-DE", "Deutsch", "по-немецки"),
+            Lang("fr-FR", "Français", "по-французски"),
+            Lang("es-ES", "Español", "по-испански"),
+        )
 
     fun byTag(tag: String): Lang? = all.firstOrNull { it.tag == tag }
 }
 
-/** Демо-данные из макетов. Используются при первом запуске. */
-object Seed {
+/**
+ * Демо-данные из макетов. Заполняются через обычные репозитории (а не прямым SQL),
+ * поэтому заодно проверяют, что весь стек «репозиторий → DAO → SQLite» работает.
+ * Вызывается из AppContainer только в отладочной сборке и только один раз.
+ */
+object DemoData {
     private const val DAY = StudyQueue.DAY
 
-    fun decks(): List<Deck> {
+    suspend fun insert(
+        decks: DeckRepository,
+        notes: NoteRepository,
+    ) {
         val en = Languages.byTag("en-US")
-        return listOf(
-            Deck(id = 1, name = "Psychology"),
-            Deck(id = 2, name = "English", type = DeckType.LANGUAGE, language = en),
-            Deck(id = 3, name = "History"),
-            Deck(id = 4, name = "Essential words", type = DeckType.LANGUAGE, language = en),
-        )
-    }
+        val psychology = decks.createDeck("Psychology", DeckType.REGULAR, null)
+        val english = decks.createDeck("English", DeckType.LANGUAGE, en)
+        val history = decks.createDeck("History", DeckType.REGULAR, null)
+        decks.createDeck("Essential words", DeckType.LANGUAGE, en)
 
-    fun notes(): List<Note> {
         val now = System.currentTimeMillis()
-        var id = 1L
-        fun n(deck: Long, front: String, back: String, state: NoteState, due: Long?, ipa: String = "") =
-            Note(id = id++, deckId = deck, front = front, back = back, ipa = ipa, state = state,
-                dueAt = due?.let { now + it })
+        var order = 0L // разные createdAt, чтобы порядок «новых» карточек был предсказуем
+
+        suspend fun n(
+            deck: ByteArray,
+            front: String,
+            back: String,
+            state: NoteState,
+            due: Long?,
+            ipa: String = "",
+        ) {
+            notes.save(
+                Note(
+                    deckId = deck,
+                    front = front,
+                    back = back,
+                    ipa = ipa,
+                    state = state,
+                    dueAt = due?.let { now + it },
+                    createdAt = now + order++,
+                ),
+            )
+        }
 
         val r = NoteState.REVIEW
         val l = NoteState.LEARNING
         val nw = NoteState.NEW
-        return listOf(
-            n(2, "A bit gloomy", "Жутковатый", r, 6 * DAY),
-            n(2, "A few", "Несколько", l, 0),
-            n(2, "Absence", "Отсутствие", r, 48 * DAY),
-            n(2, "Abide", "Соблюсти", r, -2 * DAY),
-            n(2, "All fired up", "Полный энтузиазма", nw, null),
-            n(2, "Along", "Вместе", l, 2 * DAY),
-            n(2, "Ambience", "Атмосфера", r, 21 * DAY),
-            n(2, "Avail", "Польза", r, 4 * DAY),
-            n(2, "Bark", "Кора", r, 4 * DAY),
-            n(2, "Beak", "Клюв", r, 4 * DAY),
-            n(2, "Bone-deep", "До самых костей", r, 4 * DAY),
-            n(2, "Boreal", "Северный", r, 4 * DAY),
-            n(2, "Bustling", "Оживлённый", r, 4 * DAY),
-            n(2, "Calamity", "Бедствие", r, 4 * DAY),
-            n(2, "Undergo", "Подвергаться", nw, null, "/ˌʌndəˈɡoʊ/"),
-            n(2, "Twist", "Закручиваться, скручиваться", nw, null, "/twɪst/"),
-            n(1, "Серотонин", "Нейромедиатор, стабилизирует настроение, отвечает за социальную уверенность и спокойствие.", nw, null),
-            n(1, "Миндалевидное тело", "Роль миндалевидного тела (амигдалы) в лимбической системе", nw, null),
-            n(3, "988", "Год крещения Руси", nw, null),
-            n(3, "1380", "Год Куликовской битвы", l, 0),
-        )
+        n(english, "A bit gloomy", "Жутковатый", r, 6 * DAY)
+        n(english, "A few", "Несколько", l, 0)
+        n(english, "Absence", "Отсутствие", r, 48 * DAY)
+        n(english, "Abide", "Соблюсти", r, -2 * DAY)
+        n(english, "All fired up", "Полный энтузиазма", nw, null)
+        n(english, "Along", "Вместе", l, 2 * DAY)
+        n(english, "Ambience", "Атмосфера", r, 21 * DAY)
+        n(english, "Avail", "Польза", r, 4 * DAY)
+        n(english, "Bark", "Кора", r, 4 * DAY)
+        n(english, "Beak", "Клюв", r, 4 * DAY)
+        n(english, "Bone-deep", "До самых костей", r, 4 * DAY)
+        n(english, "Boreal", "Северный", r, 4 * DAY)
+        n(english, "Bustling", "Оживлённый", r, 4 * DAY)
+        n(english, "Calamity", "Бедствие", r, 4 * DAY)
+        n(english, "Undergo", "Подвергаться", nw, null, "/ˌʌndəˈɡoʊ/")
+        n(english, "Twist", "Закручиваться, скручиваться", nw, null, "/twɪst/")
+        n(psychology, "Серотонин", "Нейромедиатор, стабилизирует настроение, отвечает за социальную уверенность и спокойствие.", nw, null)
+        n(psychology, "Миндалевидное тело", "Роль миндалевидного тела (амигдалы) в лимбической системе", nw, null)
+        n(history, "988", "Год крещения Руси", nw, null)
+        n(history, "1380", "Год Куликовской битвы", l, 0)
     }
 }

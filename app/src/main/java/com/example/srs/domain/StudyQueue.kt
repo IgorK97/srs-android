@@ -25,7 +25,7 @@ object StudyQueue {
             .take(deck.reviewsPerDay)
         val fresh = notes
             .filter { it.state == NoteState.NEW }
-            .sortedBy { it.id }
+            .sortedBy { it.createdAt }
             .take(deck.newPerDay)
         return due + fresh
     }

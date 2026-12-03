@@ -1,3 +1,5 @@
+@file:Suppress("ktlint:standard:no-wildcard-imports")
+
 package com.example.srs.ui.deckSettings
 
 import androidx.lifecycle.ViewModel
@@ -11,8 +13,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class DeckSettingsViewModel(private val c: AppContainer, private val deckId: Long) : ViewModel() {
-
+class DeckSettingsViewModel(
+    private val c: AppContainer,
+    private val deckId: ByteArray,
+) : ViewModel() {
     private val _deck = MutableStateFlow<Deck?>(null)
     val deck: StateFlow<Deck?> = _deck.asStateFlow()
     val languages: List<Lang> get() = c.languageProvider.languages
@@ -23,9 +27,10 @@ class DeckSettingsViewModel(private val c: AppContainer, private val deckId: Lon
 
     fun edit(transform: (Deck) -> Deck) = _deck.update { it?.let(transform) }
 
-    fun setType(type: DeckType) = edit {
-        it.copy(type = type, language = it.language ?: if (type == DeckType.LANGUAGE) languages.firstOrNull() else null)
-    }
+    fun setType(type: DeckType) =
+        edit {
+            it.copy(type = type, language = it.language ?: if (type == DeckType.LANGUAGE) languages.firstOrNull() else null)
+        }
 
     fun save(onDone: () -> Unit) {
         viewModelScope.launch {

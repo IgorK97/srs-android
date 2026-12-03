@@ -1,3 +1,5 @@
+@file:Suppress("ktlint:standard:no-wildcard-imports")
+
 package com.example.srs.ui.study
 
 import androidx.compose.foundation.BorderStroke
@@ -30,13 +32,14 @@ import com.example.srs.ui.theme.PurpleAction
 import com.example.srs.ui.theme.Srs
 import kotlinx.coroutines.launch
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 fun StudyScreen(
-    deckId: Long,
+    deckId: ByteArray,
     mode: StudyMode,
     onMenu: () -> Unit,
-    onOpenDeckSettings: (Long) -> Unit,
-    onEditNote: (noteId: Long, deckId: Long) -> Unit,
+    onOpenDeckSettings: (ByteArray) -> Unit,
+    onEditNote: (noteId: ByteArray, deckId: ByteArray) -> Unit,
     onFinished: () -> Unit,
 ) {
     val vm = appViewModel { StudyViewModel(it, deckId, mode) }
@@ -132,6 +135,7 @@ fun StudyScreen(
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 private fun NormalBody(
     s: StudyUiState,
@@ -173,6 +177,7 @@ private fun NormalBody(
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 private fun IpaRow(
     ipa: String,
@@ -194,6 +199,7 @@ private fun IpaRow(
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun LanguageBody(
@@ -342,6 +348,7 @@ private fun LanguageBody(
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 private fun StudyBottomBar(
     s: StudyUiState,
@@ -390,6 +397,7 @@ private fun StudyBottomBar(
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 private fun RowScope.BarButton(
     label: String,
@@ -411,6 +419,7 @@ private fun RowScope.BarButton(
     }
 }
 
+@Suppress("ktlint:standard:function-naming")
 @Composable
 private fun BarDivider() {
     Box(Modifier.width(1.dp).fillMaxHeight().background(Color.White.copy(alpha = 0.3f)))

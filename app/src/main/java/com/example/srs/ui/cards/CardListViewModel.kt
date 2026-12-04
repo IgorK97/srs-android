@@ -6,6 +6,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.srs.di.AppContainer
 import com.example.srs.domain.*
+import com.example.srs.domain.models.Deck
+import com.example.srs.domain.models.Note
+import com.example.srs.domain.services.StudyQueue
+import com.example.srs.domain.utils.NoteState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch

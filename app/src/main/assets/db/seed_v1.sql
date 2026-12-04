@@ -33,4 +33,4 @@ VALUES (1, 0,
         CAST(strftime('%s','now') AS INTEGER) * 1000,
         CAST(strftime('%s','now') AS INTEGER) * 1000,
         CAST(strftime('%s','now') AS INTEGER) * 1000,
-        NULL, 1, '{}');
+        NULL, 2, '{}');

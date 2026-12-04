@@ -16,7 +16,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import com.example.srs.di.AppContainer
 import com.example.srs.di.appViewModel
-import com.example.srs.domain.ThemeMode
+import com.example.srs.domain.utils.ThemeMode
 import com.example.srs.ui.components.MenuButton
 import com.example.srs.ui.components.SrsTopBar
 import com.example.srs.ui.components.ThemeDialog

@@ -1,21 +1,20 @@
 package com.example.srs.data.mapper
 
 import com.example.srs.data.Languages
-import com.example.srs.data.db.dao.NoteRow
+import com.example.srs.data.db.dao.rows.NoteRow
 import com.example.srs.data.db.entity.core.DeckEntity
 import com.example.srs.data.db.entity.lookups.DeckTypeIds
 import com.example.srs.data.db.entity.lookups.FIELD_SEPARATOR
 import com.example.srs.data.db.entity.lookups.QueueIds
 import com.example.srs.data.db.entity.lookups.StatusIds
-import com.example.srs.domain.Deck
-import com.example.srs.domain.DeckConfiguration
-import com.example.srs.domain.DeckType
-import com.example.srs.domain.Note
-import com.example.srs.domain.NoteState
-import com.example.srs.domain.Rating
-import com.example.srs.domain.StudyMode
+import com.example.srs.domain.models.Deck
+import com.example.srs.domain.models.DeckConfiguration
+import com.example.srs.domain.models.Note
+import com.example.srs.domain.utils.DeckType
+import com.example.srs.domain.utils.NoteState
+import com.example.srs.domain.utils.Rating
+import com.example.srs.domain.utils.StudyMode
 import org.json.JSONObject
-import kotlin.Double
 
 /** Преобразование «строка БД ↔ доменная модель». Весь формат хранения знает только этот файл. */
 internal object DeckMapper {
@@ -149,6 +148,7 @@ internal object NoteMapper {
             schedulerData = r.schedulerData,
             createdAt = r.created,
             totalReps = 0,
+            lapses = 0,
         )
     }
 }

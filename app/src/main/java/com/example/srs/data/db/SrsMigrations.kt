@@ -1,6 +1,7 @@
 package com.example.srs.data.db
 
 import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 /**
  * Все миграции схемы. Room сам определяет по PRAGMA user_version, какие из них нужно применить.
@@ -29,5 +30,16 @@ import androidx.room.migration.Migration
  *    для существующих (INSERT OR IGNORE INTO statuses …).
  */
 object SrsMigrations {
-    val ALL: Array<Migration> = arrayOf()
+    val MIGRATION_1_2 =
+        object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE cards ADD COLUMN learning_step INTEGER NOT NULL DEFAULT 0")
+                db.execSQL(
+                    "UPDATE collection SET schema_version = 2 " +
+                        "WHERE id = 1",
+                )
+            }
+        }
+
+    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2)
 }

@@ -11,7 +11,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.srs.di.LocalAppContainer
-import com.example.srs.domain.ThemeMode
+import com.example.srs.domain.utils.ThemeMode
 import com.example.srs.ui.navigation.AppNav
 import com.example.srs.ui.theme.SrsTheme
 
@@ -24,11 +24,12 @@ class MainActivity : ComponentActivity() {
             CompositionLocalProvider(LocalAppContainer provides container) {
                 val mode by container.settingsRepository.themeMode
                     .collectAsStateWithLifecycle(initialValue = ThemeMode.SYSTEM)
-                val dark = when (mode) {
-                    ThemeMode.SYSTEM -> isSystemInDarkTheme()
-                    ThemeMode.LIGHT -> false
-                    ThemeMode.DARK -> true
-                }
+                val dark =
+                    when (mode) {
+                        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+                        ThemeMode.LIGHT -> false
+                        ThemeMode.DARK -> true
+                    }
                 SrsTheme(darkTheme = dark) { AppNav() }
             }
         }

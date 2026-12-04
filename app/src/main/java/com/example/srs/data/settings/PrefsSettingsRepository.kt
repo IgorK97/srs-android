@@ -2,8 +2,8 @@ package com.example.srs.data.settings
 
 import android.content.Context
 import androidx.core.content.edit
-import com.example.srs.domain.SettingsRepository
-import com.example.srs.domain.ThemeMode
+import com.example.srs.domain.contracts.repos.SettingsRepository
+import com.example.srs.domain.utils.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 

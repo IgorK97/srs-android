@@ -1,7 +1,7 @@
 package com.example.srs.data.fakes
 
-import com.example.srs.domain.IpaGenerator
-import com.example.srs.domain.Lang
+import com.example.srs.domain.contracts.speech.IpaGenerator
+import com.example.srs.domain.models.Lang
 import kotlinx.coroutines.delay
 
 /** ЗАГЛУШКА транскрипции: словарь на несколько слов. */

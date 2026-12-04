@@ -20,7 +20,15 @@ import com.example.srs.data.repository.RoomStatsRepository
 import com.example.srs.data.settings.PrefsSettingsRepository
 import com.example.srs.data.settings.StaticLanguageProvider
 import com.example.srs.data.speech.AndroidSpeechPlayer
-import com.example.srs.domain.*
+import com.example.srs.domain.contracts.Scheduler
+import com.example.srs.domain.contracts.repos.DeckRepository
+import com.example.srs.domain.contracts.repos.NoteRepository
+import com.example.srs.domain.contracts.repos.SettingsRepository
+import com.example.srs.domain.contracts.repos.StatsRepository
+import com.example.srs.domain.contracts.speech.IpaGenerator
+import com.example.srs.domain.contracts.speech.LanguageProvider
+import com.example.srs.domain.contracts.speech.PronunciationAnalyzer
+import com.example.srs.domain.contracts.speech.SpeechPlayer
 import com.example.srs.domain.services.SimpleScheduler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers

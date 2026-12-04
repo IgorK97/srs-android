@@ -9,12 +9,12 @@ import com.example.srs.data.db.entity.lookups.Usn
 import com.example.srs.data.mapper.DeckMapper
 import com.example.srs.data.mapper.NoteMapper
 import com.example.srs.data.mapper.toDbId
-import com.example.srs.domain.Note
-import com.example.srs.domain.NoteRepository
-import com.example.srs.domain.Rating
-import com.example.srs.domain.ScheduleResult
-import com.example.srs.domain.StudyQueue
-import com.example.srs.domain.newId
+import com.example.srs.domain.contracts.repos.NoteRepository
+import com.example.srs.domain.models.Note
+import com.example.srs.domain.models.ScheduleResult
+import com.example.srs.domain.services.StudyQueue
+import com.example.srs.domain.utils.Rating
+import com.example.srs.domain.utils.newId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -71,6 +71,7 @@ class RoomNoteRepository(
                     lapses = 0,
                     factor = 2.5,
                     schedulerData = note.schedulerData,
+                    learningStep = note.learningStep,
                 ),
             )
             return noteId
@@ -125,6 +126,8 @@ class RoomNoteRepository(
             schedulerData = result.schedulerData,
             now = clock(),
             logId = newId().toDbId(),
+            learningStep = result.learningStep,
+            factor = result.factor,
         )
     }
 }

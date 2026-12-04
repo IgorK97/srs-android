@@ -1,13 +1,13 @@
 package com.example.srs.domain
 
-import com.example.srs.ui.navigation.toIdBytes
-import com.example.srs.ui.navigation.toRouteId
+import com.example.srs.data.mapper.toDbId
+import com.example.srs.data.mapper.toDomainId
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class StudyQueueTest {
-    private val deck = Deck(name = "d", newPerDay = 1, reviewsPerDay = 10)
+    private val deck = Deck(name = "d")
 
     private fun note(
         front: String,
@@ -35,7 +35,6 @@ class StudyQueueTest {
 
     @Test fun idSurvivesRoute() {
         val id = newId()
-        assertArrayEquals(id, id.toRouteId().toIdBytes())
-        assertArrayEquals(NO_ID, null.toIdBytes())
+        assertEquals(id, id.toDbId().toDomainId())
     }
 }

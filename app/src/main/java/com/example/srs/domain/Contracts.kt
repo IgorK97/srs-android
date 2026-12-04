@@ -11,47 +11,47 @@ import kotlinx.coroutines.flow.Flow
 interface DeckRepository {
     fun observeDecks(): Flow<List<DeckWithCounts>>
 
-    fun observeDeck(id: ByteArray): Flow<Deck?>
+    fun observeDeck(id: String): Flow<Deck?>
 
-    suspend fun getDeck(id: ByteArray): Deck?
+    suspend fun getDeck(id: String): Deck?
 
     suspend fun createDeck(
         name: String,
         type: DeckType,
         language: Lang?,
-    ): ByteArray
+    ): String
 
     suspend fun updateDeck(deck: Deck)
 
-    suspend fun deleteDeck(id: ByteArray)
+    suspend fun deleteDeck(id: String)
 
-    suspend fun resetProgress(id: ByteArray)
+    suspend fun resetProgress(id: String)
 }
 
 interface NoteRepository {
-    fun observeNotes(deckId: ByteArray): Flow<List<Note>>
+    fun observeNotes(deckId: String): Flow<List<Note>>
 
-    suspend fun getNote(id: ByteArray): Note?
+    suspend fun getNote(id: String): Note?
 
     /** id пустой (NO_ID) → создать, иначе обновить. Возвращает id. */
-    suspend fun save(note: Note): ByteArray
+    suspend fun save(note: Note): String
 
-    suspend fun delete(ids: Set<ByteArray>)
+    suspend fun delete(ids: Set<String>)
 
     suspend fun move(
-        ids: Set<ByteArray>,
-        deckId: ByteArray,
+        ids: Set<String>,
+        deckId: String,
     )
 
-    suspend fun rescheduleToNow(ids: Set<ByteArray>)
+    suspend fun rescheduleToNow(ids: Set<String>)
 
     suspend fun getStudyQueue(
-        deckId: ByteArray,
+        deckId: String,
         now: Long,
     ): List<Note>
 
     suspend fun applyReview(
-        noteId: ByteArray,
+        noteId: String,
         rating: Rating,
         timeTakenMs: Long,
         result: ScheduleResult,
@@ -59,7 +59,7 @@ interface NoteRepository {
 }
 
 interface StatsRepository {
-    fun observe(deckId: ByteArray): Flow<DeckStats>
+    fun observe(deckId: String): Flow<DeckStats>
 }
 
 interface SettingsRepository {

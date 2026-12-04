@@ -35,11 +35,11 @@ import kotlinx.coroutines.launch
 @Suppress("ktlint:standard:function-naming")
 @Composable
 fun StudyScreen(
-    deckId: ByteArray,
+    deckId: String,
     mode: StudyMode,
     onMenu: () -> Unit,
-    onOpenDeckSettings: (ByteArray) -> Unit,
-    onEditNote: (noteId: ByteArray, deckId: ByteArray) -> Unit,
+    onOpenDeckSettings: (String) -> Unit,
+    onEditNote: (noteId: String, deckId: String) -> Unit,
     onFinished: () -> Unit,
 ) {
     val vm = appViewModel { StudyViewModel(it, deckId, mode) }
@@ -171,7 +171,7 @@ private fun NormalBody(
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
             )
             if (isLang && note.ipa.isNotBlank()) {
-                IpaRow(note.ipa, canSpeak = s.deck?.ttsEnabled == true, onSpeak = onSpeak)
+                IpaRow(note.ipa, canSpeak = s.deck?.configuration?.ttsEnabled == true, onSpeak = onSpeak)
             }
         }
     }
@@ -268,7 +268,7 @@ private fun LanguageBody(
         )
         if (p == null) {
             if (note.ipa.isNotBlank()) {
-                IpaRow(note.ipa, canSpeak = s.deck?.ttsEnabled == true, onSpeak = onSpeak)
+                IpaRow(note.ipa, canSpeak = s.deck?.configuration?.ttsEnabled == true, onSpeak = onSpeak)
             }
             return@Column
         }

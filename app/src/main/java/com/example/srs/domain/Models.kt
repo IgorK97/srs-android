@@ -4,10 +4,10 @@ import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 /** Идентификаторы сущностей — UUID в виде строки (пригодятся для синхронизации). NO_ID = «ещё не сохранено / не выбрано». */
-val NO_ID: ByteArray = ByteArray(0)
+const val NO_ID = ""
 
 @OptIn(ExperimentalUuidApi::class)
-fun newId(): ByteArray = Uuid.generateV7().toByteArray()
+fun newId(): String = Uuid.generateV7().toString()
 
 enum class DeckType { REGULAR, LANGUAGE }
 
@@ -26,58 +26,49 @@ data class Lang(
     val spokenPrompt: String,
 )
 
-data class Deck(
-    val id: ByteArray = NO_ID,
-    val name: String,
-    val type: DeckType = DeckType.REGULAR,
-    val language: Lang? = null,
-    val studyMode: StudyMode = StudyMode.NORMAL,
-    val ipaEnabled: Boolean = true,
-    val ttsEnabled: Boolean = true,
-    val autoSpeak: Boolean = false,
+data class DeckConfiguration(
+    val initialEase: Double = 2.5,
+    val minEase: Double = 1.3,
+    val maxEase: Double = 2.5,
+    val againDelta: Double = -0.2,
+    val hardDelta: Double = -0.15,
+    val easyDelta: Double = 0.15,
+    val minInterval: Long = 1,
+    val maxInterval: Long = 180,
+    val graduatingInterval: Long = 1,
+    val easyInterval: Long = 1,
+    val learningSteps: List<Long> =
+        listOf(
+            15_000L,
+            30_000L,
+            60_000L,
+            120_000L,
+            300_000L,
+            600_000L,
+        ),
+    val maxCountSteps: Long = 6,
     val newPerDay: Int = 20,
     val reviewsPerDay: Int = 200,
-    val desiredRetention: Int = 90,
+    val autoSpeak: Boolean = false,
+    val ttsEnabled: Boolean = false,
+    val ipaEnabled: Boolean = false,
+)
+
+data class Deck(
+    val id: String = NO_ID,
+    val name: String,
+    val type: DeckType = DeckType.REGULAR,
+    val language: Lang? = null, // потом внешний ключ сделать
+    val studyMode: StudyMode = StudyMode.NORMAL,
+    val configuration: DeckConfiguration = DeckConfiguration(),
+//    val ipaEnabled: Boolean = true,
+//    val ttsEnabled: Boolean = true,
+//    val autoSpeak: Boolean = false,
+//    val newPerDay: Int = 20,
+//    val reviewsPerDay: Int = 200,
+//    val desiredRetention: Int = 90,
 ) {
     val isLanguage: Boolean get() = type == DeckType.LANGUAGE && language != null
-
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (javaClass != other?.javaClass) return false
-
-        other as Deck
-
-        if (ipaEnabled != other.ipaEnabled) return false
-        if (ttsEnabled != other.ttsEnabled) return false
-        if (autoSpeak != other.autoSpeak) return false
-        if (newPerDay != other.newPerDay) return false
-        if (reviewsPerDay != other.reviewsPerDay) return false
-        if (desiredRetention != other.desiredRetention) return false
-        if (!id.contentEquals(other.id)) return false
-        if (name != other.name) return false
-        if (type != other.type) return false
-        if (language != other.language) return false
-        if (studyMode != other.studyMode) return false
-        if (isLanguage != other.isLanguage) return false
-
-        return true
-    }
-
-    override fun hashCode(): Int {
-        var result = ipaEnabled.hashCode()
-        result = 31 * result + ttsEnabled.hashCode()
-        result = 31 * result + autoSpeak.hashCode()
-        result = 31 * result + newPerDay
-        result = 31 * result + reviewsPerDay
-        result = 31 * result + desiredRetention
-        result = 31 * result + id.contentHashCode()
-        result = 31 * result + name.hashCode()
-        result = 31 * result + type.hashCode()
-        result = 31 * result + language.hashCode()
-        result = 31 * result + studyMode.hashCode()
-        result = 31 * result + isLanguage.hashCode()
-        return result
-    }
 }
 
 /**
@@ -85,8 +76,8 @@ data class Deck(
  * [schedulerData] — сюда алгоритм (FSRS) сможет класть свои параметры (stability, difficulty…).
  */
 data class Note(
-    val id: ByteArray = NO_ID,
-    val deckId: ByteArray,
+    val id: String = NO_ID,
+    val deckId: String,
     val front: String,
     val back: String,
     val ipa: String = "",
@@ -94,39 +85,7 @@ data class Note(
     val dueAt: Long? = null,
     val schedulerData: String? = null,
     val createdAt: Long = System.currentTimeMillis(),
-) {
-    override fun equals(other: Any?): Boolean {
-        if (this === other) return true
-        if (javaClass != other?.javaClass) return false
-
-        other as Note
-
-        if (dueAt != other.dueAt) return false
-        if (createdAt != other.createdAt) return false
-        if (!id.contentEquals(other.id)) return false
-        if (!deckId.contentEquals(other.deckId)) return false
-        if (front != other.front) return false
-        if (back != other.back) return false
-        if (ipa != other.ipa) return false
-        if (state != other.state) return false
-        if (schedulerData != other.schedulerData) return false
-
-        return true
-    }
-
-    override fun hashCode(): Int {
-        var result = dueAt.hashCode()
-        result = 31 * result + createdAt.hashCode()
-        result = 31 * result + id.contentHashCode()
-        result = 31 * result + deckId.contentHashCode()
-        result = 31 * result + front.hashCode()
-        result = 31 * result + back.hashCode()
-        result = 31 * result + ipa.hashCode()
-        result = 31 * result + state.hashCode()
-        result = 31 * result + schedulerData.hashCode()
-        return result
-    }
-}
+)
 
 data class DeckCounts(
     val learning: Int,

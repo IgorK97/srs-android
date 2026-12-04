@@ -1,10 +1,12 @@
 package com.example.srs.data.repository
 
 import com.example.srs.data.db.SrsDatabase
+import com.example.srs.data.mapper.toDbId
 import com.example.srs.domain.DayReviews
 import com.example.srs.domain.DeckStats
 import com.example.srs.domain.StatsRepository
 import com.example.srs.domain.StudyQueue
+import com.google.firebase.crashlytics.buildtools.reloc.com.google.common.hash.HashCode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
@@ -21,11 +23,11 @@ class RoomStatsRepository(
 ) : StatsRepository {
     private val cards = db.cardDao()
 
-    override fun observe(deckId: ByteArray): Flow<DeckStats> =
+    override fun observe(deckId: String): Flow<DeckStats> =
         flow {
-            emitAll(cards.observeStatusCounts(deckId, clock(), MATURE_AFTER_MS))
+            emitAll(cards.observeStatusCounts(deckId.toDbId(), clock(), MATURE_AFTER_MS))
         }.map { c ->
-            val rnd = java.util.Random(deckId.contentHashCode().toLong())
+            val rnd = java.util.Random(deckId.hashCode().toLong())
             DeckStats(
                 newCount = c.newCount,
                 young = c.young,

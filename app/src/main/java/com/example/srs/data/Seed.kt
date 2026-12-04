@@ -39,7 +39,7 @@ object DemoData {
         var order = 0L // разные createdAt, чтобы порядок «новых» карточек был предсказуем
 
         suspend fun n(
-            deck: ByteArray,
+            deck: String,
             front: String,
             back: String,
             state: NoteState,

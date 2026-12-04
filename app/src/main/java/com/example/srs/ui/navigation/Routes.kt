@@ -12,22 +12,21 @@ object Routes {
     const val SETTINGS = "settings"
     const val HELP = "help"
 
-    private fun query(vararg p: Pair<String, ByteArray>) =
-        p.filter { it.second.isNotEmpty() }.joinToString("&") { "${it.first}=${it.second.toRouteId()}" }
+    private fun query(vararg p: Pair<String, String>) = p.filter { it.second.isNotEmpty() }.joinToString("&") { "${it.first}=${it.second}" }
 
     fun study(
-        deckId: ByteArray,
+        deckId: String,
         mode: StudyMode,
-    ) = "study/${deckId.toRouteId()}/${mode.name}"
+    ) = "study/$deckId/${mode.name}"
 
-    fun cards(deckId: ByteArray) = "cards?" + query("deckId" to deckId)
+    fun cards(deckId: String) = "cards?" + query("deckId" to deckId) // инфиксная функция, создающая Pair
 
     fun editor(
-        noteId: ByteArray,
-        deckId: ByteArray,
+        noteId: String,
+        deckId: String,
     ) = "editor?" + query("noteId" to noteId, "deckId" to deckId)
 
-    fun deckSettings(deckId: ByteArray) = "deckSettings/${deckId.toRouteId()}"
+    fun deckSettings(deckId: String) = "deckSettings/$deckId"
 
-    fun stats(deckId: ByteArray) = "stats?" + query("deckId" to deckId)
+    fun stats(deckId: String) = "stats?" + query("deckId" to deckId)
 }

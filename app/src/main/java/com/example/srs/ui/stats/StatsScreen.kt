@@ -53,7 +53,7 @@ data class StatsUiState(
 @OptIn(ExperimentalCoroutinesApi::class)
 class StatsViewModel(
     private val c: AppContainer,
-    initialDeckId: ByteArray,
+    initialDeckId: String,
 ) : ViewModel() {
     private val deckId = MutableStateFlow(initialDeckId)
     private val range = MutableStateFlow(StatsRange.ALL)
@@ -73,7 +73,7 @@ class StatsViewModel(
                 }
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), StatsUiState())
 
-    fun setDeck(id: ByteArray) {
+    fun setDeck(id: String) {
         deckId.value = id
     }
 
@@ -89,7 +89,7 @@ private val RedBar = Color(0xFFC00000)
 @Suppress("ktlint:standard:function-naming")
 @Composable
 fun StatsScreen(
-    deckId: ByteArray,
+    deckId: String,
     onMenu: () -> Unit,
 ) {
     val vm = appViewModel { StatsViewModel(it, deckId) }

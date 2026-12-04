@@ -29,7 +29,6 @@ import com.example.srs.di.appViewModel
 import com.example.srs.domain.*
 import com.example.srs.ui.Fmt
 import com.example.srs.ui.components.*
-import com.example.srs.ui.navigation.toRouteId
 import com.example.srs.ui.theme.OrangeDot
 import com.example.srs.ui.theme.Srs
 
@@ -37,10 +36,10 @@ import com.example.srs.ui.theme.Srs
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun CardListScreen(
-    deckId: ByteArray,
+    deckId: String,
     onMenu: () -> Unit,
-    onAddNote: (deckId: ByteArray) -> Unit,
-    onEditNote: (noteId: ByteArray, deckId: ByteArray) -> Unit,
+    onAddNote: (deckId: String) -> Unit,
+    onEditNote: (noteId: String, deckId: String) -> Unit,
 ) {
     val vm = appViewModel { CardListViewModel(it, deckId) }
     val s by vm.state.collectAsStateWithLifecycle()
@@ -133,7 +132,7 @@ fun CardListScreen(
                                         text = { Text("Выбрать все") },
                                         onClick = {
                                             menuOpen = false
-                                            s.notes.forEach { if (it.id.toRouteId() !in s.selected) vm.toggleSelect(it.id.toRouteId()) }
+                                            s.notes.forEach { if (it.id !in s.selected) vm.toggleSelect(it.id) }
                                         },
                                     )
                                 }
@@ -183,16 +182,16 @@ fun CardListScreen(
                     )
                 }
             }
-            items(s.notes, key = { it.id.toRouteId() }) { note ->
+            items(s.notes, key = { it.id }) { note ->
                 NoteRow(
                     note = note,
                     now = now,
                     selecting = selecting,
-                    selected = note.id.toRouteId() in s.selected,
+                    selected = note.id in s.selected,
                     onClick = {
-                        if (selecting) vm.toggleSelect(note.id.toRouteId()) else onEditNote(note.id, note.deckId)
+                        if (selecting) vm.toggleSelect(note.id) else onEditNote(note.id, note.deckId)
                     },
-                    onLongClick = { vm.toggleSelect(note.id.toRouteId()) },
+                    onLongClick = { vm.toggleSelect(note.id) },
                 )
             }
         }
@@ -210,7 +209,7 @@ fun CardListScreen(
     }
     if (moveDialog) {
         DeckPickerDialog(
-            decks = s.decks.filter { !it.id.contentEquals(deck?.id) },
+            decks = s.decks.filter { it.id != deck?.id },
             onPick = {
                 vm.moveSelected(it.id)
                 moveDialog = false

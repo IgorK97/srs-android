@@ -12,11 +12,16 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.srs.data.*
 import com.example.srs.data.db.DatabaseFactory
+import com.example.srs.data.fakes.FakeIpaGenerator
+import com.example.srs.data.fakes.FakePronunciationAnalyzer
 import com.example.srs.data.repository.RoomDeckRepository
 import com.example.srs.data.repository.RoomNoteRepository
 import com.example.srs.data.repository.RoomStatsRepository
 import com.example.srs.data.settings.PrefsSettingsRepository
+import com.example.srs.data.settings.StaticLanguageProvider
+import com.example.srs.data.speech.AndroidSpeechPlayer
 import com.example.srs.domain.*
+import com.example.srs.domain.services.SimpleScheduler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -37,7 +42,7 @@ class AppContainer(
     val statsRepository: StatsRepository = RoomStatsRepository(database)
     val settingsRepository: SettingsRepository = PrefsSettingsRepository(context)
 
-    val scheduler: Scheduler = StubScheduler()
+    val scheduler: Scheduler = SimpleScheduler()
     val languageProvider: LanguageProvider = StaticLanguageProvider()
     val ipaGenerator: IpaGenerator = FakeIpaGenerator()
     val pronunciationAnalyzer: PronunciationAnalyzer = FakePronunciationAnalyzer()

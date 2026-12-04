@@ -17,22 +17,29 @@ object StudyQueue {
         return c.timeInMillis
     }
 
-    fun build(notes: List<Note>, deck: Deck, now: Long): List<Note> {
+    fun build(
+        notes: List<Note>,
+        deck: Deck,
+        now: Long,
+    ): List<Note> {
         val cutoff = endOfDay(now)
-        val due = notes
-            .filter { it.state != NoteState.NEW && (it.dueAt ?: 0L) <= cutoff }
-            .sortedBy { it.dueAt ?: 0L }
-            .take(deck.reviewsPerDay)
-        val fresh = notes
-            .filter { it.state == NoteState.NEW }
-            .sortedBy { it.createdAt }
-            .take(deck.newPerDay)
+        val due =
+            notes
+                .filter { it.state != NoteState.NEW && (it.dueAt ?: 0L) <= cutoff }
+                .sortedBy { it.dueAt ?: 0L }
+                .take(deck.configuration.reviewsPerDay)
+        val fresh =
+            notes
+                .filter { it.state == NoteState.NEW }
+                .sortedBy { it.createdAt }
+                .take(deck.configuration.newPerDay)
         return due + fresh
     }
 
-    fun counts(queue: List<Note>): DeckCounts = DeckCounts(
-        learning = queue.count { it.state == NoteState.LEARNING },
-        new = queue.count { it.state == NoteState.NEW },
-        review = queue.count { it.state == NoteState.REVIEW },
-    )
+    fun counts(queue: List<Note>): DeckCounts =
+        DeckCounts(
+            learning = queue.count { it.state == NoteState.LEARNING },
+            new = queue.count { it.state == NoteState.NEW },
+            review = queue.count { it.state == NoteState.REVIEW },
+        )
 }

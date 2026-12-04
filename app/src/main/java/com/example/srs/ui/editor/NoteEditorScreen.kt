@@ -25,8 +25,8 @@ import kotlinx.coroutines.launch
 @Suppress("ktlint:standard:function-naming")
 @Composable
 fun NoteEditorScreen(
-    noteId: ByteArray,
-    deckId: ByteArray,
+    noteId: String,
+    deckId: String,
     onBack: () -> Unit,
 ) {
     val vm = appViewModel { NoteEditorViewModel(it, noteId, deckId) }

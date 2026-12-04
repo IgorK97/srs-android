@@ -27,7 +27,6 @@ import com.example.srs.di.appViewModel
 import com.example.srs.domain.*
 import com.example.srs.ui.Fmt
 import com.example.srs.ui.components.*
-import com.example.srs.ui.navigation.toRouteId
 import com.example.srs.ui.theme.Srs
 import kotlinx.coroutines.launch
 
@@ -36,15 +35,15 @@ import kotlinx.coroutines.launch
 @Composable
 fun DecksScreen(
     onMenu: () -> Unit,
-    onStudy: (deckId: ByteArray, mode: StudyMode) -> Unit,
-    onAddNote: (deckId: ByteArray?) -> Unit,
+    onStudy: (deckId: String, mode: StudyMode) -> Unit,
+    onAddNote: (deckId: String?) -> Unit,
 ) {
     val vm = appViewModel { DecksViewModel(it) }
     val decks by vm.decks.collectAsStateWithLifecycle()
     val themeMode by vm.themeMode.collectAsStateWithLifecycle()
     val c = Srs.colors
 
-    var selectedId by rememberSaveable { mutableStateOf<ByteArray?>(null) }
+    var selectedId by rememberSaveable { mutableStateOf<String?>("") }
     var fabOpen by rememberSaveable { mutableStateOf(false) }
     var showCreate by remember { mutableStateOf(false) }
     var showTheme by remember { mutableStateOf(false) }
@@ -105,9 +104,9 @@ fun DecksScreen(
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 120.dp)) {
-                items(decks, key = { it.deck.id.toRouteId() }) { item ->
+                items(decks, key = { it.deck.id }) { item ->
                     val deck = item.deck
-                    val selected = deck.id.contentEquals(selectedId)
+                    val selected = deck.id == selectedId
                     DeckRow(
                         item = item,
                         selected = selected,

@@ -29,7 +29,7 @@ data class StudyUiState(
 
 class StudyViewModel(
     private val c: AppContainer,
-    private val deckId: ByteArray,
+    private val deckId: String,
     mode: StudyMode,
 ) : ViewModel() {
     private val _state = MutableStateFlow(StudyUiState(mode = mode))
@@ -73,7 +73,7 @@ class StudyViewModel(
         val note = st.current ?: return
         val deck = st.deck ?: return
         _state.update { it.copy(answerShown = true, intervals = c.scheduler.previewIntervals(note, deck)) }
-        if (deck.isLanguage && deck.ttsEnabled && deck.autoSpeak) speak()
+        if (deck.isLanguage && deck.configuration.ttsEnabled && deck.configuration.autoSpeak) speak()
     }
 
     fun speak() {

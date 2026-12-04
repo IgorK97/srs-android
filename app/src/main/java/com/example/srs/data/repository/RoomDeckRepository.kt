@@ -5,6 +5,7 @@ import com.example.srs.data.db.dao.DeckWithCountsRow
 import com.example.srs.data.db.entity.core.DeckEntity
 import com.example.srs.data.db.entity.lookups.Usn
 import com.example.srs.data.mapper.DeckMapper
+import com.example.srs.data.mapper.toDbId
 import com.example.srs.domain.Deck
 import com.example.srs.domain.DeckCounts
 import com.example.srs.domain.DeckRepository
@@ -32,21 +33,21 @@ class RoomDeckRepository(
             emitAll(decks.observeWithCounts(StudyQueue.endOfDay(clock())))
         }.map { rows -> rows.map { it.toDomain() } }
 
-    override fun observeDeck(id: ByteArray): Flow<Deck?> = decks.observe(id).map { it?.let(DeckMapper::toDomain) }
+    override fun observeDeck(id: String): Flow<Deck?> = decks.observe(id.toDbId()).map { it?.let(DeckMapper::toDomain) }
 
-    override suspend fun getDeck(id: ByteArray): Deck? = decks.get(id)?.let(DeckMapper::toDomain)
+    override suspend fun getDeck(id: String): Deck? = decks.get(id.toDbId())?.let(DeckMapper::toDomain)
 
     override suspend fun createDeck(
         name: String,
         type: DeckType,
         language: Lang?,
-    ): ByteArray {
+    ): String {
         val id = newId()
         val now = clock()
         val deck = Deck(id = id, name = name, type = type, language = language)
         decks.insert(
             DeckEntity(
-                id = id,
+                id = id.toDbId(),
                 name = name,
                 created = now,
                 modified = now,
@@ -60,7 +61,7 @@ class RoomDeckRepository(
 
     override suspend fun updateDeck(deck: Deck) {
         decks.update(
-            id = deck.id,
+            id = deck.id.toDbId(),
             name = deck.name,
             typeId = DeckMapper.typeId(deck.type),
             config = DeckMapper.configJson(deck),
@@ -69,16 +70,16 @@ class RoomDeckRepository(
         )
     }
 
-    override suspend fun deleteDeck(id: ByteArray) = decks.delete(id)
+    override suspend fun deleteDeck(id: String) = decks.delete(id.toDbId())
 
-    override suspend fun resetProgress(id: ByteArray) = cards.resetDeck(id, clock())
+    override suspend fun resetProgress(id: String) = cards.resetDeck(id.toDbId(), clock())
 
     /** Лимиты «в день» применяются здесь, на уровне счётчиков (SQL считает «сколько всего пора»). */
     private fun DeckWithCountsRow.toDomain(): DeckWithCounts {
         val d = DeckMapper.toDomain(deck)
-        val learning = minOf(learningDue, d.reviewsPerDay)
-        val review = minOf(reviewDue, d.reviewsPerDay - learning).coerceAtLeast(0)
-        val new = minOf(newTotal, d.newPerDay)
+        val learning = minOf(learningDue, d.configuration.reviewsPerDay)
+        val review = minOf(reviewDue, d.configuration.reviewsPerDay - learning).coerceAtLeast(0)
+        val new = minOf(newTotal, d.configuration.newPerDay)
         return DeckWithCounts(d, DeckCounts(learning = learning, new = new, review = review))
     }
 }

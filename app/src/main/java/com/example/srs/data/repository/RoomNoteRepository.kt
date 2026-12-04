@@ -8,6 +8,7 @@ import com.example.srs.data.db.entity.lookups.NoteTypeIds
 import com.example.srs.data.db.entity.lookups.Usn
 import com.example.srs.data.mapper.DeckMapper
 import com.example.srs.data.mapper.NoteMapper
+import com.example.srs.data.mapper.toDbId
 import com.example.srs.domain.Note
 import com.example.srs.domain.NoteRepository
 import com.example.srs.domain.Rating
@@ -29,15 +30,15 @@ class RoomNoteRepository(
     private val cards = db.cardDao()
     private val decks = db.deckDao()
 
-    override fun observeNotes(deckId: ByteArray): Flow<List<Note>> =
-        notes.observeRows(deckId).map { rows -> rows.map(NoteMapper::toDomain) }
+    override fun observeNotes(deckId: String): Flow<List<Note>> =
+        notes.observeRows(deckId.toDbId()).map { rows -> rows.map(NoteMapper::toDomain) }
 
-    override suspend fun getNote(id: ByteArray): Note? = notes.getRow(id)?.let(NoteMapper::toDomain)
+    override suspend fun getNote(id: String): Note? = notes.getRow(id.toDbId())?.let(NoteMapper::toDomain)
 
     /** Создаёт заметку (id пустой) или обновляет поля И расписание (нужно для «отменить ответ»). */
-    override suspend fun save(note: Note): ByteArray {
+    override suspend fun save(note: Note): String {
         val now = clock()
-        val deck = decks.get(note.deckId) ?: error("Колода ${note.deckId} не найдена")
+        val deck = decks.get(note.deckId.toDbId()) ?: error("Колода ${note.deckId} не найдена")
         val isLanguage = deck.deckTypeId == DeckTypeIds.LANGUAGE
         val noteTypeId = if (isLanguage) NoteTypeIds.LANGUAGE else NoteTypeIds.BASIC
         val fields = NoteMapper.encodeFields(note, withIpa = isLanguage)
@@ -48,17 +49,17 @@ class RoomNoteRepository(
             val noteId = newId()
             notes.insertWithCard(
                 NoteEntity(
-                    id = noteId,
+                    id = noteId.toDbId(),
                     noteTypeId = noteTypeId,
-                    deckId = note.deckId,
+                    deckId = note.deckId.toDbId(),
                     fields = fields,
                     created = note.createdAt,
                     modified = now,
                     usn = Usn.PENDING,
                 ),
                 CardEntity(
-                    id = newId(),
-                    noteId = noteId,
+                    id = newId().toDbId(),
+                    noteId = noteId.toDbId(),
                     ordinal = 0,
                     usn = Usn.PENDING,
                     modified = now,
@@ -75,9 +76,9 @@ class RoomNoteRepository(
             return noteId
         }
         notes.updateWithCard(
-            noteId = note.id,
+            noteId = note.id.toDbId(),
             noteTypeId = noteTypeId,
-            deckId = note.deckId,
+            deckId = note.deckId.toDbId(),
             fields = fields,
             statusId = statusId,
             queueId = queueId,
@@ -88,34 +89,34 @@ class RoomNoteRepository(
         return note.id
     }
 
-    override suspend fun delete(ids: Set<ByteArray>) = notes.deleteAll(ids)
+    override suspend fun delete(ids: Set<String>) = notes.deleteAll(ids.map { it.toDbId() })
 
     override suspend fun move(
-        ids: Set<ByteArray>,
-        deckId: ByteArray,
-    ) = notes.moveAll(ids, deckId, clock())
+        ids: Set<String>,
+        deckId: String,
+    ) = notes.moveAll(ids.map { it.toDbId() }, deckId.toDbId(), clock())
 
-    override suspend fun rescheduleToNow(ids: Set<ByteArray>) = notes.rescheduleAll(ids, clock())
+    override suspend fun rescheduleToNow(ids: Set<String>) = notes.rescheduleAll(ids.map { it.toDbId() }, clock())
 
     override suspend fun getStudyQueue(
-        deckId: ByteArray,
+        deckId: String,
         now: Long,
     ): List<Note> {
-        val deck = decks.get(deckId)?.let(DeckMapper::toDomain) ?: return emptyList()
+        val deck = decks.get(deckId.toDbId())?.let(DeckMapper::toDomain) ?: return emptyList()
         val cutoff = StudyQueue.endOfDay(now)
-        val due = notes.dueRows(deckId, cutoff, deck.reviewsPerDay)
-        val fresh = notes.newRows(deckId, deck.newPerDay)
+        val due = notes.dueRows(deckId.toDbId(), cutoff, deck.configuration.reviewsPerDay)
+        val fresh = notes.newRows(deckId.toDbId(), deck.configuration.newPerDay)
         return (due + fresh).map(NoteMapper::toDomain)
     }
 
     override suspend fun applyReview(
-        noteId: ByteArray,
+        noteId: String,
         rating: Rating,
         timeTakenMs: Long,
         result: ScheduleResult,
     ) {
         cards.applyReview(
-            noteId = noteId,
+            noteId = noteId.toDbId(),
             answerTypeId = NoteMapper.answerTypeId(rating),
             timeTakenMs = timeTakenMs,
             newStatusId = NoteMapper.statusId(result.state),
@@ -123,7 +124,7 @@ class RoomNoteRepository(
             due = result.dueAt,
             schedulerData = result.schedulerData,
             now = clock(),
-            logId = newId(),
+            logId = newId().toDbId(),
         )
     }
 }

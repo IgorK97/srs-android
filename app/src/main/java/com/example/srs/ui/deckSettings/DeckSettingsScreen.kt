@@ -31,7 +31,7 @@ import kotlin.math.roundToInt
 @Suppress("ktlint:standard:function-naming")
 @Composable
 fun DeckSettingsScreen(
-    deckId: ByteArray,
+    deckId: String,
     onBack: () -> Unit,
     onDeleted: () -> Unit,
 ) {
@@ -108,14 +108,20 @@ fun DeckSettingsScreen(
                     Spacer(Modifier.width(12.dp))
                     Text("Изучаемый язык всегда на лицевой стороне карточки.", color = c.onSurfaceVariant, fontSize = 14.sp)
                 }
-                SwitchRow("Транскрипция (IPA)", "Создаётся автоматически, можно править", d.ipaEnabled) { v ->
-                    vm.edit { it.copy(ipaEnabled = v) }
+                SwitchRow("Транскрипция (IPA)", "Создаётся автоматически, можно править", d.configuration.ipaEnabled) { v ->
+                    vm.edit { deck ->
+                        deck.copy(
+                            configuration = deck.configuration.copy(ttsEnabled = v),
+                        )
+                    }
                 }
-                SwitchRow("Озвучка", "Системный голос: Android", d.ttsEnabled) { v ->
-                    vm.edit { it.copy(ttsEnabled = v) }
+                SwitchRow("Озвучка", "Системный голос: Android", d.configuration.ttsEnabled) { v ->
+                    vm.edit { deck ->
+                        deck.copy(configuration = deck.configuration.copy(ttsEnabled = v))
+                    }
                 }
-                SwitchRow("Озвучивать после ответа", "Автоматически при показе ответа", d.autoSpeak) { v ->
-                    vm.edit { it.copy(autoSpeak = v) }
+                SwitchRow("Озвучивать после ответа", "Автоматически при показе ответа", d.configuration.autoSpeak) { v ->
+                    vm.edit { it.copy(configuration = it.configuration.copy(autoSpeak = v)) }
                 }
                 ActionRow(Icons.Default.Refresh, "Создать IPA для всех карточек", c.actionText) {
                     vm.generateIpaForAll { n -> scope.launch { snack.showSnackbar("Создано транскрипций: $n") } }
@@ -123,35 +129,12 @@ fun DeckSettingsScreen(
             }
 
             SectionHeader("Лимиты на день")
-            StepperRow("Новых карточек", d.newPerDay, step = 5, min = 0, max = 500) { v ->
-                vm.edit { it.copy(newPerDay = v) }
+            StepperRow("Новых карточек", d.configuration.newPerDay, step = 5, min = 0, max = 500) { v ->
+                vm.edit { it.copy(configuration = it.configuration.copy(newPerDay = v)) }
             }
-            StepperRow("Повторений", d.reviewsPerDay, step = 50, min = 0, max = 9999) { v ->
-                vm.edit { it.copy(reviewsPerDay = v) }
+            StepperRow("Повторений", d.configuration.reviewsPerDay, step = 50, min = 0, max = 9999) { v ->
+                vm.edit { it.copy(configuration = it.configuration.copy(reviewsPerDay = v)) }
             }
-
-            SectionHeader("Алгоритм")
-            Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("Желаемое удержание", fontSize = 18.sp, modifier = Modifier.weight(1f))
-                Text("${d.desiredRetention}%", fontWeight = FontWeight.Bold, fontSize = 18.sp)
-            }
-            Slider(
-                value = d.desiredRetention.toFloat(),
-                onValueChange = { v -> vm.edit { it.copy(desiredRetention = v.roundToInt()) } },
-                valueRange = 70f..97f,
-                steps = 26,
-                modifier = Modifier.padding(horizontal = 16.dp),
-            )
-            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("70%", fontSize = 12.sp, color = c.onSurfaceVariant)
-                Text("97%", fontSize = 12.sp, color = c.onSurfaceVariant)
-            }
-            Text(
-                "Чем выше, тем надёжнее запоминание и тем больше повторений.",
-                fontSize = 13.sp,
-                color = c.onSurfaceVariant,
-                modifier = Modifier.padding(16.dp),
-            )
 
             SectionHeader("Действия")
             ActionRow(Icons.Default.FileDownload, "Экспортировать колоду", c.onSurface) {

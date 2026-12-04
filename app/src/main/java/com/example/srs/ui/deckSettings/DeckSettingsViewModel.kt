@@ -15,7 +15,7 @@ import kotlinx.coroutines.launch
 
 class DeckSettingsViewModel(
     private val c: AppContainer,
-    private val deckId: ByteArray,
+    private val deckId: String,
 ) : ViewModel() {
     private val _deck = MutableStateFlow<Deck?>(null)
     val deck: StateFlow<Deck?> = _deck.asStateFlow()

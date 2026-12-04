@@ -27,13 +27,13 @@ data class EditorUiState(
     val back: String = "",
     val ipaEditable: Boolean = false,
 ) {
-    val showIpa: Boolean get() = deck?.isLanguage == true && deck.ipaEnabled
+    val showIpa: Boolean get() = deck?.isLanguage == true && deck.configuration.ipaEnabled
 }
 
 class NoteEditorViewModel(
     private val c: AppContainer,
-    private val noteId: ByteArray,
-    private val deckId: ByteArray,
+    private val noteId: String,
+    private val deckId: String,
 ) : ViewModel() {
     private val _state = MutableStateFlow(EditorUiState())
     val state: StateFlow<EditorUiState> = _state.asStateFlow()
@@ -99,7 +99,7 @@ class NoteEditorViewModel(
         val st = _state.value
         val deck = st.deck ?: return
         val lang = deck.language ?: return
-        if (!deck.isLanguage || !deck.ipaEnabled || st.ipaEditable) return
+        if (!deck.isLanguage || !deck.configuration.ipaEnabled || st.ipaEditable) return
         if (st.front.isBlank()) {
             _state.update { it.copy(ipa = "") }
             return

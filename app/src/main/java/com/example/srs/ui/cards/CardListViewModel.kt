@@ -36,42 +36,16 @@ data class CardListUiState(
 @OptIn(ExperimentalCoroutinesApi::class)
 class CardListViewModel(
     private val c: AppContainer,
-    initialDeckId: ByteArray,
+    initialDeckId: String,
 ) : ViewModel() {
     private data class Params(
-        val deckId: ByteArray,
+        val deckId: String,
         val filter: NoteFilter = NoteFilter.ALL,
         val sort: NoteSort = NoteSort.ALPHA,
         val query: String = "",
         val searching: Boolean = false,
         val selected: Set<String> = emptySet(),
-    ) {
-        override fun equals(other: Any?): Boolean {
-            if (this === other) return true
-            if (javaClass != other?.javaClass) return false
-
-            other as Params
-
-            if (searching != other.searching) return false
-            if (!deckId.contentEquals(other.deckId)) return false
-            if (filter != other.filter) return false
-            if (sort != other.sort) return false
-            if (query != other.query) return false
-            if (selected != other.selected) return false
-
-            return true
-        }
-
-        override fun hashCode(): Int {
-            var result = searching.hashCode()
-            result = 31 * result + deckId.contentHashCode()
-            result = 31 * result + filter.hashCode()
-            result = 31 * result + sort.hashCode()
-            result = 31 * result + query.hashCode()
-            result = 31 * result + selected.hashCode()
-            return result
-        }
-    }
+    )
 
     private val params = MutableStateFlow(Params(initialDeckId))
 
@@ -128,7 +102,7 @@ class CardListViewModel(
         )
     }
 
-    fun setDeck(id: ByteArray) = params.update { it.copy(deckId = id, selected = emptySet(), query = "") }
+    fun setDeck(id: String) = params.update { it.copy(deckId = id, selected = emptySet(), query = "") }
 
     fun setFilter(f: NoteFilter) = params.update { it.copy(filter = f) }
 
@@ -151,17 +125,17 @@ class CardListViewModel(
     fun deleteSelected() {
         val ids = params.value.selected
         viewModelScope.launch {
-            val byteArrayIds = ids.map { it.toByteArray() }.toSet()
-            c.noteRepository.delete(byteArrayIds)
+//            val byteArrayIds = ids.map { it.toByteArray() }.toSet()
+            c.noteRepository.delete(ids)
             clearSelection()
         }
     }
 
-    fun moveSelected(deckId: ByteArray) {
+    fun moveSelected(deckId: String) {
         val ids = params.value.selected
         viewModelScope.launch {
-            val byteArrayIds = ids.map { it.toByteArray() }.toSet()
-            c.noteRepository.move(byteArrayIds, deckId)
+//            val byteArrayIds = ids.map { it.toByteArray() }.toSet()
+            c.noteRepository.move(ids, deckId)
             clearSelection()
         }
     }
@@ -169,8 +143,8 @@ class CardListViewModel(
     fun rescheduleSelected() {
         val ids = params.value.selected
         viewModelScope.launch {
-            val byteArrayIds = ids.map { it.toByteArray() }.toSet()
-            c.noteRepository.rescheduleToNow(byteArrayIds)
+//            val byteArrayIds = ids.map { it.toByteArray() }.toSet()
+            c.noteRepository.rescheduleToNow(ids)
             clearSelection()
         }
     }
@@ -180,8 +154,8 @@ class CardListViewModel(
         val lang = state.value.deck?.language ?: return
         viewModelScope.launch {
             ids.forEach { id ->
-                val byteId = id.toByteArray()
-                val note = c.noteRepository.getNote(byteId) ?: return@forEach
+//                val byteId = id.toByteArray()
+                val note = c.noteRepository.getNote(id) ?: return@forEach
                 c.noteRepository.save(note.copy(ipa = c.ipaGenerator.generate(note.front, lang)))
             }
             clearSelection()

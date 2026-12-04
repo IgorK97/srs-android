@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
+import com.example.srs.data.db.dao.rows.NoteRow
 import com.example.srs.data.db.entity.core.CardEntity
 import com.example.srs.data.db.entity.core.NoteEntity
 import com.example.srs.data.db.entity.lookups.SQL_CHUNK

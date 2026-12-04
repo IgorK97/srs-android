@@ -1,7 +1,7 @@
 package com.example.srs.data.mapper
 
 import com.example.srs.data.Languages
-import com.example.srs.data.db.dao.NoteRow
+import com.example.srs.data.db.dao.rows.NoteRow
 import com.example.srs.data.db.entity.core.DeckEntity
 import com.example.srs.data.db.entity.lookups.DeckTypeIds
 import com.example.srs.data.db.entity.lookups.FIELD_SEPARATOR

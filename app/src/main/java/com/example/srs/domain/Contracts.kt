@@ -74,6 +74,7 @@ interface Scheduler {
     fun previewIntervals(
         note: Note,
         deck: Deck,
+        now: Long,
     ): Map<Rating, Long>
 
     fun schedule(

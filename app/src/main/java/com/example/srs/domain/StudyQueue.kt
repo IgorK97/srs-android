@@ -40,6 +40,6 @@ object StudyQueue {
         DeckCounts(
             learning = queue.count { it.state == NoteState.LEARNING },
             new = queue.count { it.state == NoteState.NEW },
-            review = queue.count { it.state == NoteState.REVIEW },
+            review = queue.count { it.state == NoteState.REPETITION },
         )
 }

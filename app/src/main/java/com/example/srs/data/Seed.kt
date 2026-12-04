@@ -55,11 +55,12 @@ object DemoData {
                     state = state,
                     dueAt = due?.let { now + it },
                     createdAt = now + order++,
+                    totalReps = 0,
                 ),
             )
         }
 
-        val r = NoteState.REVIEW
+        val r = NoteState.REPETITION
         val l = NoteState.LEARNING
         val nw = NoteState.NEW
         n(english, "A bit gloomy", "Жутковатый", r, 6 * DAY)

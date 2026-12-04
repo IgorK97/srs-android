@@ -72,7 +72,9 @@ class StudyViewModel(
         val st = _state.value
         val note = st.current ?: return
         val deck = st.deck ?: return
-        _state.update { it.copy(answerShown = true, intervals = c.scheduler.previewIntervals(note, deck)) }
+        val now = System.currentTimeMillis()
+
+        _state.update { it.copy(answerShown = true, intervals = c.scheduler.previewIntervals(note, deck, now)) }
         if (deck.isLanguage && deck.configuration.ttsEnabled && deck.configuration.autoSpeak) speak()
     }
 
@@ -91,12 +93,14 @@ class StudyViewModel(
         _state.update { it.copy(recording = true) }
         viewModelScope.launch {
             val result = c.pronunciationAnalyzer.analyze(note, deck.language)
+            val now = System.currentTimeMillis()
+
             _state.update {
                 it.copy(
                     recording = false,
                     pronunciation = result,
                     answerShown = true,
-                    intervals = c.scheduler.previewIntervals(note, deck),
+                    intervals = c.scheduler.previewIntervals(note, deck, now),
                 )
             }
         }

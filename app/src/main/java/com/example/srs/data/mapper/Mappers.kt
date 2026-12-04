@@ -114,20 +114,22 @@ internal object NoteMapper {
         when (state) {
             NoteState.NEW -> StatusIds.NEW
             NoteState.LEARNING -> StatusIds.LEARNING
-            NoteState.REVIEW -> StatusIds.REVIEW
+            NoteState.REPETITION -> StatusIds.REVIEW
+            NoteState.RELEARNING -> StatusIds.LEARNING
         }
 
     fun queueId(state: NoteState): Int =
         when (state) {
             NoteState.NEW -> QueueIds.NEW
             NoteState.LEARNING -> QueueIds.LEARNING
-            NoteState.REVIEW -> QueueIds.REVIEW
+            NoteState.REPETITION -> QueueIds.REVIEW
+            NoteState.RELEARNING -> QueueIds.REVIEW
         }
 
     fun state(statusId: Int): NoteState =
         when (statusId) {
             StatusIds.NEW -> NoteState.NEW
-            StatusIds.REVIEW -> NoteState.REVIEW
+            StatusIds.REVIEW -> NoteState.REPETITION
             else -> NoteState.LEARNING // LEARNING и RELEARNING
         }
 
@@ -146,6 +148,7 @@ internal object NoteMapper {
             dueAt = r.due,
             schedulerData = r.schedulerData,
             createdAt = r.created,
+            totalReps = 0,
         )
     }
 }

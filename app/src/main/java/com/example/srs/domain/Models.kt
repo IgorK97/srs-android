@@ -13,7 +13,7 @@ enum class DeckType { REGULAR, LANGUAGE }
 
 enum class StudyMode { NORMAL, LANGUAGE }
 
-enum class NoteState { NEW, LEARNING, REVIEW }
+enum class NoteState { NEW, LEARNING, REPETITION, RELEARNING }
 
 enum class Rating { AGAIN, HARD, GOOD, EASY }
 
@@ -85,6 +85,11 @@ data class Note(
     val dueAt: Long? = null,
     val schedulerData: String? = null,
     val createdAt: Long = System.currentTimeMillis(),
+    val lastReviewedAt: Long = 0,
+    val factor: Double = 2.5,
+    val learningStep: Long = 0,
+    val intervalMillis: Long = 0,
+    val totalReps: Long,
 )
 
 data class DeckCounts(
@@ -104,7 +109,10 @@ data class ScheduleResult(
     val state: NoteState,
     val dueAt: Long?,
     val intervalMillis: Long,
+    val factor: Double,
+    val learningStep: Long,
     val schedulerData: String? = null,
+    val totalReps: Long,
 )
 
 data class PhonemeResult(

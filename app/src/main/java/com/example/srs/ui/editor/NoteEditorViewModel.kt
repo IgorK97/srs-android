@@ -137,7 +137,7 @@ class NoteEditorViewModel(
             if (st.front.isBlank() || st.back.isBlank()) return@launch onDone(SaveOutcome.INVALID)
             val base = existing
             val note =
-                (base ?: Note(deckId = deck.id, front = "", back = "")).copy(
+                (base ?: Note(deckId = deck.id, front = "", back = "", totalReps = 0)).copy(
                     deckId = deck.id,
                     front = st.front.trim(),
                     back = st.back.trim(),

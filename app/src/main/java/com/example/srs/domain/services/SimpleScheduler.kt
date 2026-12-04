@@ -1,26 +1,24 @@
 package com.example.srs.domain.services
 
 import com.example.srs.domain.Deck
+import com.example.srs.domain.DeckConfiguration
 import com.example.srs.domain.Note
 import com.example.srs.domain.NoteState
 import com.example.srs.domain.Rating
 import com.example.srs.domain.ScheduleResult
 import com.example.srs.domain.Scheduler
-import com.example.srs.domain.StudyQueue
+import kotlin.math.max
+import kotlin.math.min
 
 class SimpleScheduler : Scheduler {
-    private val steps =
-        mapOf(
-            Rating.AGAIN to StudyQueue.MINUTE,
-            Rating.HARD to 5 * StudyQueue.MINUTE,
-            Rating.GOOD to 10 * StudyQueue.MINUTE,
-            Rating.EASY to 3 * StudyQueue.DAY,
-        )
-
     override fun previewIntervals(
         note: Note,
         deck: Deck,
-    ): Map<Rating, Long> = steps
+        now: Long,
+    ): Map<Rating, Long> =
+        Rating.values().associateWith { rating ->
+            schedule(note, rating, deck, now).intervalMillis
+        }
 
     override fun schedule(
         note: Note,
@@ -28,11 +26,122 @@ class SimpleScheduler : Scheduler {
         deck: Deck,
         now: Long,
     ): ScheduleResult {
-        val interval = steps.getValue(rating)
+        val settings = deck.configuration
+
+        // вычисление фактического интервала (с учетом опозданий/ранних ответов)
+        // если карточка новая, то интервал = 0, иначе — время с последнего ответа
+        val actualInterval =
+            if (note.lastReviewedAt > 0) {
+                max(now - note.lastReviewedAt, 0)
+            } else {
+                0L
+            }
+
+        return when (note.state) {
+            NoteState.NEW, NoteState.LEARNING, NoteState.RELEARNING -> {
+                handleLearning(note, rating, settings, now, actualInterval)
+            }
+
+            NoteState.REPETITION -> {
+                handleRepetition(note, rating, settings, now, actualInterval)
+            }
+        }
+    }
+
+    private fun handleLearning(
+        note: Note,
+        rating: Rating,
+        settings: DeckConfiguration,
+        now: Long,
+        actualInterval: Long,
+    ): ScheduleResult {
+        var newLearningStep = min(max(note.learningStep, 0), 5)
+        var newState = note.state
+        var nextInterval = 0L
+
+        when (rating) {
+            Rating.AGAIN -> {
+                newLearningStep = 0
+                nextInterval = settings.learningSteps[0]
+                newState = if (note.state == NoteState.RELEARNING) NoteState.RELEARNING else NoteState.LEARNING
+            }
+
+            Rating.HARD -> {
+                nextInterval = settings.learningSteps[(newLearningStep).toInt()]
+            }
+
+            Rating.GOOD -> {
+                newLearningStep++
+                if (newLearningStep >= settings.maxCountSteps) {
+                    newState = NoteState.REPETITION
+                    nextInterval = settings.graduatingInterval
+                } else {
+                    nextInterval = settings.learningSteps[(newLearningStep).toInt()]
+                }
+            }
+
+            Rating.EASY -> {
+                newState = NoteState.REPETITION
+                nextInterval = settings.easyInterval
+            }
+        }
+
         return ScheduleResult(
-            state = if (rating == Rating.EASY) NoteState.REVIEW else NoteState.LEARNING,
-            dueAt = now + interval,
-            intervalMillis = interval,
+            state = newState,
+            dueAt = now + nextInterval,
+            intervalMillis = nextInterval,
+            factor = note.factor,
+            learningStep = newLearningStep,
+            totalReps = note.totalReps + 1,
+        )
+    }
+
+    private fun handleRepetition(
+        note: Note,
+        rating: Rating,
+        settings: DeckConfiguration,
+        now: Long,
+        actualInterval: Long,
+    ): ScheduleResult {
+        var nextInterval = note.intervalMillis
+        var newState = NoteState.REPETITION
+        var newLearningStep = 0L
+        var newEase = note.factor
+
+        when (rating) {
+            Rating.AGAIN -> {
+                newState = NoteState.RELEARNING
+                newLearningStep = 0
+                newEase = min(settings.maxEase, max(settings.minEase, newEase + settings.againDelta))
+                nextInterval = (nextInterval * newEase).toLong()
+            }
+
+            Rating.HARD -> {
+                newLearningStep = note.learningStep
+                newEase = min(settings.maxEase, max(settings.minEase, newEase + settings.hardDelta))
+                nextInterval = (actualInterval * newEase).toLong()
+            }
+
+            Rating.GOOD -> {
+                newLearningStep = note.learningStep + 1
+                nextInterval = (actualInterval * newEase).toLong()
+            }
+
+            Rating.EASY -> {
+                newLearningStep = note.learningStep + 1
+                newEase = min(settings.maxEase, newEase + settings.easyDelta)
+                nextInterval = (actualInterval * newEase).toLong()
+            }
+        }
+
+        nextInterval = nextInterval.coerceIn(settings.minInterval, settings.maxInterval)
+        return ScheduleResult(
+            state = newState,
+            dueAt = now + nextInterval,
+            intervalMillis = nextInterval,
+            factor = newEase,
+            learningStep = newLearningStep,
+            totalReps = note.totalReps + 1,
         )
     }
 }

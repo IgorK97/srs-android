@@ -3,6 +3,13 @@
 package com.example.srs.data
 
 import com.example.srs.domain.*
+import com.example.srs.domain.contracts.repos.DeckRepository
+import com.example.srs.domain.contracts.repos.NoteRepository
+import com.example.srs.domain.models.Lang
+import com.example.srs.domain.models.Note
+import com.example.srs.domain.services.StudyQueue
+import com.example.srs.domain.utils.DeckType
+import com.example.srs.domain.utils.NoteState
 
 object Languages {
     val all =
@@ -56,6 +63,7 @@ object DemoData {
                     dueAt = due?.let { now + it },
                     createdAt = now + order++,
                     totalReps = 0,
+                    lapses = 0,
                 ),
             )
         }

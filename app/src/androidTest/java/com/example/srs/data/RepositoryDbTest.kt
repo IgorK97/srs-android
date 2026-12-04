@@ -7,10 +7,10 @@ import com.example.srs.data.db.DatabaseFactory
 import com.example.srs.data.db.SrsDatabase
 import com.example.srs.data.repository.RoomDeckRepository
 import com.example.srs.data.repository.RoomNoteRepository
-import com.example.srs.domain.DeckType
-import com.example.srs.domain.NO_ID
 import com.example.srs.domain.Note
-import com.example.srs.domain.newId
+import com.example.srs.domain.utils.DeckType
+import com.example.srs.domain.utils.NO_ID
+import com.example.srs.domain.utils.newId
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After

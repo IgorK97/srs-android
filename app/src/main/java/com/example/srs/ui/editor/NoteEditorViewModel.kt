@@ -6,6 +6,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.srs.di.AppContainer
 import com.example.srs.domain.*
+import com.example.srs.domain.models.Deck
+import com.example.srs.domain.models.Lang
+import com.example.srs.domain.models.Note
+import com.example.srs.domain.utils.DeckType
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -137,7 +141,7 @@ class NoteEditorViewModel(
             if (st.front.isBlank() || st.back.isBlank()) return@launch onDone(SaveOutcome.INVALID)
             val base = existing
             val note =
-                (base ?: Note(deckId = deck.id, front = "", back = "", totalReps = 0)).copy(
+                (base ?: Note(deckId = deck.id, front = "", back = "", totalReps = 0, lapses = 0)).copy(
                     deckId = deck.id,
                     front = st.front.trim(),
                     back = st.back.trim(),

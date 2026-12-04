@@ -26,7 +26,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.srs.di.appViewModel
-import com.example.srs.domain.*
+import com.example.srs.domain.models.Note
+import com.example.srs.domain.utils.NoteState
 import com.example.srs.ui.Fmt
 import com.example.srs.ui.components.*
 import com.example.srs.ui.theme.OrangeDot

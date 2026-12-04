@@ -48,6 +48,8 @@ data class CardEntity(
     val reps: Int,
     val lapses: Int,
     val factor: Double,
+    @ColumnInfo(name = "learning_step", defaultValue = "0")
+    val learningStep: Long,
     /** json алгоритма интервальных повторений. */
     @ColumnInfo(name = "scheduler_data") val schedulerData: String?,
 ) {
@@ -64,6 +66,8 @@ data class CardEntity(
         if (statusId != other.statusId) return false
         if (queueId != other.queueId) return false
         if (due != other.due) return false
+        if (learningStep != other.learningStep) return false
+        if (factor != other.factor) return false
         if (reps != other.reps) return false
         if (lapses != other.lapses) return false
         if (!id.contentEquals(other.id)) return false
@@ -82,6 +86,8 @@ data class CardEntity(
         result = 31 * result + queueId
         result = 31 * result + due.hashCode()
         result = 31 * result + reps
+        result = 31 * result + learningStep.hashCode()
+        result = 31 * result + factor.hashCode()
         result = 31 * result + lapses
         result = 31 * result + id.contentHashCode()
         result = 31 * result + noteId.contentHashCode()

@@ -22,7 +22,8 @@ abstract class CardDao {
     @Query(
         "UPDATE cards SET status_id = :statusId, queue_id = :queueId, due = :due, " +
             "scheduler_data = :schedulerData, reps = :reps, lapses = :lapses, " +
-            "last_review_at = :now, modified = :now, factor = :factor, usn = ${Usn.PENDING} WHERE card_id = :cardId",
+            "last_review_at = :now, modified = :now, factor = :factor, usn = ${Usn.PENDING}," +
+            "learning_step = :learningStep WHERE card_id = :cardId",
     )
     abstract suspend fun updateAfterReview(
         cardId: ByteArray,
@@ -34,6 +35,7 @@ abstract class CardDao {
         lapses: Int,
         now: Long,
         factor: Double = 2.5,
+        learningStep: Long = 0,
     )
 
     @Insert
@@ -54,6 +56,8 @@ abstract class CardDao {
         schedulerData: String?,
         now: Long,
         logId: ByteArray,
+        learningStep: Long,
+        factor: Double,
     ) {
         val card = getMainCard(noteId) ?: return
         val reviewType =
@@ -72,6 +76,8 @@ abstract class CardDao {
             reps = card.reps + 1,
             lapses = card.lapses + if (lapsed) 1 else 0,
             now = now,
+            factor = factor,
+            learningStep = learningStep,
         )
         insertLog(
             ReviewLogEntity(
@@ -90,7 +96,8 @@ abstract class CardDao {
     /** «Сбросить прогресс колоды»: все карточки снова новые. Журнал повторений сохраняется. */
     @Query(
         "UPDATE cards SET status_id = ${StatusIds.NEW}, queue_id = ${QueueIds.NEW}, due = NULL, reps = 0, lapses = 0, " +
-            "last_review_at = NULL, scheduler_data = NULL, modified = :now, usn = ${Usn.PENDING} " +
+            "last_review_at = NULL, scheduler_data = NULL, modified = :now, usn = ${Usn.PENDING}," +
+            "learning_step = 0 " +
             "WHERE note_id IN (SELECT note_id FROM notes WHERE deck_id = :deckId)",
     )
     abstract suspend fun resetDeck(

@@ -71,6 +71,7 @@ class RoomNoteRepository(
                     lapses = 0,
                     factor = 2.5,
                     schedulerData = note.schedulerData,
+                    learningStep = note.learningStep,
                 ),
             )
             return noteId
@@ -125,6 +126,8 @@ class RoomNoteRepository(
             schedulerData = result.schedulerData,
             now = clock(),
             logId = newId().toDbId(),
+            learningStep = result.learningStep,
+            factor = result.factor,
         )
     }
 }

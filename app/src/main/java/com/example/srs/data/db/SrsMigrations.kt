@@ -2,22 +2,19 @@ package com.example.srs.data.db
 
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
+import com.example.srs.data.db.entity.lookups.CardTemplates
+import com.example.srs.data.db.entity.lookups.QueueIds
+import com.example.srs.data.db.entity.lookups.StatusIds
+import com.example.srs.data.db.entity.lookups.Usn
+import com.example.srs.data.mapper.toDbId
+import com.example.srs.domain.models.DeckConfiguration
+import com.example.srs.domain.utils.newId
+import org.json.JSONObject
 
 /**
  * Все миграции схемы. Room сам определяет по PRAGMA user_version, какие из них нужно применить.
  * Пока версия 1, этот файл пустой, потом самостоятельно необходимо заполнить, если есть изменения.
  * Room его не заполняет.
- *
- * Пример — версия 2 добавляет в cards столбец stability (для FSRS):
- *
- *     val MIGRATION_1_2 = object : Migration(1, 2) {
- *         override fun migrate(db: SupportSQLiteDatabase) {
- *             db.execSQL("ALTER TABLE cards ADD COLUMN stability REAL")       // 1. сама правка схемы
- *             db.execSQL("UPDATE collection SET schema_version = 2, " +       // 2. наша таблица collection
- *                 "schema_changed = CAST(strftime('%s','now') AS INTEGER) * 1000 WHERE id = 1")
- *         }
- *     }
- *     val ALL: Array<Migration> = arrayOf(MIGRATION_1_2)
  *
  * Правила:
  *  - миграцию, попавшую в релиз, больше НИКОГДА не редактируют: пишут новую;
@@ -41,5 +38,40 @@ object SrsMigrations {
             }
         }
 
-    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2)
+    /**
+     * Версия 3: у каждой заметки 2 карточки (прямая и обратная) - по крайней мере, на данный момент. Схема таблиы та же,
+     * но у уже существующих заметок есть только ordinal = 0 - нужно добавить недостающую
+     */
+    val MIGRATION_2_3 =
+        object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                val now = System.currentTimeMillis()
+                val missing = mutableListOf<Pair<ByteArray, Double>>()
+                db
+                    .query(
+                        "SELECT n.note_id, d.configuration FROM notes n JOIN decks d ON d.deck_id = n.deck_id " +
+                            "WHERE NOT EXISTS (SELECT 1 FROM cards c WHERE c.note_id = n.note_id " +
+                            "AND c.ordinal = ${CardTemplates.REVERSE}",
+                    ).use { c ->
+                        while (c.moveToNext()) {
+                            val ease =
+                                runCatching { JSONObject(c.getString(1)).getDouble("initialEase") }
+                                    .getOrDefault(DeckConfiguration().initialEase)
+                            missing += c.getBlob(0) to ease
+                        }
+                    }
+                missing.forEach { (noteId, ease) ->
+                    db.execSQL(
+                        "INSERT INTO cards(card_id, note_id, ordinal, usn, modified, last_review_at, status_id, queue_id, " +
+                            "due, reps, lapses, factor, learning_step, scheduler_data) " +
+                            "VALUES (?, ?, ${CardTemplates.REVERSE}, ${Usn.PENDING}, ?, NULL, ${StatusIds.NEW}, " +
+                            "${QueueIds.NEW}, NULL, 0, 0, ?, 0, NULL)",
+                        arrayOf<Any?>(newId().toDbId(), noteId, now, ease),
+                    )
+                }
+                db.execSQL("UPDATE collection SET schema_version = 3 WHERE id = 1")
+            }
+        }
+
+    val ALL: Array<Migration> = arrayOf(MIGRATION_1_2, MIGRATION_2_3)
 }

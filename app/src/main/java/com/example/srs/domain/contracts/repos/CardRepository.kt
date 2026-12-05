@@ -27,7 +27,7 @@ interface CardRepository {
         reviewLogId: String,
     )
 
-    suspend fun rescheduleNotesNow(noteIds: Set<String>)
+    suspend fun rescheduleNotesToNow(noteIds: Set<String>)
 
     suspend fun setSchedule(
         cardId: String,

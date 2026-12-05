@@ -1,7 +1,9 @@
 package com.example.srs.ui
 
+import com.example.srs.domain.models.Card
 import com.example.srs.domain.models.Note
 import com.example.srs.domain.services.StudyQueue
+import com.example.srs.domain.utils.CardState
 import com.example.srs.domain.utils.NoteState
 import com.example.srs.domain.utils.Rating
 import java.util.Locale
@@ -55,20 +57,20 @@ object Fmt {
     }
 
     fun isOverdue(
-        note: Note,
+        card: Card?,
         now: Long,
     ): Boolean {
-        val due = note.dueAt ?: return false
-        return note.state != NoteState.NEW && now - due >= StudyQueue.DAY
+        val due = card?.dueAt ?: return false
+        return card.state != CardState.NEW && now - due >= StudyQueue.DAY
     }
 
     /** «через 6 дн.», «просрочено 2 дн.», «сегодня», «новая» */
     fun dueLabel(
-        note: Note,
+        card: Card?,
         now: Long,
     ): String {
-        val due = note.dueAt
-        if (note.state == NoteState.NEW || due == null) return "новая"
+        val due = card?.dueAt
+        if (card == null || card.state == CardState.NEW || due == null) return "новая"
         val delta = due - now
         val days = abs(delta) / StudyQueue.DAY
         return when {

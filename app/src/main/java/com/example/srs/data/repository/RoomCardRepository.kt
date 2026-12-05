@@ -91,7 +91,7 @@ class RoomCardRepository(
         )
     }
 
-    override suspend fun rescheduleNotesNow(noteIds: Set<String>) {
+    override suspend fun rescheduleNotesToNow(noteIds: Set<String>) {
         val now = clock()
         db.withTransaction {
             noteIds

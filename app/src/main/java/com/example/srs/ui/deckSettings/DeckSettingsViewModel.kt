@@ -58,9 +58,10 @@ class DeckSettingsViewModel(
         val lang = _deck.value?.language ?: return
         viewModelScope.launch {
             var n = 0
-            c.noteRepository.observeNotes(deckId).first().forEach { note ->
+            c.noteRepository.observeNotes(deckId).first().forEach { withCards ->
+                val note = withCards.note
                 if (note.ipa.isBlank()) {
-                    c.noteRepository.save(note.copy(ipa = c.ipaGenerator.generate(note.front, lang)))
+                    c.noteRepository.update(note.copy(ipa = c.ipaGenerator.generate(note.front, lang)))
                     n++
                 }
             }

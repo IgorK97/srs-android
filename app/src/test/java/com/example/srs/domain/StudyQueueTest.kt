@@ -1,7 +1,7 @@
 package com.example.srs.domain
 
-import com.example.srs.data.mapper.toDbId
-import com.example.srs.data.mapper.toDomainId
+import com.example.srs.data.mappers.toDbId
+import com.example.srs.data.mappers.toDomainId
 import com.example.srs.domain.services.StudyQueue
 import com.example.srs.domain.utils.NO_ID
 import com.example.srs.domain.utils.NoteState

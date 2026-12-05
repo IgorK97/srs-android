@@ -4,8 +4,8 @@ import com.example.srs.data.db.SrsDatabase
 import com.example.srs.data.db.dao.rows.DeckWithCountsRow
 import com.example.srs.data.db.entity.core.DeckEntity
 import com.example.srs.data.db.entity.lookups.constants.Usn
-import com.example.srs.data.mapper.DeckMapper
-import com.example.srs.data.mapper.toDbId
+import com.example.srs.data.mappers.DeckMapper
+import com.example.srs.data.mappers.toDbId
 import com.example.srs.domain.contracts.repos.DeckRepository
 import com.example.srs.domain.models.Deck
 import com.example.srs.domain.models.DeckCounts

@@ -1,7 +1,7 @@
 package com.example.srs.data.repository
 
 import com.example.srs.data.db.SrsDatabase
-import com.example.srs.data.mapper.toDbId
+import com.example.srs.data.mappers.toDbId
 import com.example.srs.domain.contracts.repos.StatsRepository
 import com.example.srs.domain.models.DayReviews
 import com.example.srs.domain.models.DeckStats

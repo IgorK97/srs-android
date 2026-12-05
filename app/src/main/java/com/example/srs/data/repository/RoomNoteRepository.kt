@@ -6,9 +6,9 @@ import com.example.srs.data.db.entity.core.NoteEntity
 import com.example.srs.data.db.entity.lookups.constants.DeckTypeIds
 import com.example.srs.data.db.entity.lookups.constants.NoteTypeIds
 import com.example.srs.data.db.entity.lookups.constants.Usn
-import com.example.srs.data.mapper.DeckMapper
-import com.example.srs.data.mapper.NoteMapper
-import com.example.srs.data.mapper.toDbId
+import com.example.srs.data.mappers.DeckMapper
+import com.example.srs.data.mappers.NoteMapper
+import com.example.srs.data.mappers.toDbId
 import com.example.srs.domain.contracts.repos.NoteRepository
 import com.example.srs.domain.models.Note
 import com.example.srs.domain.models.ScheduleResult

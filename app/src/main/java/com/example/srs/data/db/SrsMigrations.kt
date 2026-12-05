@@ -6,7 +6,7 @@ import com.example.srs.data.db.entity.lookups.CardTemplates
 import com.example.srs.data.db.entity.lookups.constants.QueueIds
 import com.example.srs.data.db.entity.lookups.constants.StatusIds
 import com.example.srs.data.db.entity.lookups.constants.Usn
-import com.example.srs.data.mapper.toDbId
+import com.example.srs.data.mappers.toDbId
 import com.example.srs.domain.models.DeckConfiguration
 import com.example.srs.domain.utils.newId
 import org.json.JSONObject

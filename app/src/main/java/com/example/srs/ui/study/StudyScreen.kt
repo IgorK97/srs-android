@@ -23,6 +23,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.srs.di.appViewModel
 import com.example.srs.domain.*
@@ -51,7 +53,11 @@ fun StudyScreen(
     val snack = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var menuOpen by remember { mutableStateOf(false) }
-    val isLangMode = s.mode == StudyMode.LANGUAGE && s.deck?.isLanguage == true
+    val isLangMode =
+        s.mode == StudyMode.LANGUAGE && s.deck?.isLanguage == true &&
+            s.current?.card?.direction == CardDirection.REVERSE
+
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refreshContent() }
 
     Scaffold(
         containerColor = c.background,
@@ -174,6 +180,7 @@ private fun NormalBody(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp),
             )
+            // Буду показывать транскрипцию всегда только после ответа
             if (isLang && note.ipa.isNotBlank()) {
                 IpaRow(note.ipa, canSpeak = s.deck?.configuration?.ttsEnabled == true, onSpeak = onSpeak)
             }

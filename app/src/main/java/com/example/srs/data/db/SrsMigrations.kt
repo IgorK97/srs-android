@@ -51,7 +51,7 @@ object SrsMigrations {
                     .query(
                         "SELECT n.note_id, d.configuration FROM notes n JOIN decks d ON d.deck_id = n.deck_id " +
                             "WHERE NOT EXISTS (SELECT 1 FROM cards c WHERE c.note_id = n.note_id " +
-                            "AND c.ordinal = ${CardTemplates.REVERSE}",
+                            "AND c.ordinal = ${CardTemplates.REVERSE})",
                     ).use { c ->
                         while (c.moveToNext()) {
                             val ease =

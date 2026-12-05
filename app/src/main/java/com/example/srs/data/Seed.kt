@@ -3,13 +3,16 @@
 package com.example.srs.data
 
 import com.example.srs.domain.*
+import com.example.srs.domain.contracts.repos.CardRepository
 import com.example.srs.domain.contracts.repos.DeckRepository
 import com.example.srs.domain.contracts.repos.NoteRepository
 import com.example.srs.domain.models.Lang
 import com.example.srs.domain.models.Note
 import com.example.srs.domain.services.StudyQueue
+import com.example.srs.domain.utils.CardState
 import com.example.srs.domain.utils.DeckType
 import com.example.srs.domain.utils.NoteState
+import kotlinx.coroutines.flow.first
 
 object Languages {
     val all =
@@ -35,6 +38,7 @@ object DemoData {
     suspend fun insert(
         decks: DeckRepository,
         notes: NoteRepository,
+        cards: CardRepository,
     ) {
         val en = Languages.byTag("en-US")
         val psychology = decks.createDeck("Psychology", DeckType.REGULAR, null)
@@ -49,28 +53,29 @@ object DemoData {
             deck: String,
             front: String,
             back: String,
-            state: NoteState,
+            state: CardState,
             due: Long?,
             ipa: String = "",
         ) {
-            notes.save(
-                Note(
-                    deckId = deck,
-                    front = front,
-                    back = back,
-                    ipa = ipa,
-                    state = state,
-                    dueAt = due?.let { now + it },
-                    createdAt = now + order++,
-                    totalReps = 0,
-                    lapses = 0,
-                ),
-            )
+            val noteId =
+                notes.create(
+                    Note(deckId = back, front = front, back = back, ipa = ipa, createdAt = now + order++),
+                )
+            if (state != CardState.NEW) {
+                val forward =
+                    notes
+                        .observeNotes(deck)
+                        .first()
+                        .first { it.id == noteId }
+                        .cards
+                        .first { it.ordinal == 0 }
+                cards.setSchedule(forward.id, state, due?.let { now + it }, lastReviewedAt = now - DAY)
+            }
         }
 
-        val r = NoteState.REPETITION
-        val l = NoteState.LEARNING
-        val nw = NoteState.NEW
+        val r = CardState.REPETITION
+        val l = CardState.LEARNING
+        val nw = CardState.NEW
         n(english, "A bit gloomy", "Жутковатый", r, 6 * DAY)
         n(english, "A few", "Несколько", l, 0)
         n(english, "Absence", "Отсутствие", r, 48 * DAY)

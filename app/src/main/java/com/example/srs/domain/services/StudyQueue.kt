@@ -1,8 +1,10 @@
 package com.example.srs.domain.services
 
+import com.example.srs.domain.models.Card
 import com.example.srs.domain.models.Deck
 import com.example.srs.domain.models.DeckCounts
 import com.example.srs.domain.models.Note
+import com.example.srs.domain.utils.CardState
 import com.example.srs.domain.utils.NoteState
 import java.util.Calendar
 
@@ -22,28 +24,30 @@ object StudyQueue {
     }
 
     fun build(
-        notes: List<Note>,
+        cards: List<Card>,
         deck: Deck,
         now: Long,
-    ): List<Note> {
+        createdAt: (Card) -> Long = { 0L },
+    ): List<Card> {
         val cutoff = endOfDay(now)
         val due =
-            notes
-                .filter { it.state != NoteState.NEW && (it.dueAt ?: 0L) <= cutoff }
+            cards
+                .filter { it.state != CardState.NEW && (it.dueAt ?: 0L) <= cutoff }
                 .sortedBy { it.dueAt ?: 0L }
                 .take(deck.configuration.reviewsPerDay)
         val fresh =
-            notes
-                .filter { it.state == NoteState.NEW }
-                .sortedBy { it.createdAt }
+            cards
+                .filter { it.state == CardState.NEW }
+//                .sortedBy { it.createdAt }
+                .sortedWith(compareBy<Card> { createdAt(it) }.thenBy { it.ordinal })
                 .take(deck.configuration.newPerDay)
         return due + fresh
     }
 
-    fun counts(queue: List<Note>): DeckCounts =
+    fun counts(queue: List<Card>): DeckCounts =
         DeckCounts(
-            learning = queue.count { it.state == NoteState.LEARNING },
-            new = queue.count { it.state == NoteState.NEW },
-            review = queue.count { it.state == NoteState.REPETITION },
+            learning = queue.count { it.state == CardState.LEARNING },
+            new = queue.count { it.state == CardState.NEW },
+            review = queue.count { it.state == CardState.REPETITION },
         )
 }

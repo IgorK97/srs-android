@@ -1,4 +1,4 @@
-package com.example.srs.data.mapper
+package com.example.srs.data.mappers
 
 import org.json.JSONObject
 import kotlin.uuid.ExperimentalUuidApi

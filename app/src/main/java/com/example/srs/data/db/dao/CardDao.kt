@@ -4,85 +4,116 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Transaction
+import com.example.srs.data.db.dao.rows.CARD_ROW_SELECT
+import com.example.srs.data.db.dao.rows.CardRow
 import com.example.srs.data.db.dao.rows.StatusCountsRow
 import com.example.srs.data.db.entity.core.CardEntity
 import com.example.srs.data.db.entity.core.ReviewLogEntity
-import com.example.srs.data.db.entity.lookups.AnswerTypeIds
-import com.example.srs.data.db.entity.lookups.QueueIds
-import com.example.srs.data.db.entity.lookups.ReviewTypeIds
-import com.example.srs.data.db.entity.lookups.StatusIds
-import com.example.srs.data.db.entity.lookups.Usn
+import com.example.srs.data.db.entity.lookups.constants.QueueIds
+import com.example.srs.data.db.entity.lookups.constants.ReviewTypeIds
+import com.example.srs.data.db.entity.lookups.constants.StatusIds
+import com.example.srs.data.db.entity.lookups.constants.Usn
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 abstract class CardDao {
-    @Query("SELECT * FROM cards WHERE note_id = :noteId AND ordinal = 0")
-    abstract suspend fun getMainCard(noteId: ByteArray): CardEntity?
+    // Все карточки колоды, сгруппированные по заметке
+    @Query("$CARD_ROW_SELECT WHERE n.deck_id = :deckId ORDER BY n.created, n.note_id, c.ordinal")
+    abstract fun observeRows(deckId: ByteArray): Flow<List<CardRow>>
+
+    @Query("$CARD_ROW_SELECT WHERE c.card_id IN (:ids)")
+    abstract suspend fun getRows(ids: List<ByteArray>): List<CardRow>
+
+    @Query("SELECT * FROM cards WHERE card_id = :cardId")
+    abstract suspend fun getById(cardId: ByteArray): CardEntity?
+
+    // карточки, которые пора показать (не новые, срок наступил), самые просроченные первыми
+    @Query(
+        "$CARD_ROW_SELECT WHERE n.deck_id = :deckId AND c.status_id != ${StatusIds.NEW} " +
+            "AND COALESCE(c.due, 0) <= :cutoff ORDER BY c.due LIMIT :limit",
+    )
+    abstract suspend fun dueRows(
+        deckId: ByteArray,
+        cutoff: Long,
+        limit: Int,
+    ): List<CardRow>
+
+    @Query(
+        "$CARD_ROW_SELECT WHERE n.deck_id = :deckId AND c.status_id = ${StatusIds.NEW} " +
+            "ORDER BY n.created, n.note_id, c.ordinal LIMIT :limit",
+    )
+    abstract suspend fun newRows(
+        deckId: ByteArray,
+        limit: Int,
+    ): List<CardRow>
 
     @Query(
         "UPDATE cards SET status_id = :statusId, queue_id = :queueId, due = :due, " +
-            "scheduler_data = :schedulerData, reps = :reps, lapses = :lapses, " +
-            "last_review_at = :now, modified = :now, factor = :factor, usn = ${Usn.PENDING}," +
-            "learning_step = :learningStep WHERE card_id = :cardId",
+            "last_review_at = :lastReviewAt, reps = :reps, lapses = :lapses, factor = :factor, " +
+            "learning_step = :learningStep, scheduler_data = :schedulerData, " +
+            "modified = :now, usn = ${Usn.PENDING} WHERE card_id = :cardId",
     )
-    abstract suspend fun updateAfterReview(
+    abstract suspend fun updateScheduling(
         cardId: ByteArray,
         statusId: Int,
         queueId: Int,
         due: Long?,
-        schedulerData: String?,
-        reps: Int,
+        lastReviewAt: Long?,
+        reps: Long,
         lapses: Int,
+        factor: Double,
+        learningStep: Long,
+        schedulerData: String?,
         now: Long,
-        factor: Double = 2.5,
-        learningStep: Long = 0,
     )
 
     @Insert
     abstract suspend fun insertLog(log: ReviewLogEntity)
 
-    /**
-     * Ответ на карточку: обновляет карточку И пишет строку в review_log — одной транзакцией.
-     * Тип повторения определяется по статусу карточки ДО ответа.
-     */
+    @Query("DELETE FROM review_log WHERE revlog_id = :logId")
+    abstract suspend fun deleteLog(logId: ByteArray)
+
+    // разрешает переопределять - аналог override
     @Transaction
     open suspend fun applyReview(
-        noteId: ByteArray,
+        cardId: ByteArray,
         answerTypeId: Int,
         timeTakenMs: Long,
         newStatusId: Int,
         newQueueId: Int,
         due: Long?,
         schedulerData: String?,
+        reps: Long,
+        lapses: Int,
+        factor: Double,
+        learningStep: Long,
         now: Long,
         logId: ByteArray,
-        learningStep: Long,
-        factor: Double,
     ) {
-        val card = getMainCard(noteId) ?: return
+        val card = getById(cardId) ?: return
         val reviewType =
             when (card.statusId) {
                 StatusIds.REVIEW -> ReviewTypeIds.REVIEW
                 StatusIds.RELEARNING -> ReviewTypeIds.RELEARN
                 else -> ReviewTypeIds.LEARN
             }
-        val lapsed = answerTypeId == AnswerTypeIds.AGAIN && card.statusId == StatusIds.REVIEW
-        updateAfterReview(
-            cardId = card.id,
+        updateScheduling(
+            cardId = cardId,
             statusId = newStatusId,
             queueId = newQueueId,
             due = due,
-            schedulerData = schedulerData,
-            reps = card.reps + 1,
-            lapses = card.lapses + if (lapsed) 1 else 0,
-            now = now,
+            lastReviewAt = now,
+            reps = reps,
+            lapses = lapses,
             factor = factor,
             learningStep = learningStep,
+            schedulerData = schedulerData,
+            now = now,
         )
         insertLog(
             ReviewLogEntity(
                 id = logId,
-                cardId = card.id,
+                cardId = cardId,
                 usn = Usn.PENDING,
                 timeDelay = timeTakenMs,
                 reviewDate = now,
@@ -93,15 +124,69 @@ abstract class CardDao {
         )
     }
 
-    /** «Сбросить прогресс колоды»: все карточки снова новые. Журнал повторений сохраняется. */
+    // Отмена ответа: полное прежнее состояние карточки + ударение строки журнала
+    @Transaction
+    open suspend fun undoReview(
+        cardId: ByteArray,
+        statusId: Int,
+        queueId: Int,
+        due: Long?,
+        lastReviewAt: Long?,
+        reps: Long,
+        lapses: Int,
+        factor: Double,
+        learningStep: Long,
+        schedulerData: String?,
+        logId: ByteArray,
+        now: Long,
+    ) {
+        updateScheduling(
+            cardId = cardId,
+            statusId = statusId,
+            queueId = queueId,
+            due = due,
+            lastReviewAt = lastReviewAt,
+            reps = reps,
+            lapses = lapses,
+            factor = factor,
+            learningStep = learningStep,
+            schedulerData = schedulerData,
+            now = now,
+        )
+        deleteLog(logId)
+    }
+
+    @Query(
+        "UPDATE cards SET status_id = :statusId, queue_id = :queueId, due = :due, last_review_at = :lastReviewAt, " +
+            "modified = :now, usn = ${Usn.PENDING} WHERE card_id = :cardId",
+    )
+    abstract suspend fun setSchedule(
+        cardId: ByteArray,
+        statusId: Int,
+        queueId: Int,
+        due: Long?,
+        lastReviewAt: Long?,
+        now: Long,
+    )
+
+    @Query(
+        "UPDATE cards SET due = :now, modified = :now, usn = ${Usn.PENDING} " +
+            "WHERE note_id IN (:noteIds) AND status_id != ${StatusIds.NEW}",
+    )
+    abstract suspend fun rescheduleChunk(
+        noteIds: List<ByteArray>,
+        now: Long,
+    )
+
     @Query(
         "UPDATE cards SET status_id = ${StatusIds.NEW}, queue_id = ${QueueIds.NEW}, due = NULL, reps = 0, lapses = 0, " +
-            "last_review_at = NULL, scheduler_data = NULL, modified = :now, usn = ${Usn.PENDING}," +
-            "learning_step = 0 " +
+            "last_review_at = NULL, scheduler_data = NULL, factor = :initialEase, learning_step = 0, " +
+            "modified = :now, usn = ${Usn.PENDING} " +
             "WHERE note_id IN (SELECT note_id FROM notes WHERE deck_id = :deckId)",
     )
     abstract suspend fun resetDeck(
         deckId: ByteArray,
+        initialEase: Double,
         now: Long,
     )
 
@@ -109,7 +194,7 @@ abstract class CardDao {
         "SELECT " +
             "COALESCE(SUM(CASE WHEN c.status_id = ${StatusIds.NEW} THEN 1 ELSE 0 END), 0) AS new_count, " +
             "COALESCE(SUM(CASE WHEN c.status_id = ${StatusIds.REVIEW} " +
-            "AND COALESCE(c.due, :now) - :now < :matureMs THEN 1 ELSE 0 END), 0) AS young, " +
+            "AND COALESCE(c.due, :now) - :now < :matureMs THEN 1 ELSE 0 END), 0) As young, " +
             "COALESCE(SUM(CASE WHEN c.status_id = ${StatusIds.REVIEW} " +
             "AND COALESCE(c.due, :now) - :now >= :matureMs THEN 1 ELSE 0 END), 0) AS mature, " +
             "COALESCE(SUM(CASE WHEN c.status_id IN (${StatusIds.LEARNING}, ${StatusIds.RELEARNING}) " +

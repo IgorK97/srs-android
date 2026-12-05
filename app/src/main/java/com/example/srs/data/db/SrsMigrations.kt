@@ -3,9 +3,9 @@ package com.example.srs.data.db
 import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.example.srs.data.db.entity.lookups.CardTemplates
-import com.example.srs.data.db.entity.lookups.QueueIds
-import com.example.srs.data.db.entity.lookups.StatusIds
-import com.example.srs.data.db.entity.lookups.Usn
+import com.example.srs.data.db.entity.lookups.constants.QueueIds
+import com.example.srs.data.db.entity.lookups.constants.StatusIds
+import com.example.srs.data.db.entity.lookups.constants.Usn
 import com.example.srs.data.mapper.toDbId
 import com.example.srs.domain.models.DeckConfiguration
 import com.example.srs.domain.utils.newId

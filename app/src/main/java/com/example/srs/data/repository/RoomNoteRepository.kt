@@ -3,9 +3,9 @@ package com.example.srs.data.repository
 import com.example.srs.data.db.SrsDatabase
 import com.example.srs.data.db.entity.core.CardEntity
 import com.example.srs.data.db.entity.core.NoteEntity
-import com.example.srs.data.db.entity.lookups.DeckTypeIds
-import com.example.srs.data.db.entity.lookups.NoteTypeIds
-import com.example.srs.data.db.entity.lookups.Usn
+import com.example.srs.data.db.entity.lookups.constants.DeckTypeIds
+import com.example.srs.data.db.entity.lookups.constants.NoteTypeIds
+import com.example.srs.data.db.entity.lookups.constants.Usn
 import com.example.srs.data.mapper.DeckMapper
 import com.example.srs.data.mapper.NoteMapper
 import com.example.srs.data.mapper.toDbId

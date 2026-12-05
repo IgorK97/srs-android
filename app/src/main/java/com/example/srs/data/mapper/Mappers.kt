@@ -3,10 +3,10 @@ package com.example.srs.data.mapper
 import com.example.srs.data.Languages
 import com.example.srs.data.db.dao.rows.NoteRow
 import com.example.srs.data.db.entity.core.DeckEntity
-import com.example.srs.data.db.entity.lookups.DeckTypeIds
-import com.example.srs.data.db.entity.lookups.FIELD_SEPARATOR
-import com.example.srs.data.db.entity.lookups.QueueIds
-import com.example.srs.data.db.entity.lookups.StatusIds
+import com.example.srs.data.db.entity.lookups.constants.DeckTypeIds
+import com.example.srs.data.db.entity.lookups.constants.FIELD_SEPARATOR
+import com.example.srs.data.db.entity.lookups.constants.QueueIds
+import com.example.srs.data.db.entity.lookups.constants.StatusIds
 import com.example.srs.domain.models.Deck
 import com.example.srs.domain.models.DeckConfiguration
 import com.example.srs.domain.models.Note

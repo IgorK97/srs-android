@@ -3,7 +3,7 @@ package com.example.srs.data.repository
 import com.example.srs.data.db.SrsDatabase
 import com.example.srs.data.db.dao.rows.DeckWithCountsRow
 import com.example.srs.data.db.entity.core.DeckEntity
-import com.example.srs.data.db.entity.lookups.Usn
+import com.example.srs.data.db.entity.lookups.constants.Usn
 import com.example.srs.data.mapper.DeckMapper
 import com.example.srs.data.mapper.toDbId
 import com.example.srs.domain.contracts.repos.DeckRepository

@@ -6,7 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.example.srs.data.db.entity.core.MediaEntity
 import com.example.srs.data.db.entity.core.NoteMediaEntity
-import com.example.srs.data.db.entity.lookups.Usn
+import com.example.srs.data.db.entity.lookups.constants.Usn
 import kotlinx.coroutines.flow.Flow
 
 @Dao

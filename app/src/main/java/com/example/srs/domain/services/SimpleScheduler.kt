@@ -57,7 +57,8 @@ class SimpleScheduler : Scheduler {
         now: Long,
         actualInterval: Long,
     ): ScheduleResult {
-        var newLearningStep = min(max(card.learningStep, 0), 5)
+        var lastStep = settings.learningSteps.lastIndex
+        var newLearningStep = min(max(card.learningStep, 0), lastStep.toLong())
         var newState = card.state
         var nextInterval = 0L
 
@@ -70,23 +71,25 @@ class SimpleScheduler : Scheduler {
 
             Rating.HARD -> {
                 nextInterval = settings.learningSteps[(newLearningStep).toInt()]
+                if (newState == CardState.NEW) newState = CardState.LEARNING
             }
 
             Rating.GOOD -> {
                 newLearningStep++
-                if (newLearningStep >= settings.maxCountSteps) {
+                if (newLearningStep >= min(settings.maxCountSteps, settings.learningSteps.size.toLong())) {
                     newState = CardState.REPETITION
-                    nextInterval = settings.graduatingInterval
+                    nextInterval = settings.graduatingInterval * DAY
                     // if note.lapses>0
                     // nextInterval = max(note.intervalMillis * 0.5, settings.minInterval) //выбрать потом другой коэффициент
                 } else {
                     nextInterval = settings.learningSteps[(newLearningStep).toInt()]
+                    if (newState == CardState.NEW) newState = CardState.LEARNING
                 }
             }
 
             Rating.EASY -> {
                 newState = CardState.REPETITION
-                nextInterval = settings.easyInterval
+                nextInterval = settings.easyInterval * DAY
                 // if note.lapses>0
                 // nextInterval = max(note.intervalMillis * 0.5, settings.minInterval) //выбрать потом другой коэффициент
             }
@@ -143,7 +146,9 @@ class SimpleScheduler : Scheduler {
             }
         }
 
-        nextInterval = nextInterval.coerceIn(settings.minInterval, settings.maxInterval)
+        if (rating != Rating.AGAIN) {
+            nextInterval = nextInterval.coerceIn(settings.minInterval * DAY, settings.maxInterval * DAY)
+        }
         return ScheduleResult(
             state = newState,
             dueAt = now + nextInterval,
@@ -153,5 +158,9 @@ class SimpleScheduler : Scheduler {
             totalReps = card.totalReps + 1,
             lapses = lapses,
         )
+    }
+
+    private companion object {
+        const val DAY = StudyQueue.DAY
     }
 }

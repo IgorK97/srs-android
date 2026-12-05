@@ -86,6 +86,17 @@ class StudyViewModel(
         }
     }
 
+    fun refreshContent() {
+        if (_state.value.loading || queue.isEmpty()) return
+        viewModelScope.launch {
+            val fresh = c.cardRepository.getStudyCards(queue.map { it.id }).associateBy { it.id }
+            val updated = queue.mapNotNull { q -> fresh[q.id]?.let { q.copy(note = it.note) } }
+            queue.clear()
+            queue.addAll(updated)
+            _state.update { it.copy(current = queue.firstOrNull(), counts = StudyQueue.counts(queue.map { q -> q.card })) }
+        }
+    }
+
     fun showAnswer() {
         val st = _state.value
         val current = st.current ?: return
@@ -133,6 +144,7 @@ class StudyViewModel(
         val st = _state.value
         val current = st.current ?: return
         val deck = st.deck ?: return
+        busy = true
 
         viewModelScope.launch {
             try {

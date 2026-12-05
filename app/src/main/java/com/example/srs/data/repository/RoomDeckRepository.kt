@@ -1,5 +1,6 @@
 package com.example.srs.data.repository
 
+import androidx.room.withTransaction
 import com.example.srs.data.db.SrsDatabase
 import com.example.srs.data.db.dao.rows.DeckWithCountsRow
 import com.example.srs.data.db.entity.core.DeckEntity
@@ -8,6 +9,7 @@ import com.example.srs.data.mappers.DeckMapper
 import com.example.srs.data.mappers.toDbId
 import com.example.srs.domain.contracts.repos.DeckRepository
 import com.example.srs.domain.models.Deck
+import com.example.srs.domain.models.DeckConfiguration
 import com.example.srs.domain.models.DeckCounts
 import com.example.srs.domain.models.DeckWithCounts
 import com.example.srs.domain.models.Lang
@@ -20,11 +22,12 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 
 class RoomDeckRepository(
-    db: SrsDatabase,
+    private val db: SrsDatabase,
     private val clock: () -> Long = { System.currentTimeMillis() },
 ) : DeckRepository {
     private val decks = db.deckDao()
     private val cards = db.cardDao()
+    private val graves = db.graveDao()
 
     // flow { } вычисляет «конец сегодняшнего дня» при каждом новом подписчике.
     // (Если приложение открыто через полночь, счётчики обновятся при следующей подписке.)
@@ -70,9 +73,20 @@ class RoomDeckRepository(
         )
     }
 
-    override suspend fun deleteDeck(id: String) = decks.delete(id.toDbId())
+    override suspend fun deleteDeck(id: String) {
+        val deckId = id.toDbId()
+        db.withTransaction {
+            graves.graveCardsOfDeck(deckId)
+            graves.graveNotesOfDeck(deckId)
+            graves.graveDeck(deckId)
+            decks.delete(deckId)
+        }
+    }
 
-    override suspend fun resetProgress(id: String) = cards.resetDeck(id.toDbId(), clock())
+    override suspend fun resetProgress(id: String) {
+        val initialEase = getDeck(id)?.configuration?.initialEase ?: DeckConfiguration().initialEase
+        cards.resetDeck(id.toDbId(), initialEase, clock())
+    }
 
     /** Лимиты «в день» применяются здесь, на уровне счётчиков (SQL считает «сколько всего пора»). */
     private fun DeckWithCountsRow.toDomain(): DeckWithCounts {

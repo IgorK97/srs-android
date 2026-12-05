@@ -5,6 +5,7 @@ import com.example.srs.data.db.dao.rows.CardRow
 import com.example.srs.data.db.entity.lookups.constants.QueueIds
 import com.example.srs.data.db.entity.lookups.constants.StatusIds
 import com.example.srs.domain.models.Card
+import com.example.srs.domain.models.StudyCard
 import com.example.srs.domain.utils.CardState
 import com.example.srs.domain.utils.Rating
 import kotlin.math.max
@@ -60,4 +61,6 @@ internal object CardMapper {
             schedulerData = r.schedulerData,
         )
     }
+
+    fun toStudyCard(r: CardRow): StudyCard = StudyCard(card = toDomain(r), note = NoteMapper.toDomain(r))
 }

@@ -85,7 +85,7 @@ fun StudyScreen(
                                 enabled = s.current != null,
                                 onClick = {
                                     menuOpen = false
-                                    s.current?.let { onEditNote(it.id, deckId) }
+                                    s.current?.let { onEditNote(it.note.id, deckId) }
                                 },
                             )
                         }

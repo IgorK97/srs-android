@@ -2,8 +2,8 @@ package com.example.srs.data.speech
 
 import android.content.Context
 import android.speech.tts.TextToSpeech
-import com.example.srs.domain.Lang
-import com.example.srs.domain.SpeechPlayer
+import com.example.srs.domain.contracts.speech.SpeechPlayer
+import com.example.srs.domain.models.Lang
 import java.util.Locale
 
 /** Озвучка системным TextToSpeech (работает по-настоящему). */

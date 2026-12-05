@@ -1,6 +1,6 @@
 package com.example.srs.ui.navigation
 
-import com.example.srs.domain.StudyMode
+import com.example.srs.domain.utils.StudyMode
 
 object Routes {
     const val DECKS = "decks"

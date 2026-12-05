@@ -6,6 +6,15 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.srs.di.AppContainer
 import com.example.srs.domain.*
+import com.example.srs.domain.models.Card
+import com.example.srs.domain.models.Deck
+import com.example.srs.domain.models.DeckCounts
+import com.example.srs.domain.models.Note
+import com.example.srs.domain.models.PronunciationResult
+import com.example.srs.domain.models.StudyCard
+import com.example.srs.domain.services.StudyQueue
+import com.example.srs.domain.utils.Rating
+import com.example.srs.domain.utils.StudyMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,7 +25,7 @@ data class StudyUiState(
     val deck: Deck? = null,
     val mode: StudyMode = StudyMode.NORMAL,
     val loading: Boolean = true,
-    val current: Note? = null,
+    val current: StudyCard? = null,
     val counts: DeckCounts = DeckCounts(0, 0, 0),
     val answerShown: Boolean = false,
     val intervals: Map<Rating, Long> = emptyMap(),
@@ -35,8 +44,16 @@ class StudyViewModel(
     private val _state = MutableStateFlow(StudyUiState(mode = mode))
     val state: StateFlow<StudyUiState> = _state.asStateFlow()
 
-    private val queue = ArrayDeque<Note>()
-    private val history = ArrayDeque<Note>()
+    private val queue = ArrayDeque<StudyCard>()
+
+    private class Answered(
+        val before: Card,
+        val logId: String,
+    )
+
+    private val history = ArrayDeque<Answered>()
+    private var shownAt = System.currentTimeMillis()
+    private var busy = false
 
     init {
         viewModelScope.launch {
@@ -45,7 +62,7 @@ class StudyViewModel(
                 _state.update { it.copy(loading = false) }
                 return@launch
             }
-            queue.addAll(c.noteRepository.getStudyQueue(deckId, System.currentTimeMillis()))
+            queue.addAll(c.cardRepository.getStudyQueue(deckId, System.currentTimeMillis()))
             _state.update {
                 it.copy(deck = deck, mode = if (deck.isLanguage) it.mode else StudyMode.NORMAL)
             }
@@ -54,11 +71,12 @@ class StudyViewModel(
     }
 
     private fun publish() {
+        shownAt = System.currentTimeMillis()
         _state.update {
             it.copy(
                 loading = false,
                 current = queue.firstOrNull(),
-                counts = StudyQueue.counts(queue.toList()),
+                counts = StudyQueue.counts(queue.map { q -> q.card }),
                 answerShown = false,
                 intervals = emptyMap(),
                 recording = false,
@@ -70,33 +88,37 @@ class StudyViewModel(
 
     fun showAnswer() {
         val st = _state.value
-        val note = st.current ?: return
+        val current = st.current ?: return
         val deck = st.deck ?: return
-        _state.update { it.copy(answerShown = true, intervals = c.scheduler.previewIntervals(note, deck)) }
+        val now = System.currentTimeMillis()
+
+        _state.update { it.copy(answerShown = true, intervals = c.scheduler.previewIntervals(current.card, deck, now)) }
         if (deck.isLanguage && deck.configuration.ttsEnabled && deck.configuration.autoSpeak) speak()
     }
 
     fun speak() {
         val st = _state.value
-        val note = st.current ?: return
-        c.speechPlayer.speak(note.front, st.deck?.language)
+        val current = st.current ?: return
+        c.speechPlayer.speak(current.note.front, st.deck?.language)
     }
 
     /** Нажатие на микрофон. Сейчас запись имитируется заглушкой анализатора. */
     fun onMic() {
         val st = _state.value
-        val note = st.current ?: return
+        val current = st.current ?: return
         val deck = st.deck ?: return
         if (st.recording || st.answerShown) return
         _state.update { it.copy(recording = true) }
         viewModelScope.launch {
-            val result = c.pronunciationAnalyzer.analyze(note, deck.language)
+            val result = c.pronunciationAnalyzer.analyze(current.note, deck.language)
+            val now = System.currentTimeMillis()
+
             _state.update {
                 it.copy(
                     recording = false,
                     pronunciation = result,
                     answerShown = true,
-                    intervals = c.scheduler.previewIntervals(note, deck),
+                    intervals = c.scheduler.previewIntervals(current.card, deck, now),
                 )
             }
         }
@@ -107,35 +129,57 @@ class StudyViewModel(
     }
 
     fun rate(rating: Rating) {
+        if (busy) return
         val st = _state.value
-        val note = st.current ?: return
+        val current = st.current ?: return
         val deck = st.deck ?: return
+
         viewModelScope.launch {
-            val now = System.currentTimeMillis()
-            val result = c.scheduler.schedule(note, rating, deck, now)
-            c.noteRepository.applyReview(note.id, rating, now, result)
-            history.addLast(note)
-            queue.removeFirst()
-            val due = result.dueAt
-            if (due != null && due - now <= LEARN_AHEAD) {
-                queue.addLast(note.copy(state = result.state, dueAt = due, schedulerData = result.schedulerData))
+            try {
+                val now = System.currentTimeMillis()
+                val before = current.card
+                val result = c.scheduler.schedule(before, rating, deck, now)
+                val logId =
+                    c.cardRepository.applyReview(
+                        cardId = before.id,
+                        rating = rating,
+                        timeTakenMs = (now - shownAt).coerceIn(0L, MAX_ANSWER_TIME),
+                        reviewedAt = now,
+                        result = result,
+                    )
+                history.addLast(Answered(before, logId))
+                queue.removeFirst()
+                val due = result.dueAt
+                if (due != null && due - now <= LEARN_AHEAD) {
+                    queue.addLast(current.copy(card = before.withResult(result, now)))
+                }
+                publish()
+            } finally {
+                busy = false
             }
-            publish()
         }
     }
 
     fun undo() {
-        val prev = history.removeLastOrNull() ?: return
+        if (busy) return
+        val last = history.removeLastOrNull() ?: return
+        busy = true
         viewModelScope.launch {
-            c.noteRepository.save(prev)
-            queue.removeAll { it.id.contentEquals(prev.id) }
-            queue.addFirst(prev)
-            publish()
+            try {
+                c.cardRepository.undoReview(last.before, last.logId)
+                val restored = c.cardRepository.getStudyCards(listOf(last.before.id)).firstOrNull()
+                queue.removeAll { it.id == last.before.id }
+                if (restored != null) queue.addFirst(restored)
+                publish()
+            } finally {
+                busy = false
+            }
         }
     }
 
     private companion object {
         /** Карточки, которые вернутся в течение 20 минут, остаются в текущей сессии. */
         const val LEARN_AHEAD = 20 * StudyQueue.MINUTE
+        const val MAX_ANSWER_TIME = 60_000L
     }
 }

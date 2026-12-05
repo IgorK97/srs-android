@@ -5,7 +5,10 @@ package com.example.srs.ui.cards
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.srs.di.AppContainer
-import com.example.srs.domain.*
+import com.example.srs.domain.models.Deck
+import com.example.srs.domain.models.NoteWithCards
+import com.example.srs.domain.services.StudyQueue
+import com.example.srs.domain.utils.CardState
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
@@ -24,7 +27,7 @@ enum class NoteSort { ALPHA, DUE }
 data class CardListUiState(
     val decks: List<Deck> = emptyList(),
     val deck: Deck? = null,
-    val notes: List<Note> = emptyList(),
+    val notes: List<NoteWithCards> = emptyList(),
     val total: Int = 0,
     val filter: NoteFilter = NoteFilter.ALL,
     val sort: NoteSort = NoteSort.ALPHA,
@@ -66,28 +69,28 @@ class CardListViewModel(
     private fun build(
         decks: List<Deck>,
         deck: Deck,
-        all: List<Note>,
+        all: List<NoteWithCards>,
         p: Params,
     ): CardListUiState {
-        val now = System.currentTimeMillis()
+        var cutoff = StudyQueue.endOfDay(System.currentTimeMillis())
         val filtered =
             all
                 .filter {
                     when (p.filter) {
                         NoteFilter.ALL -> true
-                        NoteFilter.NEW -> it.state == NoteState.NEW
-                        NoteFilter.DUE -> it.state != NoteState.NEW && (it.dueAt ?: 0L) <= StudyQueue.endOfDay(now)
-                        NoteFilter.NO_IPA -> deck.isLanguage && it.ipa.isBlank()
+                        NoteFilter.NEW -> it.hasNew
+                        NoteFilter.DUE -> it.hasDue(cutoff)
+                        NoteFilter.NO_IPA -> deck.isLanguage && it.note.ipa.isBlank()
                     }
                 }.filter {
                     p.query.isBlank() ||
-                        it.front.contains(p.query, ignoreCase = true) ||
-                        it.back.contains(p.query, ignoreCase = true)
+                        it.note.front.contains(p.query, ignoreCase = true) ||
+                        it.note.back.contains(p.query, ignoreCase = true)
                 }
         val sorted =
             when (p.sort) {
-                NoteSort.ALPHA -> filtered.sortedBy { it.front.lowercase() }
-                NoteSort.DUE -> filtered.sortedBy { it.dueAt ?: Long.MIN_VALUE }
+                NoteSort.ALPHA -> filtered.sortedBy { it.note.front.lowercase() }
+                NoteSort.DUE -> filtered.sortedBy { it.summary?.takeIf { card -> card.state != CardState.NEW }?.dueAt ?: Long.MIN_VALUE }
             }
         return CardListUiState(
             decks = decks,
@@ -144,7 +147,7 @@ class CardListViewModel(
         val ids = params.value.selected
         viewModelScope.launch {
 //            val byteArrayIds = ids.map { it.toByteArray() }.toSet()
-            c.noteRepository.rescheduleToNow(ids)
+            c.cardRepository.rescheduleNotesToNow(ids)
             clearSelection()
         }
     }
@@ -156,7 +159,7 @@ class CardListViewModel(
             ids.forEach { id ->
 //                val byteId = id.toByteArray()
                 val note = c.noteRepository.getNote(id) ?: return@forEach
-                c.noteRepository.save(note.copy(ipa = c.ipaGenerator.generate(note.front, lang)))
+                c.noteRepository.update(note.copy(ipa = c.ipaGenerator.generate(note.front, lang)))
             }
             clearSelection()
         }

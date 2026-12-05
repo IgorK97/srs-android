@@ -6,6 +6,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.srs.di.AppContainer
 import com.example.srs.domain.*
+import com.example.srs.domain.models.Deck
+import com.example.srs.domain.models.Lang
+import com.example.srs.domain.models.Note
+import com.example.srs.domain.utils.DeckType
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -130,25 +134,34 @@ class NoteEditorViewModel(
 
     fun clear() = _state.update { it.copy(front = "", back = "", ipa = "", ipaEditable = false) }
 
+    private var saving = false
+
     fun save(onDone: (SaveOutcome) -> Unit) {
+        if (saving) return
+        val st = _state.value
+        val deck = st.deck ?: return onDone(SaveOutcome.INVALID)
+        if (st.front.isBlank() || st.back.isBlank()) return onDone(SaveOutcome.INVALID)
+        saving = true
         viewModelScope.launch {
-            val st = _state.value
-            val deck = st.deck ?: return@launch onDone(SaveOutcome.INVALID)
-            if (st.front.isBlank() || st.back.isBlank()) return@launch onDone(SaveOutcome.INVALID)
-            val base = existing
-            val note =
-                (base ?: Note(deckId = deck.id, front = "", back = "")).copy(
-                    deckId = deck.id,
-                    front = st.front.trim(),
-                    back = st.back.trim(),
-                    ipa = if (deck.isLanguage) st.ipa.trim() else "",
-                )
-            c.noteRepository.save(note)
-            if (base == null) {
-                clear()
-                onDone(SaveOutcome.ADDED)
-            } else {
-                onDone(SaveOutcome.UPDATED)
+            try {
+                val base = existing
+                val note =
+                    (base ?: Note(deckId = deck.id, front = "", back = "")).copy(
+                        deckId = deck.id,
+                        front = st.front.trim(),
+                        back = st.back.trim(),
+                        ipa = if (deck.isLanguage) st.ipa.trim() else "",
+                    )
+                if (base == null) {
+                    c.noteRepository.create(note)
+                    clear()
+                    onDone(SaveOutcome.ADDED)
+                } else {
+                    c.noteRepository.update(note)
+                    onDone(SaveOutcome.UPDATED)
+                }
+            } finally {
+                saving = false
             }
         }
     }

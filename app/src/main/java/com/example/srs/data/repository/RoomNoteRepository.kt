@@ -1,20 +1,27 @@
 package com.example.srs.data.repository
 
+import androidx.room.withTransaction
 import com.example.srs.data.db.SrsDatabase
 import com.example.srs.data.db.entity.core.CardEntity
 import com.example.srs.data.db.entity.core.NoteEntity
-import com.example.srs.data.db.entity.lookups.DeckTypeIds
-import com.example.srs.data.db.entity.lookups.NoteTypeIds
-import com.example.srs.data.db.entity.lookups.Usn
-import com.example.srs.data.mapper.DeckMapper
-import com.example.srs.data.mapper.NoteMapper
-import com.example.srs.data.mapper.toDbId
-import com.example.srs.domain.Note
-import com.example.srs.domain.NoteRepository
-import com.example.srs.domain.Rating
-import com.example.srs.domain.ScheduleResult
-import com.example.srs.domain.StudyQueue
-import com.example.srs.domain.newId
+import com.example.srs.data.db.entity.lookups.CardTemplates
+import com.example.srs.data.db.entity.lookups.constants.DeckTypeIds
+import com.example.srs.data.db.entity.lookups.constants.NoteTypeIds
+import com.example.srs.data.db.entity.lookups.constants.QueueIds
+import com.example.srs.data.db.entity.lookups.constants.SQL_CHUNK
+import com.example.srs.data.db.entity.lookups.constants.StatusIds
+import com.example.srs.data.db.entity.lookups.constants.Usn
+import com.example.srs.data.mappers.CardMapper
+import com.example.srs.data.mappers.DeckMapper
+import com.example.srs.data.mappers.NoteMapper
+import com.example.srs.data.mappers.toDbId
+import com.example.srs.domain.contracts.repos.NoteRepository
+import com.example.srs.domain.models.Note
+import com.example.srs.domain.models.NoteWithCards
+import com.example.srs.domain.models.ScheduleResult
+import com.example.srs.domain.services.StudyQueue
+import com.example.srs.domain.utils.Rating
+import com.example.srs.domain.utils.newId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -29,102 +36,101 @@ class RoomNoteRepository(
     private val notes = db.noteDao()
     private val cards = db.cardDao()
     private val decks = db.deckDao()
+    private val graves = db.graveDao()
 
-    override fun observeNotes(deckId: String): Flow<List<Note>> =
-        notes.observeRows(deckId.toDbId()).map { rows -> rows.map(NoteMapper::toDomain) }
+    override fun observeNotes(deckId: String): Flow<List<NoteWithCards>> =
+        cards.observeRows(deckId.toDbId()).map { rows ->
+            rows
+                .groupBy { it.noteId.toList() }
+                .values
+                .map { group ->
+                    NoteWithCards(
+                        note = NoteMapper.toDomain(group.first()),
+                        cards = group.map(CardMapper::toDomain),
+                    )
+                }
+        }
 
-    override suspend fun getNote(id: String): Note? = notes.getRow(id.toDbId())?.let(NoteMapper::toDomain)
+    override suspend fun getNote(id: String): Note? = notes.get(id.toDbId())?.let(NoteMapper::toDomain)
 
-    /** Создаёт заметку (id пустой) или обновляет поля И расписание (нужно для «отменить ответ»). */
-    override suspend fun save(note: Note): String {
+    override suspend fun create(note: Note): String {
+        require(note.id.isEmpty()) { "create() - только для новых заметок (id пустой)" }
         val now = clock()
         val deck = decks.get(note.deckId.toDbId()) ?: error("Колода ${note.deckId} не найдена")
         val isLanguage = deck.deckTypeId == DeckTypeIds.LANGUAGE
-        val noteTypeId = if (isLanguage) NoteTypeIds.LANGUAGE else NoteTypeIds.BASIC
-        val fields = NoteMapper.encodeFields(note, withIpa = isLanguage)
-        val statusId = NoteMapper.statusId(note.state)
-        val queueId = NoteMapper.queueId(note.state)
+        val noteTypeId = NoteMapper.noteTypeId(isLanguage)
+        val initialEase = DeckMapper.toDomain(deck).configuration.initialEase
 
-        if (note.id.isEmpty()) {
-            val noteId = newId()
-            notes.insertWithCard(
-                NoteEntity(
-                    id = noteId.toDbId(),
-                    noteTypeId = noteTypeId,
-                    deckId = note.deckId.toDbId(),
-                    fields = fields,
-                    created = note.createdAt,
-                    modified = now,
-                    usn = Usn.PENDING,
-                ),
+        val noteIdString = newId()
+        val noteId = noteIdString.toDbId()
+        val noteEntity =
+            NoteEntity(
+                id = noteId,
+                noteTypeId = noteTypeId,
+                deckId = note.deckId.toDbId(),
+                fields = NoteMapper.encodeFields(note, withIpa = isLanguage),
+                created = note.createdAt,
+                modified = now,
+                usn = Usn.PENDING,
+            )
+        val cardEntities =
+            CardTemplates.ordinals(noteTypeId).map { ordinal ->
                 CardEntity(
                     id = newId().toDbId(),
-                    noteId = noteId.toDbId(),
-                    ordinal = 0,
+                    noteId = noteId,
+                    ordinal = ordinal,
                     usn = Usn.PENDING,
                     modified = now,
                     lastReviewAt = null,
-                    statusId = statusId,
-                    queueId = queueId,
-                    due = note.dueAt,
+                    statusId = StatusIds.NEW,
+                    queueId = QueueIds.NEW,
+                    due = null,
                     reps = 0,
                     lapses = 0,
-                    factor = 2.5,
-                    schedulerData = note.schedulerData,
-                ),
-            )
-            return noteId
-        }
-        notes.updateWithCard(
-            noteId = note.id.toDbId(),
-            noteTypeId = noteTypeId,
-            deckId = note.deckId.toDbId(),
-            fields = fields,
-            statusId = statusId,
-            queueId = queueId,
-            due = note.dueAt,
-            schedulerData = note.schedulerData,
-            now = now,
-        )
-        return note.id
+                    factor = initialEase,
+                    learningStep = 0,
+                    schedulerData = null,
+                )
+            }
+        notes.insertWithCards(noteEntity, cardEntities)
+        return noteIdString
     }
 
-    override suspend fun delete(ids: Set<String>) = notes.deleteAll(ids.map { it.toDbId() })
+    override suspend fun update(note: Note) {
+        require(note.id.isNotEmpty()) { "update() - только для сущуствующих заметок" }
+        val deck = decks.get(note.deckId.toDbId()) ?: error("Колода ${note.deckId} не найдена")
+        val isLanguage = deck.deckTypeId == DeckTypeIds.LANGUAGE
+        notes.updateNote(
+            noteId = note.id.toDbId(),
+            noteTypeId = NoteMapper.noteTypeId(isLanguage),
+            deckId = note.deckId.toDbId(),
+            fields = NoteMapper.encodeFields(note, withIpa = isLanguage),
+            now = clock(),
+        )
+    }
+
+    override suspend fun delete(ids: Set<String>) {
+        val blobs = ids.map { it.toDbId() }
+        db.withTransaction {
+            blobs.chunked(SQL_CHUNK).forEach {
+                graves.graveCardsOfNotes(it)
+                graves.graveNotes(it)
+                notes.deleteChunk(it)
+            }
+        }
+    }
 
     override suspend fun move(
         ids: Set<String>,
         deckId: String,
-    ) = notes.moveAll(ids.map { it.toDbId() }, deckId.toDbId(), clock())
-
-    override suspend fun rescheduleToNow(ids: Set<String>) = notes.rescheduleAll(ids.map { it.toDbId() }, clock())
-
-    override suspend fun getStudyQueue(
-        deckId: String,
-        now: Long,
-    ): List<Note> {
-        val deck = decks.get(deckId.toDbId())?.let(DeckMapper::toDomain) ?: return emptyList()
-        val cutoff = StudyQueue.endOfDay(now)
-        val due = notes.dueRows(deckId.toDbId(), cutoff, deck.configuration.reviewsPerDay)
-        val fresh = notes.newRows(deckId.toDbId(), deck.configuration.newPerDay)
-        return (due + fresh).map(NoteMapper::toDomain)
-    }
-
-    override suspend fun applyReview(
-        noteId: String,
-        rating: Rating,
-        timeTakenMs: Long,
-        result: ScheduleResult,
     ) {
-        cards.applyReview(
-            noteId = noteId.toDbId(),
-            answerTypeId = NoteMapper.answerTypeId(rating),
-            timeTakenMs = timeTakenMs,
-            newStatusId = NoteMapper.statusId(result.state),
-            newQueueId = NoteMapper.queueId(result.state),
-            due = result.dueAt,
-            schedulerData = result.schedulerData,
-            now = clock(),
-            logId = newId().toDbId(),
-        )
+        val deck = decks.get(deckId.toDbId()) ?: error("Колода $deckId не найдена")
+        val noteTypeId = NoteMapper.noteTypeId(deck.deckTypeId == DeckTypeIds.LANGUAGE)
+        val now = clock()
+        db.withTransaction {
+            ids.map { it.toDbId() }.chunked(SQL_CHUNK).forEach {
+                notes.moveChunk(it, deckId.toDbId(), noteTypeId, now)
+            }
+        }
     }
 }

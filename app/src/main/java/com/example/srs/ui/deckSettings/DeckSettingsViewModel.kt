@@ -6,6 +6,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.srs.di.AppContainer
 import com.example.srs.domain.*
+import com.example.srs.domain.models.Deck
+import com.example.srs.domain.models.Lang
+import com.example.srs.domain.utils.DeckType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -55,9 +58,10 @@ class DeckSettingsViewModel(
         val lang = _deck.value?.language ?: return
         viewModelScope.launch {
             var n = 0
-            c.noteRepository.observeNotes(deckId).first().forEach { note ->
+            c.noteRepository.observeNotes(deckId).first().forEach { withCards ->
+                val note = withCards.note
                 if (note.ipa.isBlank()) {
-                    c.noteRepository.save(note.copy(ipa = c.ipaGenerator.generate(note.front, lang)))
+                    c.noteRepository.update(note.copy(ipa = c.ipaGenerator.generate(note.front, lang)))
                     n++
                 }
             }

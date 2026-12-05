@@ -48,7 +48,7 @@ import com.example.srs.data.db.entity.lookups.StatusEntity
         MediaEntity::class, NoteMediaEntity::class,
         ReviewLogEntity::class, GraveEntity::class, CollectionEntity::class,
     ],
-    version = 1,
+    version = 3,
     exportSchema = true,
 )
 abstract class SrsDatabase : RoomDatabase() {

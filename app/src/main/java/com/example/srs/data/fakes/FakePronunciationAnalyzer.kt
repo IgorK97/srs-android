@@ -1,11 +1,11 @@
 package com.example.srs.data.fakes
 
-import com.example.srs.domain.Lang
-import com.example.srs.domain.Note
-import com.example.srs.domain.PhonemeResult
-import com.example.srs.domain.PronunciationAnalyzer
-import com.example.srs.domain.PronunciationResult
-import com.example.srs.domain.Rating
+import com.example.srs.domain.contracts.speech.PronunciationAnalyzer
+import com.example.srs.domain.models.Lang
+import com.example.srs.domain.models.Note
+import com.example.srs.domain.models.PhonemeResult
+import com.example.srs.domain.models.PronunciationResult
+import com.example.srs.domain.utils.Rating
 import kotlinx.coroutines.delay
 
 /** ЗАГЛУШКА анализа произношения. Сюда подключается реальный модуль (MDD). */

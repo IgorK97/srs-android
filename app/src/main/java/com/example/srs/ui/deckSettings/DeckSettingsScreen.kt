@@ -23,10 +23,10 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.srs.di.appViewModel
 import com.example.srs.domain.*
+import com.example.srs.domain.utils.DeckType
 import com.example.srs.ui.components.*
 import com.example.srs.ui.theme.Srs
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 
 @Suppress("ktlint:standard:function-naming")
 @Composable

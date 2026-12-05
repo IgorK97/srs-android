@@ -26,6 +26,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.srs.di.appViewModel
 import com.example.srs.domain.*
+import com.example.srs.domain.models.CardDirection
+import com.example.srs.domain.utils.Rating
+import com.example.srs.domain.utils.StudyMode
 import com.example.srs.ui.Fmt
 import com.example.srs.ui.components.*
 import com.example.srs.ui.theme.PurpleAction
@@ -141,13 +144,14 @@ private fun NormalBody(
     s: StudyUiState,
     onSpeak: () -> Unit,
 ) {
-    val note = s.current ?: return
+    val sc = s.current ?: return
+    val note = sc.note
     val c = Srs.colors
     val isLang = s.deck?.isLanguage == true
 
-    // Языковая колода: спрашиваем перевод, отвечаем словом. Обычная: спрашиваем лицевую, отвечаем оборотную.
-    val question = if (isLang) note.back else note.front
-    val answer = if (isLang) note.front else note.back
+    val reverse = sc.card.direction == CardDirection.REVERSE
+    val question = if (reverse) note.back else note.front
+    val answer = if (reverse) note.front else note.back
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()),
@@ -209,7 +213,7 @@ private fun LanguageBody(
     onRetry: () -> Unit,
     onPlayUser: () -> Unit,
 ) {
-    val note = s.current ?: return
+    val note = s.current?.note ?: return
     val c = Srs.colors
     val p = s.pronunciation
 

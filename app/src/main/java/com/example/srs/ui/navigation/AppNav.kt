@@ -19,8 +19,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.srs.domain.NO_ID
-import com.example.srs.domain.StudyMode
+import com.example.srs.domain.utils.NO_ID
+import com.example.srs.domain.utils.StudyMode
 import com.example.srs.ui.cards.CardListScreen
 import com.example.srs.ui.deckSettings.DeckSettingsScreen
 import com.example.srs.ui.decks.DecksScreen

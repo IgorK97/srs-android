@@ -26,6 +26,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.srs.domain.*
+import com.example.srs.domain.models.Deck
+import com.example.srs.domain.models.DeckCounts
+import com.example.srs.domain.models.Lang
+import com.example.srs.domain.utils.DeckType
+import com.example.srs.domain.utils.ThemeMode
 import com.example.srs.ui.theme.Srs
 
 data class SegmentOption(

@@ -1,9 +1,11 @@
 package com.example.srs.ui
 
-import com.example.srs.domain.Note
-import com.example.srs.domain.NoteState
-import com.example.srs.domain.Rating
-import com.example.srs.domain.StudyQueue
+import com.example.srs.domain.models.Card
+import com.example.srs.domain.models.Note
+import com.example.srs.domain.services.StudyQueue
+import com.example.srs.domain.utils.CardState
+import com.example.srs.domain.utils.NoteState
+import com.example.srs.domain.utils.Rating
 import java.util.Locale
 import kotlin.math.abs
 
@@ -11,7 +13,12 @@ import kotlin.math.abs
 object Fmt {
     private val ru = Locale.forLanguageTag("ru")
 
-    fun plural(n: Int, one: String, few: String, many: String): String {
+    fun plural(
+        n: Int,
+        one: String,
+        few: String,
+        many: String,
+    ): String {
         val m100 = n % 100
         val m10 = n % 10
         return when {
@@ -22,19 +29,26 @@ object Fmt {
         }
     }
 
-    fun ratingLabel(r: Rating): String = when (r) {
-        Rating.AGAIN -> "Снова"
-        Rating.HARD -> "Трудно"
-        Rating.GOOD -> "Хорошо"
-        Rating.EASY -> "Легко"
-    }
+    fun ratingLabel(r: Rating): String =
+        when (r) {
+            Rating.AGAIN -> "Снова"
+            Rating.HARD -> "Трудно"
+            Rating.GOOD -> "Хорошо"
+            Rating.EASY -> "Легко"
+        }
 
     /** «< 5 мин.», «3 дня» */
     fun intervalLabel(ms: Long): String {
         val minutes = ms / StudyQueue.MINUTE
         return when {
-            minutes < 60 -> "< ${maxOf(minutes, 1)} мин."
-            minutes < 60 * 24 -> "${minutes / 60} ч."
+            minutes < 60 -> {
+                "< ${maxOf(minutes, 1)} мин."
+            }
+
+            minutes < 60 * 24 -> {
+                "${minutes / 60} ч."
+            }
+
             else -> {
                 val d = (minutes / (60 * 24)).toInt()
                 "$d ${plural(d, "день", "дня", "дней")}"
@@ -42,15 +56,21 @@ object Fmt {
         }
     }
 
-    fun isOverdue(note: Note, now: Long): Boolean {
-        val due = note.dueAt ?: return false
-        return note.state != NoteState.NEW && now - due >= StudyQueue.DAY
+    fun isOverdue(
+        card: Card?,
+        now: Long,
+    ): Boolean {
+        val due = card?.dueAt ?: return false
+        return card.state != CardState.NEW && now - due >= StudyQueue.DAY
     }
 
     /** «через 6 дн.», «просрочено 2 дн.», «сегодня», «новая» */
-    fun dueLabel(note: Note, now: Long): String {
-        val due = note.dueAt
-        if (note.state == NoteState.NEW || due == null) return "новая"
+    fun dueLabel(
+        card: Card?,
+        now: Long,
+    ): String {
+        val due = card?.dueAt
+        if (card == null || card.state == CardState.NEW || due == null) return "новая"
         val delta = due - now
         val days = abs(delta) / StudyQueue.DAY
         return when {
@@ -62,6 +82,8 @@ object Fmt {
         }
     }
 
-    fun percent(part: Int, total: Int): String =
-        "%.2f%%".format(ru, if (total == 0) 0.0 else part * 100.0 / total)
+    fun percent(
+        part: Int,
+        total: Int,
+    ): String = "%.2f%%".format(ru, if (total == 0) 0.0 else part * 100.0 / total)
 }

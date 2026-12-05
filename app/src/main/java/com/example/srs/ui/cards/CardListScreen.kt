@@ -26,7 +26,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.srs.di.appViewModel
-import com.example.srs.domain.*
+import com.example.srs.domain.models.Note
+import com.example.srs.domain.models.NoteWithCards
+import com.example.srs.domain.utils.CardState
+import com.example.srs.domain.utils.NoteState
 import com.example.srs.ui.Fmt
 import com.example.srs.ui.components.*
 import com.example.srs.ui.theme.OrangeDot
@@ -189,7 +192,7 @@ fun CardListScreen(
                     selecting = selecting,
                     selected = note.id in s.selected,
                     onClick = {
-                        if (selecting) vm.toggleSelect(note.id) else onEditNote(note.id, note.deckId)
+                        if (selecting) vm.toggleSelect(note.id) else onEditNote(note.id, note.note.deckId)
                     },
                     onLongClick = { vm.toggleSelect(note.id) },
                 )
@@ -235,7 +238,7 @@ fun CardListScreen(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun NoteRow(
-    note: Note,
+    note: NoteWithCards,
     now: Long,
     selecting: Boolean,
     selected: Boolean,
@@ -243,17 +246,19 @@ private fun NoteRow(
     onLongClick: () -> Unit,
 ) {
     val c = Srs.colors
-    val overdue = Fmt.isOverdue(note, now)
+    val card = note.summary
+    val state = card?.state ?: CardState.NEW
+    val overdue = Fmt.isOverdue(card, now)
     val dot =
         when {
-            note.state == NoteState.NEW -> c.newCards
+            state == CardState.NEW -> c.newCards
             overdue -> c.learning
-            note.state == NoteState.LEARNING -> OrangeDot
+            state == CardState.LEARNING || state == CardState.RELEARNING -> OrangeDot
             else -> c.review
         }
     val dueColor =
         when {
-            note.state == NoteState.NEW -> c.newCards
+            state == CardState.NEW -> c.newCards
             overdue -> c.learning
             else -> c.onSurfaceVariant
         }
@@ -276,12 +281,12 @@ private fun NoteRow(
         }
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
-            Text(note.front, fontWeight = FontWeight.Bold, fontSize = 18.sp, maxLines = 1)
-            Text(note.back, color = c.onSurfaceVariant, fontSize = 16.sp, maxLines = 1)
+            Text(note.note.front, fontWeight = FontWeight.Bold, fontSize = 18.sp, maxLines = 1)
+            Text(note.note.back, color = c.onSurfaceVariant, fontSize = 16.sp, maxLines = 1)
         }
         Spacer(Modifier.width(8.dp))
         Text(
-            Fmt.dueLabel(note, now),
+            Fmt.dueLabel(card, now),
             color = dueColor,
             fontSize = 14.sp,
             textAlign = TextAlign.End,

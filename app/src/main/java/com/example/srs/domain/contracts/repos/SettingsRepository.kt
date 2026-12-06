@@ -7,4 +7,8 @@ interface SettingsRepository {
     val themeMode: Flow<ThemeMode>
 
     suspend fun setThemeMode(mode: ThemeMode)
+
+    val lastStudiedDeckId: Flow<String?>
+
+    suspend fun setLastStudiedDeckId(id: String)
 }

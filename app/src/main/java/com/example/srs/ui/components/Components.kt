@@ -341,6 +341,39 @@ fun CreateDeckDialog(
 
 @Suppress("ktlint:standard:function-naming")
 @Composable
+fun RenameDeckDialog(
+    currentName: String,
+    onConfirm: (String) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val c = Srs.colors
+    var name by rememberSaveable { mutableStateOf(currentName) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Переименовать колоду") },
+        text = {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                singleLine = true,
+                label = { Text("Имя") },
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+        confirmButton = {
+            TextButton(
+                enabled = name.isNotBlank(),
+                onClick = { onConfirm(name.trim()) },
+            ) {
+                Text("Сохранить", color = c.accent, fontWeight = FontWeight.Bold)
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("Отменить", color = c.onSurface) } },
+    )
+}
+
+@Suppress("ktlint:standard:function-naming")
+@Composable
 fun DeckPickerDialog(
     decks: List<Deck>,
     onPick: (Deck) -> Unit,

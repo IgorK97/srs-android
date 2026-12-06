@@ -79,9 +79,9 @@ fun CardListScreen(
                         },
                         actions = {
                             IconButton(onClick = { moveDialog = true }) { Icon(Icons.Default.Folder, "Переместить") }
-                            IconButton(onClick = { vm.rescheduleSelected() }) {
-                                Icon(Icons.Default.Schedule, "Повторить сегодня")
-                            }
+//                            IconButton(onClick = { vm.rescheduleSelected() }) {
+//                                Icon(Icons.Default.Schedule, "Повторить сегодня")
+//                            }
                             if (deck?.isLanguage == true) {
                                 IconButton(onClick = { vm.generateIpaForSelected() }) {
                                     Text("IPA", fontWeight = FontWeight.Bold, fontSize = 14.sp)

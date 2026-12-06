@@ -23,4 +23,13 @@ class PrefsSettingsRepository(
         prefs.edit { putString("theme", mode.name) }
         theme.value = mode
     }
+
+    private val lastDeck = MutableStateFlow(prefs.getString("last_studied_deck", null))
+    override val lastStudiedDeckId: Flow<String?> = lastDeck
+
+    override suspend fun setLastStudiedDeckId(id: String) {
+        if (lastDeck.value == id) return
+        prefs.edit { putString("last_studied_deck", id) }
+        lastDeck.value = id
+    }
 }

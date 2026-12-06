@@ -39,6 +39,19 @@ class DecksViewModel(
         viewModelScope.launch { c.deckRepository.createDeck(name, type, language) }
     }
 
+    fun renameDeck(
+        deck: Deck,
+        name: String,
+    ) {
+        val trimmed = name.trim()
+        if (trimmed.isEmpty() || trimmed == deck.name) return
+        viewModelScope.launch { c.deckRepository.updateDeck(deck.copy(name = trimmed)) }
+    }
+
+    fun deleteDeck(id: String) {
+        viewModelScope.launch { c.deckRepository.deleteDeck(id) }
+    }
+
     fun setStudyMode(
         deck: Deck,
         mode: StudyMode,

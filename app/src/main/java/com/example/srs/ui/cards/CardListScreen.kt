@@ -16,11 +16,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -51,9 +53,17 @@ fun CardListScreen(
     var moveDialog by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
+
+    var sortMenuOpen by remember { mutableStateOf(false) }
+    var queryField by rememberSaveable(stateSaver = TextFieldValue.Saver) {
+        mutableStateOf(
+            TextFieldValue(""),
+        )
+    }
+
     val snack = remember { SnackbarHostState() }
     val selecting = s.selected.isNotEmpty()
-    val now = remember(s.notes) { System.currentTimeMillis() }
+    val now = remember(s.items) { System.currentTimeMillis() }
     val deck = s.deck
 
     Scaffold(
@@ -86,8 +96,11 @@ fun CardListScreen(
                     SrsTopBar(
                         title = {
                             TextField(
-                                value = s.query,
-                                onValueChange = vm::setQuery,
+                                value = queryField,
+                                onValueChange = {
+                                    queryField = it
+                                    vm.setQuery(it.text)
+                                },
                                 singleLine = true,
                                 placeholder = { Text("Поиск") },
                                 colors =
@@ -104,7 +117,12 @@ fun CardListScreen(
                                     ),
                             )
                         },
-                        navigationIcon = { BackButton { vm.setSearching(false) } },
+                        navigationIcon = {
+                            BackButton {
+                                queryField = TextFieldValue("")
+                                vm.setSearching(false)
+                            }
+                        },
                     )
                 }
 
@@ -112,7 +130,8 @@ fun CardListScreen(
                     SrsTopBar(
                         title = {
                             val notesWord = Fmt.plural(s.total, "заметка", "заметки", "заметок")
-                            val cards = if (deck?.isLanguage == true) s.total * 2 else s.total
+//                            val cards = if (deck?.isLanguage == true) s.total * 2 else s.total
+                            val cards = s.totalCards
                             val cardsWord = Fmt.plural(cards, "карточка", "карточки", "карточек")
                             TitleWithSubtitle(
                                 title = deck?.name ?: "Нет колод",
@@ -135,7 +154,8 @@ fun CardListScreen(
                                         text = { Text("Выбрать все") },
                                         onClick = {
                                             menuOpen = false
-                                            s.notes.forEach { if (it.id !in s.selected) vm.toggleSelect(it.id) }
+//                                            s.notes.forEach { if (it.id !in s.selected) vm.toggleSelect(it.id) }
+                                            vm.selectAllVisible()
                                         },
                                     )
                                 }
@@ -169,13 +189,41 @@ fun CardListScreen(
                                 ),
                         )
                     }
-                    IconButton(onClick = { vm.toggleSort() }) {
-                        Icon(Icons.Default.SwapVert, "Сортировка", tint = c.onSurfaceVariant)
+//                    IconButton(onClick = { vm.toggleSort() }) {
+//                        Icon(Icons.Default.SwapVert, "Сортировка", tint = c.onSurfaceVariant)
+//                    }
+                    Box {
+                        IconButton(onClick = { sortMenuOpen = true }) {
+                            Icon(Icons.Default.SwapVert, "Сортировка", tint = c.onSurfaceVariant)
+                        }
+                        DropdownMenu(expanded = sortMenuOpen, onDismissRequest = { sortMenuOpen = false }) {
+                            CardSortField.entries.forEach { field ->
+                                val active = s.sort.field == field
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(field.label, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal)
+                                    },
+                                    trailingIcon = {
+                                        if (active) {
+                                            Icon(
+                                                if (s.sort.ascending) Icons.Default.ArrowUpward else Icons.Default.ArrowDownward,
+                                                contentDescription = if (s.sort.ascending) "По возрастанию" else "По убыванию",
+                                            )
+                                        }
+                                    },
+                                    onClick = {
+                                        // повторный выбор того же поля меняет направление
+                                        vm.setSort(field)
+                                        sortMenuOpen = false
+                                    },
+                                )
+                            }
+                        }
                     }
                 }
                 HorizontalDivider(color = c.divider)
             }
-            if (s.notes.isEmpty()) {
+            if (s.items.isEmpty()) {
                 item {
                     Text(
                         "Здесь пока пусто",
@@ -185,16 +233,17 @@ fun CardListScreen(
                     )
                 }
             }
-            items(s.notes, key = { it.id }) { note ->
-                NoteRow(
-                    note = note,
+            items(s.items, key = { it.card.id }) { item ->
+                val noteId = item.note.id
+                CardRow(
+                    item = item,
                     now = now,
                     selecting = selecting,
-                    selected = note.id in s.selected,
+                    selected = noteId in s.selected,
                     onClick = {
-                        if (selecting) vm.toggleSelect(note.id) else onEditNote(note.id, note.note.deckId)
+                        if (selecting) vm.toggleSelect(noteId) else onEditNote(noteId, item.note.deckId)
                     },
-                    onLongClick = { vm.toggleSelect(note.id) },
+                    onLongClick = { vm.toggleSelect(noteId) },
                 )
             }
         }
@@ -204,6 +253,7 @@ fun CardListScreen(
         DeckPickerDialog(
             decks = s.decks,
             onPick = {
+                queryField = TextFieldValue("")
                 vm.setDeck(it.id)
                 pickDeck = false
             },
@@ -237,8 +287,8 @@ fun CardListScreen(
 @Suppress("ktlint:standard:function-naming")
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun NoteRow(
-    note: NoteWithCards,
+private fun CardRow(
+    item: CardItem,
     now: Long,
     selecting: Boolean,
     selected: Boolean,
@@ -246,8 +296,12 @@ private fun NoteRow(
     onLongClick: () -> Unit,
 ) {
     val c = Srs.colors
-    val card = note.summary
-    val state = card?.state ?: CardState.NEW
+//    val card = note.summary
+//    val state = card?.state ?: CardState.NEW
+    val card = item.card
+    val note = item.note
+    val reverse = item.cardsInNote > 1 && card.ordinal != 0
+    val state = card.state
     val overdue = Fmt.isOverdue(card, now)
     val dot =
         when {
@@ -281,8 +335,26 @@ private fun NoteRow(
         }
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
-            Text(note.note.front, fontWeight = FontWeight.Bold, fontSize = 18.sp, maxLines = 1)
-            Text(note.note.back, color = c.onSurfaceVariant, fontSize = 16.sp, maxLines = 1)
+//            Text(note.note.front, fontWeight = FontWeight.Bold, fontSize = 18.sp, maxLines = 1)
+//            Text(note.note.back, color = c.onSurfaceVariant, fontSize = 16.sp, maxLines = 1)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (reverse) {
+                    Icon(
+                        Icons.Default.SwapHoriz,
+                        contentDescription = "Обратная карточка",
+                        tint = c.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(4.dp))
+                }
+                Text(
+                    if (reverse) note.back else note.front,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 18.sp,
+                    maxLines = 1,
+                )
+            }
+            Text(if (reverse) note.front else note.back, color = c.onSurfaceVariant, fontSize = 16.sp, maxLines = 1)
         }
         Spacer(Modifier.width(8.dp))
         Text(

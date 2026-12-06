@@ -27,7 +27,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.srs.di.appViewModel
-import com.example.srs.domain.*
 import com.example.srs.domain.models.CardDirection
 import com.example.srs.domain.utils.Rating
 import com.example.srs.domain.utils.StudyMode
@@ -53,6 +52,7 @@ fun StudyScreen(
     val snack = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var menuOpen by remember { mutableStateOf(false) }
+    var confirmDelete by remember { mutableStateOf(false) }
     val isLangMode =
         s.mode == StudyMode.LANGUAGE && s.deck?.isLanguage == true &&
             s.current?.card?.direction == CardDirection.REVERSE
@@ -85,7 +85,16 @@ fun StudyScreen(
                                 enabled = s.current != null,
                                 onClick = {
                                     menuOpen = false
+                                    // let - функция-расширение вызова лямбды и передачи самого объекта в качесте аргумента
                                     s.current?.let { onEditNote(it.note.id, deckId) }
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Удалить запись") },
+                                enabled = s.current != null,
+                                onClick = {
+                                    menuOpen = false
+                                    confirmDelete = true
                                 },
                             )
                         }
@@ -141,6 +150,18 @@ fun StudyScreen(
                 }
             }
         }
+    }
+    if (confirmDelete) {
+        ConfirmDialog(
+            title = "Удалить запись?",
+            text = "Запись и все ее карточки будут удалены. Это действие нельзя отменить.",
+            confirmLabel = "Удалить",
+            onConfirm = {
+                confirmDelete = false
+                vm.deleteCurrentNote()
+            },
+            onDismiss = { confirmDelete = false },
+        )
     }
 }
 

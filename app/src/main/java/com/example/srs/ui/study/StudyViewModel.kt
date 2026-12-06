@@ -54,6 +54,7 @@ class StudyViewModel(
     private val history = ArrayDeque<Answered>()
     private var shownAt = System.currentTimeMillis()
     private var busy = false
+    private var lastDeckSaved = false
 
     init {
         viewModelScope.launch {
@@ -86,14 +87,56 @@ class StudyViewModel(
         }
     }
 
+    private suspend fun syncQueue() {
+        c.deckRepository.getDeck(deckId)?.let { deck ->
+            _state.update { it.copy(deck = deck, mode = if (deck.isLanguage) it.mode else StudyMode.NORMAL) }
+        }
+        val fresh = c.cardRepository.getStudyQueue(deckId, System.currentTimeMillis())
+        var freshById = fresh.associateBy { it.id }
+        val kept = queue.mapNotNull { freshById[it.id] }
+        val keptIds = kept.mapTo(HashSet()) { it.id }
+        queue.clear()
+        queue.addAll(kept)
+        queue.addAll(fresh.filter { it.id !in keptIds })
+    }
+
     fun refreshContent() {
-        if (_state.value.loading || queue.isEmpty()) return
+        if (_state.value.loading || busy) return
         viewModelScope.launch {
-            val fresh = c.cardRepository.getStudyCards(queue.map { it.id }).associateBy { it.id }
-            val updated = queue.mapNotNull { q -> fresh[q.id]?.let { q.copy(note = it.note) } }
-            queue.clear()
-            queue.addAll(updated)
-            _state.update { it.copy(current = queue.firstOrNull(), counts = StudyQueue.counts(queue.map { q -> q.card })) }
+            val before = queue.firstOrNull()?.id
+            syncQueue()
+            if (queue.firstOrNull()?.id == before) {
+                _state.update { it.copy(current = queue.firstOrNull(), counts = StudyQueue.counts(queue.map { q -> q.card })) }
+            } else {
+                publish()
+            }
+        }
+//        viewModelScope.launch {
+//            val fresh = c.cardRepository.getStudyCards(queue.map { it.id }).associateBy { it.id }
+//            val updated = queue.mapNotNull { q -> fresh[q.id]?.let { q.copy(note = it.note) } }
+//            queue.clear()
+//            queue.addAll(updated)
+//            _state.update { it.copy(current = queue.firstOrNull(), counts = StudyQueue.counts(queue.map { q -> q.card })) }
+//        }
+    }
+
+    fun deleteCurrentNote() {
+        if (busy) return
+        val noteId =
+            _state.value.current
+                ?.note
+                ?.id ?: return
+        busy = true
+        viewModelScope.launch {
+            try {
+                c.noteRepository.delete(setOf(noteId))
+                queue.removeAll { it.note.id == noteId }
+                history.removeAll { it.before.noteId == noteId }
+                syncQueue()
+                publish()
+            } finally {
+                busy = false
+            }
         }
     }
 
@@ -159,6 +202,10 @@ class StudyViewModel(
                         reviewedAt = now,
                         result = result,
                     )
+                if (!lastDeckSaved) {
+                    c.settingsRepository.setLastStudiedDeckId(deckId)
+                    lastDeckSaved = true
+                }
                 history.addLast(Answered(before, logId))
                 queue.removeFirst()
                 val due = result.dueAt

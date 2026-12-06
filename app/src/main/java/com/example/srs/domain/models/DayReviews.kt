@@ -1,9 +1,12 @@
 package com.example.srs.domain.models
 
+import java.time.LocalDate
+
 data class DayReviews(
+    val day: LocalDate,
+    val learn: Int,
     val relearn: Int,
-    val young: Int,
-    val mature: Int,
+    val review: Int,
 ) {
-    val total: Int get() = relearn + young + mature
+    val total: Int get() = learn + relearn + review
 }

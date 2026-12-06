@@ -6,6 +6,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import com.example.srs.data.db.dao.rows.CARD_ROW_SELECT
 import com.example.srs.data.db.dao.rows.CardRow
+import com.example.srs.data.db.dao.rows.ReviewDayRow
 import com.example.srs.data.db.dao.rows.StatusCountsRow
 import com.example.srs.data.db.entity.core.CardEntity
 import com.example.srs.data.db.entity.core.ReviewLogEntity
@@ -238,16 +239,35 @@ abstract class CardDao {
         "SELECT " +
             "COALESCE(SUM(CASE WHEN c.status_id = ${StatusIds.NEW} THEN 1 ELSE 0 END), 0) AS new_count, " +
             "COALESCE(SUM(CASE WHEN c.status_id = ${StatusIds.REVIEW} " +
-            "AND COALESCE(c.due, :now) - :now < :matureMs THEN 1 ELSE 0 END), 0) As young, " +
+            "AND COALESCE(c.due - c.last_review_at, 0) < :matureMs THEN 1 ELSE 0 END), 0) As young, " +
             "COALESCE(SUM(CASE WHEN c.status_id = ${StatusIds.REVIEW} " +
-            "AND COALESCE(c.due, :now) - :now >= :matureMs THEN 1 ELSE 0 END), 0) AS mature, " +
+            "AND COALESCE(c.due - c.last_review_at, 0) >= :matureMs THEN 1 ELSE 0 END), 0) AS mature, " +
             "COALESCE(SUM(CASE WHEN c.status_id IN (${StatusIds.LEARNING}, ${StatusIds.RELEARNING}) " +
             "THEN 1 ELSE 0 END), 0) AS learning " +
             "FROM cards c JOIN notes n ON n.note_id = c.note_id WHERE n.deck_id = :deckId",
     )
     abstract fun observeStatusCounts(
         deckId: ByteArray,
-        now: Long,
         matureMs: Long,
     ): Flow<StatusCountsRow>
+
+    @Query(
+        "SELECT n.created FROM cards c JOIN notes n ON n.note_id = c.note_id " +
+            "WHERE n.deck_id = :deckId AND n.created >= :since",
+    )
+    abstract fun observeCreatedSince(
+        deckId: ByteArray,
+        since: Long,
+    ): Flow<List<Long>>
+
+    @Query(
+        "SELECT l.review_date AS review_date, l.review_type_id AS review_type_id FROM review_log l " +
+            "JOIN cards c ON c.card_id = l.card_id JOIN notes n ON n.note_id = c.note_id " +
+            "WHERE n.deck_id = :deckId AND l.review_date >= :since " +
+            "AND l.review_type_id IN (${ReviewTypeIds.LEARN}, ${ReviewTypeIds.REVIEW}, ${ReviewTypeIds.RELEARN})",
+    )
+    abstract fun observeReviewsSince(
+        deckId: ByteArray,
+        since: Long,
+    ): Flow<List<ReviewDayRow>>
 }

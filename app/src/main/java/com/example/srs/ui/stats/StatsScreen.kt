@@ -53,45 +53,6 @@ enum class StatsRange(
 //    ALL("Всё время", 31),
 }
 
-data class StatsUiState(
-    val decks: List<Deck> = emptyList(),
-    val deck: Deck? = null,
-    val stats: DeckStats? = null,
-    val range: StatsRange = StatsRange.MONTH,
-)
-
-@OptIn(ExperimentalCoroutinesApi::class)
-class StatsViewModel(
-    private val c: AppContainer,
-    initialDeckId: String,
-) : ViewModel() {
-    private val deckId = MutableStateFlow(initialDeckId)
-    private val range = MutableStateFlow(StatsRange.MONTH)
-
-    val state: StateFlow<StatsUiState> =
-        combine(
-            c.deckRepository.observeDecks().map { l -> l.map { it.deck } },
-            deckId,
-            range,
-        ) { decks, id, r -> Triple(decks, id, r) }
-            .flatMapLatest { (decks, id, r) ->
-                val deck = decks.firstOrNull { it.id.contentEquals(id) } ?: decks.firstOrNull()
-                if (deck == null) {
-                    flowOf(StatsUiState(decks = decks, range = r))
-                } else {
-                    c.statsRepository.observe(deck.id).map { StatsUiState(decks, deck, it, r) }
-                }
-            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), StatsUiState())
-
-    fun setDeck(id: String) {
-        deckId.value = id
-    }
-
-    fun setRange(r: StatsRange) {
-        range.value = r
-    }
-}
-
 private val BlueBar = Color(0xFF4F6FA8)
 private val GreenBar = Color(0xFF66A57A)
 private val RedBar = Color(0xFFC00000)
@@ -104,7 +65,7 @@ fun StatsScreen(
     onMenu: () -> Unit,
 ) {
     val vm = appViewModel { StatsViewModel(it, deckId) }
-    val s by vm.state.collectAsStateWithLifecycle()
+    val s by vm.state.collectAsStateWithLifecycle() // ключевое слово by для делегирования свойства
     val c = Srs.colors
     var pickDeck by remember { mutableStateOf(false) }
 
@@ -181,14 +142,17 @@ fun StatsScreen(
             StatLine("Всего:", "$totalReviews ${Fmt.plural(totalReviews, "повторение", "повторения", "повторений")}")
             StatLine(
                 "В среднем в день учёбы:",
-                "${if (studyDays == 0) 0 else totalReviews / studyDays} повторений",
+                "${if (studyDays == 0) 0 else totalReviews.toDouble() / studyDays} повторений",
             )
 
             SectionTitle("Добавленные")
             DayBarChart(added.map { it.toBar() })
             Spacer(Modifier.height(12.dp))
             StatLine("Всего:", "$addedTotal ${Fmt.plural(addedTotal, "карточка", "карточки", "карточек")}")
-            StatLine("В среднем:", "${if (added.isEmpty()) 0 else added.sumOf { it.count } / added.size} карточек в день")
+            StatLine(
+                "В среднем:",
+                "${if (added.isEmpty()) 0 else addedTotal.toDouble() / added.size} карточек в день",
+            )
         }
     }
 

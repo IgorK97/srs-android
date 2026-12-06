@@ -17,6 +17,50 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 abstract class CardDao {
+    // Карточка в изучении (learning.relearning), срок наступил. Дневным лимитом повторений НЕ ограничиваются:
+    // иначе карточка, которую только начали учить, пропала бы из очереди посреди изучения
+    @Query(
+        "$CARD_ROW_SELECT WHERE n.deck_id = :deckId " +
+            "AND c.status_id IN (${StatusIds.LEARNING}, ${StatusIds.RELEARNING}) " +
+            "AND COALESCE(c.due, 0) <= :cutoff ORDER BY c.due",
+    )
+    abstract suspend fun learningRows(
+        deckId: ByteArray,
+        cutoff: Long,
+    ): List<CardRow>
+
+    // Карточки на повторение, срок наступил, самые просроченные первыми
+    @Query(
+        "$CARD_ROW_SELECT WHERE n.deck_id = :deckId AND c.status_id = ${StatusIds.REVIEW} " +
+            "AND COALESCE(c.due, 0) <= :cutoff ORDER BY c.due LIMIT :limit",
+    )
+    abstract suspend fun reviewRows(
+        deckId: ByteArray,
+        cutoff: Long,
+        limit: Int,
+    ): List<CardRow>
+
+    // Сколько карточек колоды впервые получили ответ сегодня (= потрачено из дневного лимита новых)
+    @Query(
+        "SELECT COUNT(*) FROM cards c JOIN notes n ON n.note_id = c.note_id WHERE n.deck_id = :deckId " +
+            "AND EXISTS (SELECT 1 FROM review_log l WHERE l.card_id = c.card_id AND l.review_date>=:dayStart) " +
+            "AND NOT EXISTS (SELECT 1 FROM review_log l2 WHERE l2.card_id = c.card_id AND l2.review_date < :dayStart)",
+    )
+    abstract suspend fun newIntroducedToday(
+        deckId: ByteArray,
+        dayStart: Long,
+    ): Int
+
+    @Query(
+        "SELECT COUNT(DISTINCT l.card_id) FROM review_log l " +
+            "JOIN cards c ON c.card_id = l.card_id JOIN notes n ON n.note_id = c.note_id " +
+            "WHERE n.deck_id = :deckId AND l.review_type_id = ${ReviewTypeIds.REVIEW} AND l.review_date >= :dayStart",
+    )
+    abstract suspend fun reviewedToday(
+        deckId: ByteArray,
+        dayStart: Long,
+    ): Int
+
     // Все карточки колоды, сгруппированные по заметке
     @Query("$CARD_ROW_SELECT WHERE n.deck_id = :deckId ORDER BY n.created, n.note_id, c.ordinal")
     abstract fun observeRows(deckId: ByteArray): Flow<List<CardRow>>

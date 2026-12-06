@@ -33,7 +33,9 @@ class RoomDeckRepository(
     // (Если приложение открыто через полночь, счётчики обновятся при следующей подписке.)
     override fun observeDecks(): Flow<List<DeckWithCounts>> =
         flow {
-            emitAll(decks.observeWithCounts(StudyQueue.endOfDay(clock())))
+//            emitAll(decks.observeWithCounts(StudyQueue.endOfDay(clock())))
+            val now = clock()
+            emitAll(decks.observeWithCounts(StudyQueue.endOfDay(now), StudyQueue.startOfDay(now)))
         }.map { rows -> rows.map { it.toDomain() } }
 
     override fun observeDeck(id: String): Flow<Deck?> = decks.observe(id.toDbId()).map { it?.let(DeckMapper::toDomain) }
@@ -88,12 +90,14 @@ class RoomDeckRepository(
         cards.resetDeck(id.toDbId(), initialEase, clock())
     }
 
-    /** Лимиты «в день» применяются здесь, на уровне счётчиков (SQL считает «сколько всего пора»). */
+    /** Лимиты «в день» применяются здесь, на уровне счётчиков. */
     private fun DeckWithCountsRow.toDomain(): DeckWithCounts {
         val d = DeckMapper.toDomain(deck)
-        val learning = minOf(learningDue, d.configuration.reviewsPerDay)
-        val review = minOf(reviewDue, d.configuration.reviewsPerDay - learning).coerceAtLeast(0)
-        val new = minOf(newTotal, d.configuration.newPerDay)
-        return DeckWithCounts(d, DeckCounts(learning = learning, new = new, review = review))
+//        val learning = minOf(learningDue, d.configuration.reviewsPerDay)
+//        val review = minOf(reviewDue, d.configuration.reviewsPerDay - learning).coerceAtLeast(0)
+//        val new = minOf(newTotal, d.configuration.newPerDay)
+        val review = minOf(reviewDue, StudyQueue.remainingReviews(d.configuration, reviewsDone))
+        val new = minOf(newTotal, StudyQueue.remainingNew(d.configuration, newDone))
+        return DeckWithCounts(d, DeckCounts(learning = learningDue, new = new, review = review))
     }
 }

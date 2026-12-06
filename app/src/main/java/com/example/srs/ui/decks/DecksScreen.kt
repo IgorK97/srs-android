@@ -19,7 +19,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -39,6 +42,7 @@ fun DecksScreen(
     onMenu: () -> Unit,
     onStudy: (deckId: String, mode: StudyMode) -> Unit,
     onAddNote: (deckId: String?) -> Unit,
+    onDeckSettings: (deckId: String) -> Unit,
 ) {
     val vm = appViewModel { DecksViewModel(it) }
     val decks by vm.decks.collectAsStateWithLifecycle()
@@ -50,6 +54,10 @@ fun DecksScreen(
     var showCreate by remember { mutableStateOf(false) }
     var showTheme by remember { mutableStateOf(false) }
     var menuOpen by remember { mutableStateOf(false) }
+    var deckMenuId by remember { mutableStateOf<String?>(null) }
+    var renameTarget by remember { mutableStateOf<Deck?>(null) }
+    var deleteTarget by remember { mutableStateOf<Deck?>(null) }
+    val haptics = LocalHapticFeedback.current
     val snack = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val stub: () -> Unit = { scope.launch { snack.showSnackbar("Пока не реализовано") } }
@@ -109,18 +117,74 @@ fun DecksScreen(
                 items(decks, key = { it.deck.id }) { item ->
                     val deck = item.deck
                     val selected = deck.id == selectedId
-                    DeckRow(
-                        item = item,
-                        selected = selected,
-                        onClick = {
-                            if (deck.isLanguage && !selected) {
-                                selectedId = deck.id
-                            } else {
-                                onStudy(deck.id, if (deck.isLanguage) deck.studyMode else StudyMode.NORMAL)
-                            }
-                        },
-                        onModeChange = { vm.setStudyMode(deck, it) },
-                    )
+//                    DeckRow(
+//                        item = item,
+//                        selected = selected,
+//                        onClick = {
+//                            if (deck.isLanguage && !selected) {
+//                                selectedId = deck.id
+//                            } else {
+//                                onStudy(deck.id, if (deck.isLanguage) deck.studyMode else StudyMode.NORMAL)
+//                            }
+//                        },
+//                        onModeChange = { vm.setStudyMode(deck, it) },
+//                    )
+                    Box {
+                        DeckRow(
+                            item = item,
+                            selected = selected,
+                            onClick = {
+                                if (deck.isLanguage && !selected) {
+                                    selectedId = deck.id
+                                } else {
+                                    onStudy(deck.id, if (deck.isLanguage) deck.studyMode else StudyMode.NORMAL)
+                                }
+                            },
+                            onLongClick = {
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                                deckMenuId = deck.id
+                            },
+                            onModeChange = { vm.setStudyMode(deck, it) },
+                        )
+                        DropdownMenu(
+                            expanded = deckMenuId == deck.id,
+                            onDismissRequest = { deckMenuId = null },
+                            offset = DpOffset(16.dp, 0.dp),
+                        ) {
+                            DropdownMenuItem(
+                                text = { Text("Переименовать") },
+                                leadingIcon = { Icon(Icons.Default.Edit, null) },
+                                onClick = {
+                                    deckMenuId = null
+                                    renameTarget = deck
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Удалить") },
+                                leadingIcon = { Icon(Icons.Default.Delete, null) },
+                                onClick = {
+                                    deckMenuId = null
+                                    deleteTarget = deck
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Настройки") },
+                                leadingIcon = { Icon(Icons.Default.Settings, null) },
+                                onClick = {
+                                    deckMenuId = null
+                                    onDeckSettings(deck.id)
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = { Text("Добавить карточку") },
+                                leadingIcon = { Icon(Icons.Default.PostAdd, null) },
+                                onClick = {
+                                    deckMenuId = null
+                                    onAddNote(deck.id)
+                                },
+                            )
+                        }
+                    }
                 }
             }
 
@@ -165,6 +229,29 @@ fun DecksScreen(
             onDismiss = { showCreate = false },
         )
     }
+    renameTarget?.let { deck ->
+        RenameDeckDialog(
+            currentName = deck.name,
+            onConfirm = {
+                vm.renameDeck(deck, it)
+                renameTarget = null
+            },
+            onDismiss = { renameTarget = null },
+        )
+    }
+    deleteTarget?.let { deck ->
+        ConfirmDialog(
+            title = "Удалить колоду ${deck.name}?",
+            text = "Вместе с колодой будут удалены все ее записи, карточки и прогресс. Это действие нельзя отменить.",
+            confirmLabel = "Удалить",
+            onConfirm = {
+                if (selectedId == deck.id) selectedId = ""
+                vm.deleteDeck(deck.id)
+                deleteTarget = null
+            },
+            onDismiss = { deleteTarget = null },
+        )
+    }
     if (showTheme) {
         ThemeDialog(themeMode, {
             vm.setTheme(it)
@@ -196,6 +283,7 @@ private fun DeckRow(
     item: DeckWithCounts,
     selected: Boolean,
     onClick: () -> Unit,
+    onLongClick: () -> Unit,
     onModeChange: (StudyMode) -> Unit,
 ) {
     val c = Srs.colors
@@ -205,7 +293,7 @@ private fun DeckRow(
             .fillMaxWidth()
             .height(IntrinsicSize.Min)
             .background(if (selected) c.selected else c.background)
-            .combinedClickable(onClick = onClick),
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick),
     ) {
         Box(
             Modifier

@@ -98,6 +98,7 @@ fun AppNav() {
                     onMenu = openDrawer,
                     onStudy = { id, mode -> nav.navigate(Routes.study(id, mode)) },
                     onAddNote = { id -> nav.navigate(Routes.editor(NO_ID, deckId = id ?: NO_ID)) },
+                    onDeckSettings = { id -> nav.navigate(Routes.deckSettings(id)) },
                 )
             }
 

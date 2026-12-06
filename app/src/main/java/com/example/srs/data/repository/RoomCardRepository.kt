@@ -26,11 +26,27 @@ class RoomCardRepository(
         deckId: String,
         now: Long,
     ): List<StudyCard> {
-        val deck = decks.get(deckId.toDbId())?.let(DeckMapper::toDomain) ?: return emptyList()
-        val cutoff = StudyQueue.endOfDay(now)
-        val due = cards.dueRows(deckId.toDbId(), cutoff, deck.configuration.reviewsPerDay)
-        val fresh = cards.newRows(deckId.toDbId(), deck.configuration.newPerDay)
-        return (due + fresh).map(CardMapper::toStudyCard)
+//        val deck = decks.get(deckId.toDbId())?.let(DeckMapper::toDomain) ?: return emptyList()
+//        val cutoff = StudyQueue.endOfDay(now)
+//        val due = cards.dueRows(deckId.toDbId(), cutoff, deck.configuration.reviewsPerDay)
+//        val fresh = cards.newRows(deckId.toDbId(), deck.configuration.newPerDay)
+//        return (due + fresh).map(CardMapper::toStudyCard)
+        val id = deckId.toDbId()
+        return db.withTransaction {
+            val deck = decks.get(id)?.let(DeckMapper::toDomain) ?: return@withTransaction emptyList()
+            val cutoff = StudyQueue.endOfDay(now)
+            val dayStart = StudyQueue.startOfDay(now)
+            // Лимиты - в день, из них вычитаетося то, что уже сделано сегодня. Поэтому очередь
+            // одинаково пересобирается в любой момент и сама укорачивается или удлиняется
+            // при смене лимитов
+            val newLeft = StudyQueue.remainingNew(deck.configuration, cards.newIntroducedToday(id, dayStart))
+            val reviewsLeft = StudyQueue.remainingReviews(deck.configuration, cards.reviewedToday(id, dayStart))
+
+            val learning = cards.learningRows(id, cutoff)
+            val review = if (reviewsLeft > 0) cards.reviewRows(id, cutoff, reviewsLeft) else emptyList()
+            val fresh = if (newLeft > 0) cards.newRows(id, newLeft) else emptyList()
+            ((learning + review).sortedBy { it.due ?: 0L } + fresh).map(CardMapper::toStudyCard)
+        }
     }
 
     override suspend fun getStudyCards(ids: List<String>): List<StudyCard> {

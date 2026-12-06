@@ -9,4 +9,6 @@ data class DeckWithCountsRow(
     @ColumnInfo(name = "new_total") val newTotal: Int,
     @ColumnInfo(name = "learning_due") val learningDue: Int,
     @ColumnInfo(name = "review_due") val reviewDue: Int,
+    @ColumnInfo(name = "new_done") val newDone: Int,
+    @ColumnInfo(name = "reviews_done") val reviewsDone: Int,
 )

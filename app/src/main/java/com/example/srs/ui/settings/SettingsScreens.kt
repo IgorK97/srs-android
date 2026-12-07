@@ -72,6 +72,12 @@ fun SettingsScreen(onMenu: () -> Unit) {
             }
             HorizontalDivider(color = c.divider)
             Text(
+                "В версии MVP данные сохранены только локально.",
+                color = c.onSurfaceVariant,
+                modifier = Modifier.padding(16.dp),
+            )
+            HorizontalDivider(color = c.divider)
+            Text(
                 "Остальные настройки приложения появятся здесь.",
                 color = c.onSurfaceVariant,
                 modifier = Modifier.padding(16.dp),

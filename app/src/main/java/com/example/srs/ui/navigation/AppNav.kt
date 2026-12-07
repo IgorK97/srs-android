@@ -2,7 +2,9 @@
 
 package com.example.srs.ui.navigation
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -10,7 +12,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavType
@@ -19,6 +24,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.srs.R
 import com.example.srs.domain.utils.NO_ID
 import com.example.srs.domain.utils.StudyMode
 import com.example.srs.ui.cards.CardListScreen
@@ -29,6 +35,7 @@ import com.example.srs.ui.settings.HelpScreen
 import com.example.srs.ui.settings.SettingsScreen
 import com.example.srs.ui.stats.StatsScreen
 import com.example.srs.ui.study.StudyScreen
+import com.example.srs.ui.theme.LocalDarkTheme
 import com.example.srs.ui.theme.Srs
 import kotlinx.coroutines.launch
 
@@ -164,13 +171,19 @@ private fun DrawerContent(
     onNavigate: (String) -> Unit,
 ) {
     val c = Srs.colors
+    val isDark = LocalDarkTheme.current
+    val logoRes = if (isDark) R.drawable.logo_dark else R.drawable.logo_light
     ModalDrawerSheet(drawerContainerColor = c.background) {
-        // Сюда можно поставить настоящий логотип (ресурс drawable) вместо иконки.
         Box(
-            Modifier.fillMaxWidth().height(150.dp).background(c.background),
+            Modifier.fillMaxWidth().height(150.dp).background(if (!isDark) c.background else Color(23, 26, 31)),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(Icons.Default.Style, null, Modifier.size(88.dp), tint = c.accent)
+            Image(
+                painter = painterResource(id = logoRes),
+                contentDescription = "Логотип приложения",
+                modifier = Modifier.size(100.dp),
+                contentScale = ContentScale.FillHeight,
+            )
         }
         HorizontalDivider(color = c.divider)
         Spacer(Modifier.height(8.dp))

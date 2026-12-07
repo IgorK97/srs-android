@@ -7,9 +7,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+
+val LocalDarkTheme = compositionLocalOf { false }
 
 /** Палитра приложения (из макетов Figma). Все цвета — только здесь. */
 @Immutable
@@ -163,7 +166,10 @@ fun SrsTheme(
                 )
             }
         }
-    CompositionLocalProvider(LocalSrsColors provides c) {
+    CompositionLocalProvider(
+        LocalSrsColors provides c,
+        LocalDarkTheme provides darkTheme,
+    ) {
         MaterialTheme(colorScheme = scheme, content = content)
     }
 }

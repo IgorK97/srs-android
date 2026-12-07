@@ -131,7 +131,6 @@ fun NoteEditorScreen(
                     Row(Modifier.padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("IPA", fontWeight = FontWeight.Bold, fontSize = 20.sp)
                         Spacer(Modifier.width(4.dp))
-                        IconButton(onClick = vm::speak) { Icon(Icons.Default.VolumeUp, "Озвучить") }
                         IconButton(onClick = vm::regenerateIpa) { Icon(Icons.Default.Repeat, "Создать заново") }
                         IconButton(onClick = { if (s.ipaEditable) vm.stopIpaEdit() else startIpaEdit() }) {
                             Icon(if (s.ipaEditable) Icons.Default.Check else Icons.Default.Edit, "Править")

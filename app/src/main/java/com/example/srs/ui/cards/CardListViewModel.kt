@@ -25,8 +25,6 @@ enum class NoteFilter(
     NO_IPA("Нет IPA"),
 }
 
-// enum class NoteSort { ALPHA, DUE }
-
 enum class CardSortField(
     val label: String,
 ) {

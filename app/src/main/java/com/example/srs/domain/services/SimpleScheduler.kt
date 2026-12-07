@@ -4,10 +4,8 @@ import com.example.srs.domain.contracts.Scheduler
 import com.example.srs.domain.models.Card
 import com.example.srs.domain.models.Deck
 import com.example.srs.domain.models.DeckConfiguration
-import com.example.srs.domain.models.Note
 import com.example.srs.domain.models.ScheduleResult
 import com.example.srs.domain.utils.CardState
-import com.example.srs.domain.utils.NoteState
 import com.example.srs.domain.utils.Rating
 import kotlin.math.max
 import kotlin.math.min

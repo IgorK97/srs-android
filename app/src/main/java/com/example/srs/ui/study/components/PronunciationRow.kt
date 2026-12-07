@@ -22,23 +22,13 @@ import com.example.srs.ui.theme.Srs
 
 @Suppress("ktlint:standard:function-naming")
 @Composable
-fun PronunciationRow(
-    ipa: String?,
-    canSpeak: Boolean,
-    onSpeak: () -> Unit,
-) {
-    if (ipa == null && !canSpeak) return
+fun PronunciationRow(ipa: String?) {
+    if (ipa == null) return
     val c = Srs.colors
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         if (ipa != null) {
             Box(Modifier.border(1.dp, c.onSurfaceVariant, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 1.dp)) {
                 Text(ipa, fontSize = 24.sp)
-            }
-            if (canSpeak) {
-                IconButton(
-                    onClick = onSpeak,
-                    modifier = Modifier.size(48.dp).border(1.5.dp, c.actionText, CircleShape),
-                ) { Icon(Icons.Default.VolumeUp, "Озвучить", tint = c.actionText) }
             }
         }
     }

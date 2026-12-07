@@ -2,10 +2,8 @@
 
 package com.example.srs.ui.stats
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.rememberScrollState
@@ -16,27 +14,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewModelScope
-import com.example.srs.di.AppContainer
 import com.example.srs.di.appViewModel
-import com.example.srs.domain.*
 import com.example.srs.domain.models.DayAdded
 import com.example.srs.domain.models.DayReviews
-import com.example.srs.domain.models.Deck
-import com.example.srs.domain.models.DeckStats
 import com.example.srs.ui.Fmt
 import com.example.srs.ui.components.*
 import com.example.srs.ui.stats.components.DayBar
@@ -47,9 +31,6 @@ import com.example.srs.ui.stats.components.RangeChips
 import com.example.srs.ui.stats.components.SectionTitle
 import com.example.srs.ui.stats.components.StatLine
 import com.example.srs.ui.theme.Srs
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.*
-import java.time.LocalDate
 
 enum class StatsRange(
     val label: String,
@@ -57,7 +38,6 @@ enum class StatsRange(
 ) {
     WEEK("Неделя", 7),
     MONTH("Месяц", 30),
-//    ALL("Всё время", 31),
 }
 
 private val BlueBar = Color(0xFF4F6FA8)

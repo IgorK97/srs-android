@@ -36,12 +36,8 @@ fun StudyScreen(
     val s by vm.state.collectAsStateWithLifecycle()
     val c = Srs.colors
     val snack = remember { SnackbarHostState() }
-//    val scope = rememberCoroutineScope()
     var menuOpen by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
-//    val isLangMode =
-//        s.mode == StudyMode.LANGUAGE && s.deck?.isLanguage == true &&
-//            s.current?.card?.direction == CardDirection.REVERSE
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refreshContent() }
 
@@ -92,9 +88,7 @@ fun StudyScreen(
             if (s.current != null) {
                 StudyBottomBar(
                     s = s,
-//                    isLangMode = isLangMode,
                     onShow = vm::showAnswer,
-//                    onForgot = { vm.rate(Rating.AGAIN) },
                     onRate = vm::rate,
                 )
             }
@@ -123,7 +117,7 @@ fun StudyScreen(
                     CountsRow(s.counts, fontSize = 16)
                     s.deck?.language?.let { LanguageBadge(it.tag) }
                 }
-                CardBody(s, onSpeak = vm::speak)
+                CardBody(s)
             }
         }
     }

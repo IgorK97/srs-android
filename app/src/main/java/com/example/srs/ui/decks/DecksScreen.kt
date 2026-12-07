@@ -31,7 +31,6 @@ import com.example.srs.ui.decks.components.MiniFab
 import com.example.srs.ui.theme.Srs
 
 @Suppress("ktlint:standard:function-naming")
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun DecksScreen(
     onMenu: () -> Unit,

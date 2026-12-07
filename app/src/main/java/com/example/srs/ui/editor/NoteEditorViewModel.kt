@@ -154,11 +154,6 @@ class NoteEditorViewModel(
         }
     }
 
-    fun speak() {
-        val st = _state.value
-        c.speechPlayer.speak(st.front, st.deck?.language)
-    }
-
     fun clear() = _state.update { it.copy(front = "", back = "", ipa = "", ipaEditable = false) }
 
     private var saving = false

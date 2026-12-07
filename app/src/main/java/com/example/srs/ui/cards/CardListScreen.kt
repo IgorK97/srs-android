@@ -30,7 +30,6 @@ import com.example.srs.ui.components.*
 import com.example.srs.ui.theme.Srs
 
 @Suppress("ktlint:standard:function-naming")
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun CardListScreen(
     deckId: String,

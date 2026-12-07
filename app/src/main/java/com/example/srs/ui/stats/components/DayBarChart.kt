@@ -29,8 +29,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.srs.ui.Fmt
-import com.example.srs.ui.stats.components.DayBar
-import com.example.srs.ui.stats.components.niceMax
 import com.example.srs.ui.theme.Srs
 
 @Suppress("ktlint:standard:function-naming")

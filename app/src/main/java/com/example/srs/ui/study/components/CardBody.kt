@@ -20,10 +20,7 @@ import com.example.srs.ui.theme.Srs
 
 @Suppress("ktlint:standard:function-naming")
 @Composable
-fun CardBody(
-    s: StudyUiState,
-    onSpeak: () -> Unit,
-) {
+fun CardBody(s: StudyUiState) {
     val sc = s.current ?: return
     val note = sc.note
     val c = Srs.colors
@@ -57,8 +54,6 @@ fun CardBody(
             if (isLang) {
                 PronunciationRow(
                     ipa = note.ipa.takeIf { s.showIpa && it.isNotBlank() },
-                    canSpeak = s.canSpeak,
-                    onSpeak = onSpeak,
                 )
             }
         }

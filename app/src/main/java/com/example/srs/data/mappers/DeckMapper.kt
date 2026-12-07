@@ -40,6 +40,12 @@ internal object DeckMapper {
             .put("learningSteps", d.configuration.learningSteps)
             .toString()
 
+    private fun parseStudyMode(raw: String): StudyMode =
+        when (raw) {
+            "TRANSCRIPTION", "LANGUAGE" -> StudyMode.TRANSCRIPTION
+            else -> StudyMode.PLAIN
+        }
+
     fun toDomain(e: DeckEntity): Deck {
         val cfg = runCatching { JSONObject(e.configuration) }.getOrDefault(JSONObject())
         val defaultDeckConfig = DeckConfiguration()

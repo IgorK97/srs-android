@@ -1,11 +1,13 @@
 package com.example.srs.data.repository
 
 import androidx.room.withTransaction
+import com.example.srs.data.common.Languages
 import com.example.srs.data.db.SrsDatabase
 import com.example.srs.data.db.dao.rows.DeckWithCountsRow
 import com.example.srs.data.db.entity.core.DeckEntity
 import com.example.srs.data.db.entity.lookups.constants.Usn
 import com.example.srs.data.mappers.DeckMapper
+import com.example.srs.data.mappers.NoteMapper
 import com.example.srs.data.mappers.toDbId
 import com.example.srs.domain.contracts.repos.DeckRepository
 import com.example.srs.domain.models.Deck
@@ -15,6 +17,7 @@ import com.example.srs.domain.models.DeckWithCounts
 import com.example.srs.domain.models.Lang
 import com.example.srs.domain.services.StudyQueue
 import com.example.srs.domain.utils.DeckType
+import com.example.srs.domain.utils.StudyMode
 import com.example.srs.domain.utils.newId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
@@ -28,6 +31,7 @@ class RoomDeckRepository(
     private val decks = db.deckDao()
     private val cards = db.cardDao()
     private val graves = db.graveDao()
+    private val notes = db.noteDao()
 
     // flow { } вычисляет «конец сегодняшнего дня» при каждом новом подписчике.
     // (Если приложение открыто через полночь, счётчики обновятся при следующей подписке.)
@@ -49,7 +53,19 @@ class RoomDeckRepository(
     ): String {
         val id = newId()
         val now = clock()
-        val deck = Deck(id = id, name = name, type = type, language = language)
+        val deck =
+            if (type == DeckType.LANGUAGE) {
+                Deck(
+                    id = id,
+                    name = name,
+                    type = type,
+                    language = language ?: Languages.DEFAULT,
+                    studyMode = StudyMode.TRANSCRIPTION,
+                    configuration = DeckConfiguration(ipaEnabled = true, ttsEnabled = true),
+                )
+            } else {
+                Deck(id = id, name = name, type = type, language = null)
+            }
         decks.insert(
             DeckEntity(
                 id = id.toDbId(),
@@ -65,14 +81,21 @@ class RoomDeckRepository(
     }
 
     override suspend fun updateDeck(deck: Deck) {
-        decks.update(
-            id = deck.id.toDbId(),
-            name = deck.name,
-            typeId = DeckMapper.typeId(deck.type),
-            config = DeckMapper.configJson(deck),
-            now = clock(),
-            usn = Usn.PENDING,
-        )
+        val now = clock()
+        val deckId = deck.id.toDbId()
+        db.withTransaction {
+            decks.update(
+                id = deckId,
+                name = deck.name,
+                typeId = DeckMapper.typeId(deck.type),
+                config = DeckMapper.configJson(deck),
+                now = now,
+                usn = Usn.PENDING,
+            )
+            // проверить, что будет, если поменять
+            // с языкового на обычный и обратно
+            notes.setTypeForDeck(deckId, NoteMapper.noteTypeId(deck.type == DeckType.LANGUAGE), now)
+        }
     }
 
     override suspend fun deleteDeck(id: String) {

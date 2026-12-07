@@ -2,6 +2,7 @@
 
 package com.example.srs.data
 
+import com.example.srs.data.common.Languages
 import com.example.srs.domain.*
 import com.example.srs.domain.contracts.repos.CardRepository
 import com.example.srs.domain.contracts.repos.DeckRepository
@@ -13,19 +14,6 @@ import com.example.srs.domain.utils.CardState
 import com.example.srs.domain.utils.DeckType
 import com.example.srs.domain.utils.NoteState
 import kotlinx.coroutines.flow.first
-
-object Languages {
-    val all =
-        listOf(
-            Lang("en-US", "English (US)", "по-английски"),
-            Lang("en-GB", "English (UK)", "по-английски"),
-            Lang("de-DE", "Deutsch", "по-немецки"),
-            Lang("fr-FR", "Français", "по-французски"),
-            Lang("es-ES", "Español", "по-испански"),
-        )
-
-    fun byTag(tag: String): Lang? = all.firstOrNull { it.tag == tag }
-}
 
 /**
  * Демо-данные из макетов. Заполняются через обычные репозитории (а не прямым SQL),
@@ -59,7 +47,7 @@ object DemoData {
         ) {
             val noteId =
                 notes.create(
-                    Note(deckId = back, front = front, back = back, ipa = ipa, createdAt = now + order++),
+                    Note(deckId = deck, front = front, back = back, ipa = ipa, createdAt = now + order++),
                 )
             if (state != CardState.NEW) {
                 val forward =

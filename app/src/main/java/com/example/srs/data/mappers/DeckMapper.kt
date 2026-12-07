@@ -1,6 +1,6 @@
 package com.example.srs.data.mappers
 
-import com.example.srs.data.Languages
+import com.example.srs.data.common.Languages
 import com.example.srs.data.db.entity.core.DeckEntity
 import com.example.srs.data.db.entity.lookups.constants.DeckTypeIds
 import com.example.srs.domain.models.Deck
@@ -40,6 +40,12 @@ internal object DeckMapper {
             .put("learningSteps", d.configuration.learningSteps)
             .toString()
 
+    private fun parseStudyMode(raw: String): StudyMode =
+        when (raw) {
+            "TRANSCRIPTION", "LANGUAGE" -> StudyMode.TRANSCRIPTION
+            else -> StudyMode.PLAIN
+        }
+
     fun toDomain(e: DeckEntity): Deck {
         val cfg = runCatching { JSONObject(e.configuration) }.getOrDefault(JSONObject())
         val defaultDeckConfig = DeckConfiguration()
@@ -50,7 +56,7 @@ internal object DeckMapper {
             language = if (cfg.isNull("lang")) null else Languages.byTag(cfg.getString("lang")),
             studyMode =
                 runCatching { StudyMode.valueOf(cfg.optString("studyMode", "NORMAL")) }
-                    .getOrDefault(StudyMode.NORMAL),
+                    .getOrDefault(StudyMode.PLAIN),
             configuration =
                 DeckConfiguration(
                     ipaEnabled = cfg.optBoolean("ipaEnabled", defaultDeckConfig.ipaEnabled),

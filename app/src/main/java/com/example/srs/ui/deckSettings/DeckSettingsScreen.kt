@@ -120,7 +120,7 @@ fun DeckSettingsScreen(
                 SwitchRow("Транскрипция (IPA)", "Создаётся автоматически, можно править", d.configuration.ipaEnabled) { v ->
                     vm.edit { deck ->
                         deck.copy(
-                            configuration = deck.configuration.copy(ttsEnabled = v),
+                            configuration = deck.configuration.copy(ipaEnabled = v),
                         )
                     }
                 }

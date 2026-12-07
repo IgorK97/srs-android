@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.srs.di.AppContainer
 import com.example.srs.domain.*
+import com.example.srs.domain.ipa.IpaSymbols
 import com.example.srs.domain.models.Deck
 import com.example.srs.domain.models.Lang
 import com.example.srs.domain.models.Note
@@ -30,6 +31,7 @@ data class EditorUiState(
     val ipa: String = "",
     val back: String = "",
     val ipaEditable: Boolean = false,
+    val ipaCursor: Int = 0,
 ) {
     val showIpa: Boolean get() = deck?.isLanguage == true && deck.configuration.ipaEnabled
 }
@@ -79,7 +81,33 @@ class NoteEditorViewModel(
 
     fun onIpa(text: String) = _state.update { it.copy(ipa = text) }
 
-    fun toggleIpaEdit() = _state.update { it.copy(ipaEditable = !it.ipaEditable) }
+    fun startIpaEdit() {
+        ipaJob?.cancel()
+        _state.update { it.copy(ipaEditable = true, ipaCursor = IpaSymbols.strip(it.ipa).length) }
+    }
+
+    fun stopIpaEdit(): Unit = _state.update { if (it.ipaEditable) it.copy(ipaEditable = false) else it }
+
+    fun ipaSetCursor(position: Int): Unit = _state.update { it.copy(ipaCursor = position.coerceIn(0, IpaSymbols.strip(it.ipa).length)) }
+
+    fun ipaInsert(symbol: String): Unit =
+        _state.update { st ->
+            val inner = IpaSymbols.strip(st.ipa)
+            val pos = st.ipaCursor.coerceIn(0, inner.length)
+            val updated = inner.substring(0, pos) + symbol + inner.substring(pos)
+            st.copy(ipa = IpaSymbols.wrap(updated), ipaCursor = pos + symbol.length)
+        }
+
+    fun ipaBackspace() =
+        _state.update { st ->
+            val inner = IpaSymbols.strip(st.ipa)
+            val pos = st.ipaCursor.coerceIn(0, inner.length)
+            if (pos == 0) {
+                st
+            } else {
+                st.copy(ipa = IpaSymbols.wrap(inner.removeRange(pos - 1, pos)), ipaCursor = pos - 1)
+            }
+        }
 
     fun selectDeck(deck: Deck) {
         _state.update { it.copy(deck = deck) }
@@ -150,7 +178,7 @@ class NoteEditorViewModel(
                         deckId = deck.id,
                         front = st.front.trim(),
                         back = st.back.trim(),
-                        ipa = if (deck.isLanguage) st.ipa.trim() else "",
+                        ipa = if (deck.isLanguage) IpaSymbols.wrap(IpaSymbols.sanitize(IpaSymbols.strip(st.ipa))) else "",
                     )
                 if (base == null) {
                     c.noteRepository.create(note)

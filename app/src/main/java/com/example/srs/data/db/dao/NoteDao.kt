@@ -44,6 +44,16 @@ abstract class NoteDao {
         now: Long,
     )
 
+    @Query(
+        "UPDATE notes SET note_type_id = :noteTypeId, modified = :now, usn = ${Usn.PENDING} " +
+            "WHERE deck_id = :deckId AND note_type_id <> :noteTypeId",
+    )
+    abstract suspend fun setTypeForDeck(
+        deckId: ByteArray,
+        noteTypeId: Int,
+        now: Long,
+    )
+
     @Query("DELETE FROM notes WHERE note_id IN (:ids)")
     abstract suspend fun deleteChunk(ids: List<ByteArray>)
 

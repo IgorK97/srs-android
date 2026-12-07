@@ -127,7 +127,7 @@ fun AppNav() {
                 ) { e ->
                     val deckId = e.arguments?.getString("deckId") ?: NO_ID
                     val mode =
-                        StudyMode.valueOf(e.arguments?.getString("mode") ?: StudyMode.NORMAL.name)
+                        StudyMode.valueOf(e.arguments?.getString("mode") ?: StudyMode.PLAIN.name)
                     StudyScreen(
                         deckId = deckId,
                         mode = mode,

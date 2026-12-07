@@ -2,6 +2,7 @@
 
 package com.example.srs.ui.editor
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -12,12 +13,15 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.srs.di.appViewModel
+import com.example.srs.domain.ipa.IpaSymbols
 import com.example.srs.ui.components.*
 import com.example.srs.ui.theme.Srs
 import kotlinx.coroutines.launch
@@ -39,6 +43,10 @@ fun NoteEditorScreen(
     var newDeck by remember { mutableStateOf(false) }
     var preview by remember { mutableStateOf(false) }
     val deck = s.deck
+    val focusManager = LocalFocusManager.current
+    val ipaKeyboardOpen = s.showIpa && s.ipaEditable
+
+    BackHandler(enabled = ipaKeyboardOpen) { vm.stopIpaEdit() }
 
     Scaffold(
         containerColor = c.background,
@@ -77,6 +85,11 @@ fun NoteEditorScreen(
                 },
             )
         },
+        bottomBar = {
+            if (ipaKeyboardOpen) {
+                IpaKeyboard(onKey = vm::ipaInsert, onBackspace = vm::ipaBackspace, onDone = vm::stopIpaEdit)
+            }
+        },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState())) {
             val typeLabel = if (deck?.isLanguage == true) "Двусторонняя для языков" else "Простая (с обратной стороной)"
@@ -102,24 +115,47 @@ fun NoteEditorScreen(
                 Icon(Icons.Default.ArrowDropDown, null)
             }
 
-            FieldBlock("Лицевая", s.front, vm::onFront)
+            FieldBlock("Лицевая", s.front, vm::onFront, onFocused = vm::stopIpaEdit)
 
             if (s.showIpa) {
-                FieldBlock(
-                    label = "IPA",
-                    value = s.ipa,
-                    onChange = vm::onIpa,
-                    readOnly = !s.ipaEditable,
-                    grayWhenEmpty = true,
-                    trailing = {
+                val startIpaEdit = {
+                    focusManager.clearFocus()
+                    vm.startIpaEdit()
+                }
+                Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
+                    Row(Modifier.padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text("IPA", fontWeight = FontWeight.Bold, fontSize = 20.sp)
+                        Spacer(Modifier.width(4.dp))
                         IconButton(onClick = vm::speak) { Icon(Icons.Default.VolumeUp, "Озвучить") }
                         IconButton(onClick = vm::regenerateIpa) { Icon(Icons.Default.Repeat, "Создать заново") }
-                        IconButton(onClick = vm::toggleIpaEdit) { Icon(Icons.Default.Edit, "Править") }
-                    },
-                )
+                        IconButton(onClick = { if (s.ipaEditable) vm.stopIpaEdit() else startIpaEdit() }) {
+                            Icon(if (s.ipaEditable) Icons.Default.Check else Icons.Default.Edit, "Править")
+                        }
+                    }
+                    IpaField(
+                        text = IpaSymbols.strip(s.ipa),
+                        cursor = s.ipaCursor,
+                        editing = s.ipaEditable,
+                        onCursorChange = vm::ipaSetCursor,
+                        onStartEdit = startIpaEdit,
+                    )
+                    HorizontalDivider(color = c.onSurface)
+                }
+//                FieldBlock(
+//                    label = "IPA",
+//                    value = s.ipa,
+//                    onChange = vm::onIpa,
+//                    readOnly = !s.ipaEditable,
+//                    grayWhenEmpty = true,
+//                    trailing = {
+//                        IconButton(onClick = vm::speak) { Icon(Icons.Default.VolumeUp, "Озвучить") }
+//                        IconButton(onClick = vm::regenerateIpa) { Icon(Icons.Default.Repeat, "Создать заново") }
+//                        IconButton(onClick = vm::toggleIpaEdit) { Icon(Icons.Default.Edit, "Править") }
+//                    },
+//                )
             }
 
-            FieldBlock("Оборотная", s.back, vm::onBack)
+            FieldBlock("Оборотная", s.back, vm::onBack, onFocused = vm::stopIpaEdit)
         }
     }
 
@@ -161,43 +197,6 @@ fun NoteEditorScreen(
                 }
             },
             confirmButton = { TextButton(onClick = { preview = false }) { Text("Закрыть", color = c.onSurface) } },
-        )
-    }
-}
-
-@Suppress("ktlint:standard:function-naming")
-@Composable
-private fun FieldBlock(
-    label: String,
-    value: String,
-    onChange: (String) -> Unit,
-    readOnly: Boolean = false,
-    grayWhenEmpty: Boolean = false,
-    trailing: @Composable RowScope.() -> Unit = {},
-) {
-    val c = Srs.colors
-    Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
-        Row(Modifier.padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(label, fontWeight = FontWeight.Bold, fontSize = 20.sp)
-            Spacer(Modifier.width(4.dp))
-            trailing()
-        }
-        val gray = if (grayWhenEmpty && value.isBlank()) c.divider else Color.Transparent
-        TextField(
-            value = value,
-            onValueChange = onChange,
-            readOnly = readOnly,
-            modifier = Modifier.fillMaxWidth(),
-            textStyle =
-                androidx.compose.ui.text
-                    .TextStyle(fontSize = 22.sp),
-            colors =
-                TextFieldDefaults.colors(
-                    focusedContainerColor = gray,
-                    unfocusedContainerColor = gray,
-                    focusedIndicatorColor = c.onSurface,
-                    unfocusedIndicatorColor = c.onSurface,
-                ),
         )
     }
 }

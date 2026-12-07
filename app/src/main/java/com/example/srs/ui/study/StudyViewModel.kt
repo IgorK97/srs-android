@@ -23,17 +23,18 @@ import kotlinx.coroutines.launch
 
 data class StudyUiState(
     val deck: Deck? = null,
-    val mode: StudyMode = StudyMode.NORMAL,
+    val mode: StudyMode = StudyMode.PLAIN,
     val loading: Boolean = true,
     val current: StudyCard? = null,
     val counts: DeckCounts = DeckCounts(0, 0, 0),
     val answerShown: Boolean = false,
     val intervals: Map<Rating, Long> = emptyMap(),
-    val recording: Boolean = false,
-    val pronunciation: PronunciationResult? = null,
     val canUndo: Boolean = false,
 ) {
     val finished: Boolean get() = !loading && current == null
+    val showIpa: Boolean
+        get() = mode == StudyMode.TRANSCRIPTION && deck?.isLanguage == true && deck.configuration.ipaEnabled
+    val canSpeak: Boolean get() = deck?.isLanguage == true && deck.configuration.ttsEnabled
 }
 
 class StudyViewModel(
@@ -65,7 +66,7 @@ class StudyViewModel(
             }
             queue.addAll(c.cardRepository.getStudyQueue(deckId, System.currentTimeMillis()))
             _state.update {
-                it.copy(deck = deck, mode = if (deck.isLanguage) it.mode else StudyMode.NORMAL)
+                it.copy(deck = deck, mode = if (deck.isLanguage) it.mode else StudyMode.PLAIN)
             }
             publish()
         }
@@ -80,8 +81,6 @@ class StudyViewModel(
                 counts = StudyQueue.counts(queue.map { q -> q.card }),
                 answerShown = false,
                 intervals = emptyMap(),
-                recording = false,
-                pronunciation = null,
                 canUndo = history.isNotEmpty(),
             )
         }
@@ -89,7 +88,7 @@ class StudyViewModel(
 
     private suspend fun syncQueue() {
         c.deckRepository.getDeck(deckId)?.let { deck ->
-            _state.update { it.copy(deck = deck, mode = if (deck.isLanguage) it.mode else StudyMode.NORMAL) }
+            _state.update { it.copy(deck = deck, mode = if (deck.isLanguage) it.mode else StudyMode.PLAIN) }
         }
         val fresh = c.cardRepository.getStudyQueue(deckId, System.currentTimeMillis())
         var freshById = fresh.associateBy { it.id }
@@ -111,13 +110,6 @@ class StudyViewModel(
                 publish()
             }
         }
-//        viewModelScope.launch {
-//            val fresh = c.cardRepository.getStudyCards(queue.map { it.id }).associateBy { it.id }
-//            val updated = queue.mapNotNull { q -> fresh[q.id]?.let { q.copy(note = it.note) } }
-//            queue.clear()
-//            queue.addAll(updated)
-//            _state.update { it.copy(current = queue.firstOrNull(), counts = StudyQueue.counts(queue.map { q -> q.card })) }
-//        }
     }
 
     fun deleteCurrentNote() {
@@ -154,32 +146,6 @@ class StudyViewModel(
         val st = _state.value
         val current = st.current ?: return
         c.speechPlayer.speak(current.note.front, st.deck?.language)
-    }
-
-    /** Нажатие на микрофон. Сейчас запись имитируется заглушкой анализатора. */
-    fun onMic() {
-        val st = _state.value
-        val current = st.current ?: return
-        val deck = st.deck ?: return
-        if (st.recording || st.answerShown) return
-        _state.update { it.copy(recording = true) }
-        viewModelScope.launch {
-            val result = c.pronunciationAnalyzer.analyze(current.note, deck.language)
-            val now = System.currentTimeMillis()
-
-            _state.update {
-                it.copy(
-                    recording = false,
-                    pronunciation = result,
-                    answerShown = true,
-                    intervals = c.scheduler.previewIntervals(current.card, deck, now),
-                )
-            }
-        }
-    }
-
-    fun retry() {
-        _state.update { it.copy(answerShown = false, pronunciation = null, intervals = emptyMap()) }
     }
 
     fun rate(rating: Rating) {

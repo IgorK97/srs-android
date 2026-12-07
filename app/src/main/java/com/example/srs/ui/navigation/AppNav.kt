@@ -99,67 +99,83 @@ fun AppNav() {
             }
         },
     ) {
-        NavHost(navController = nav, startDestination = Routes.DECKS) {
-            composable(Routes.DECKS) {
-                DecksScreen(
-                    onMenu = openDrawer,
-                    onStudy = { id, mode -> nav.navigate(Routes.study(id, mode)) },
-                    onAddNote = { id -> nav.navigate(Routes.editor(NO_ID, deckId = id ?: NO_ID)) },
-                    onDeckSettings = { id -> nav.navigate(Routes.deckSettings(id)) },
-                )
-            }
+        Box(Modifier.fillMaxSize().background(Srs.colors.background)) {
+            NavHost(navController = nav, startDestination = Routes.DECKS) {
+                composable(Routes.DECKS) {
+                    DecksScreen(
+                        onMenu = openDrawer,
+                        onStudy = { id, mode -> nav.navigate(Routes.study(id, mode)) },
+                        onAddNote = { id ->
+                            nav.navigate(
+                                Routes.editor(
+                                    NO_ID,
+                                    deckId = id ?: NO_ID,
+                                ),
+                            )
+                        },
+                        onDeckSettings = { id -> nav.navigate(Routes.deckSettings(id)) },
+                    )
+                }
 
-            composable(
-                Routes.STUDY,
-                arguments =
-                    listOf(
-                        navArgument("deckId") { type = NavType.StringType },
-                        navArgument("mode") { type = NavType.StringType },
-                    ),
-            ) { e ->
-                val deckId = e.arguments?.getString("deckId") ?: NO_ID
-                val mode = StudyMode.valueOf(e.arguments?.getString("mode") ?: StudyMode.NORMAL.name)
-                StudyScreen(
-                    deckId = deckId,
-                    mode = mode,
-                    onMenu = openDrawer,
-                    onOpenDeckSettings = { nav.navigate(Routes.deckSettings(it)) },
-                    onEditNote = { noteId, dId -> nav.navigate(Routes.editor(noteId, dId)) },
-                    onFinished = { nav.popBackStack() },
-                )
-            }
+                composable(
+                    Routes.STUDY,
+                    arguments =
+                        listOf(
+                            navArgument("deckId") { type = NavType.StringType },
+                            navArgument("mode") { type = NavType.StringType },
+                        ),
+                ) { e ->
+                    val deckId = e.arguments?.getString("deckId") ?: NO_ID
+                    val mode =
+                        StudyMode.valueOf(e.arguments?.getString("mode") ?: StudyMode.NORMAL.name)
+                    StudyScreen(
+                        deckId = deckId,
+                        mode = mode,
+                        onMenu = openDrawer,
+                        onOpenDeckSettings = { nav.navigate(Routes.deckSettings(it)) },
+                        onEditNote = { noteId, dId -> nav.navigate(Routes.editor(noteId, dId)) },
+                        onFinished = { nav.popBackStack() },
+                    )
+                }
 
-            composable(Routes.CARDS, arguments = listOf(idArg("deckId"))) { e ->
-                CardListScreen(
-                    deckId = e.arguments?.getString("deckId") ?: NO_ID,
-                    onMenu = openDrawer,
-                    onAddNote = { id -> nav.navigate(Routes.editor(NO_ID, deckId = id)) },
-                    onEditNote = { noteId, dId -> nav.navigate(Routes.editor(noteId, dId)) },
-                )
-            }
+                composable(Routes.CARDS, arguments = listOf(idArg("deckId"))) { e ->
+                    CardListScreen(
+                        deckId = e.arguments?.getString("deckId") ?: NO_ID,
+                        onMenu = openDrawer,
+                        onAddNote = { id -> nav.navigate(Routes.editor(NO_ID, deckId = id)) },
+                        onEditNote = { noteId, dId -> nav.navigate(Routes.editor(noteId, dId)) },
+                    )
+                }
 
-            composable(Routes.EDITOR, arguments = listOf(idArg("noteId"), idArg("deckId"))) { e ->
-                NoteEditorScreen(
-                    noteId = e.arguments?.getString("noteId") ?: NO_ID,
-                    deckId = e.arguments?.getString("deckId") ?: NO_ID,
-                    onBack = { nav.popBackStack() },
-                )
-            }
+                composable(
+                    Routes.EDITOR,
+                    arguments = listOf(idArg("noteId"), idArg("deckId")),
+                ) { e ->
+                    NoteEditorScreen(
+                        noteId = e.arguments?.getString("noteId") ?: NO_ID,
+                        deckId = e.arguments?.getString("deckId") ?: NO_ID,
+                        onBack = { nav.popBackStack() },
+                    )
+                }
 
-            composable(Routes.DECK_SETTINGS, arguments = listOf(idArg("deckId"))) { e ->
-                DeckSettingsScreen(
-                    deckId = e.arguments?.getString("deckId") ?: NO_ID,
-                    onBack = { nav.popBackStack() },
-                    onDeleted = { nav.popBackStack(Routes.DECKS, inclusive = false) },
-                )
-            }
+                composable(Routes.DECK_SETTINGS, arguments = listOf(idArg("deckId"))) { e ->
+                    DeckSettingsScreen(
+                        deckId = e.arguments?.getString("deckId") ?: NO_ID,
+                        onBack = { nav.popBackStack() },
+                        onDeleted = { nav.popBackStack(Routes.DECKS, inclusive = false) },
+                    )
+                }
 
-            composable(Routes.STATS, arguments = listOf(idArg("deckId"))) { e ->
-                StatsScreen(deckId = e.arguments?.getString("deckId") ?: NO_ID, onMenu = openDrawer)
-            }
+                composable(Routes.STATS, arguments = listOf(idArg("deckId"))) { e ->
+                    StatsScreen(
+                        deckId = e.arguments?.getString("deckId") ?: NO_ID,
+                        onMenu = openDrawer,
+                    )
+                }
 
-            composable(Routes.SETTINGS) { SettingsScreen(onMenu = openDrawer) }
-            composable(Routes.HELP) { HelpScreen(onMenu = openDrawer) }
+                composable(Routes.SETTINGS) { SettingsScreen(onMenu = openDrawer) }
+                composable(Routes.HELP) { HelpScreen(onMenu = openDrawer) }
+            }
         }
     }
 }

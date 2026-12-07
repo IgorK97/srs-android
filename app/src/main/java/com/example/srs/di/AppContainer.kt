@@ -12,8 +12,6 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.srs.data.*
 import com.example.srs.data.db.DatabaseFactory
-import com.example.srs.data.fakes.FakeIpaGenerator
-import com.example.srs.data.fakes.FakePronunciationAnalyzer
 import com.example.srs.data.ipa.EspeakIpaGenerator
 import com.example.srs.data.repository.RoomCardRepository
 import com.example.srs.data.repository.RoomDeckRepository
@@ -57,9 +55,7 @@ class AppContainer(
     val scheduler: Scheduler = SimpleScheduler()
     val languageProvider: LanguageProvider = StaticLanguageProvider()
 
-//    val ipaGenerator: IpaGenerator = FakeIpaGenerator()
     val ipaGenerator: IpaGenerator = EspeakIpaGenerator(context)
-    val pronunciationAnalyzer: PronunciationAnalyzer = FakePronunciationAnalyzer()
     val speechPlayer: SpeechPlayer = AndroidSpeechPlayer(context)
 
     init {

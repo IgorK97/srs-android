@@ -3,14 +3,9 @@
 package com.example.srs.ui.deckSettings
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -19,21 +14,16 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.srs.di.appViewModel
-import com.example.srs.domain.*
 import com.example.srs.domain.utils.DeckType
 import com.example.srs.ui.components.*
+import com.example.srs.ui.deckSettings.components.ActionRow
+import com.example.srs.ui.deckSettings.components.StepperRow
+import com.example.srs.ui.deckSettings.components.SwitchRow
 import com.example.srs.ui.theme.Srs
 import kotlinx.coroutines.launch
 
@@ -189,141 +179,5 @@ fun DeckSettingsScreen(
             },
             onDismiss = { confirmDelete = false },
         )
-    }
-}
-
-@Suppress("ktlint:standard:function-naming")
-@Composable
-private fun SwitchRow(
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    onChange: (Boolean) -> Unit,
-) {
-    val c = Srs.colors
-    Row(
-        Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 18.sp)
-            Text(subtitle, fontSize = 13.sp, color = c.onSurfaceVariant)
-        }
-        Switch(checked = checked, onCheckedChange = onChange)
-    }
-}
-
-@Suppress("ktlint:standard:function-naming")
-@Composable
-private fun ActionRow(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    label: String,
-    color: androidx.compose.ui.graphics.Color,
-    onClick: () -> Unit,
-) {
-    Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(icon, null, tint = color)
-        Spacer(Modifier.width(16.dp))
-        Text(label, color = color, fontSize = 17.sp)
-    }
-}
-
-@Suppress("ktlint:standard:function-naming")
-@Composable
-private fun StepperRow(
-    title: String,
-    value: Int,
-    step: Int,
-    min: Int,
-    max: Int,
-    onChange: (Int) -> Unit,
-) {
-    val c = Srs.colors
-    val focusManager = LocalFocusManager.current
-    var textValue by remember(value) { mutableStateOf(value.toString()) }
-
-    fun commitText() {
-        val parsed = textValue.toIntOrNull()
-        if (parsed != null) {
-            val clamped = parsed.coerceIn(min, max)
-            onChange(clamped)
-            textValue = clamped.toString()
-        } else {
-            textValue = value.toString()
-        }
-    }
-    Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, fontSize = 18.sp, modifier = Modifier.weight(1f))
-        Row(
-            Modifier.border(1.dp, c.onSurface, RoundedCornerShape(12.dp)),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(onClick = {
-                focusManager.clearFocus()
-                val current = textValue.toIntOrNull() ?: value
-                val next =
-                    if (current % step == 0) {
-                        current - step
-                    } else {
-                        (current / step) * step
-                    }
-                onChange(next.coerceIn(min, max))
-            }) {
-                Icon(Icons.Default.Remove, "Меньше", tint = c.onSurfaceVariant)
-            }
-            BasicTextField(
-                value = textValue,
-                onValueChange = { input ->
-                    val filtered =
-                        input.filter {
-                            it.isDigit() || (min < 0 && it == '-')
-                        }
-                    textValue = filtered
-                    filtered.toIntOrNull()?.let { num ->
-                        if (num in min..max) onChange(num)
-                    }
-                },
-                textStyle =
-                    TextStyle(
-                        color = c.onSurface,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp,
-                        textAlign = TextAlign.Center,
-                    ),
-                cursorBrush = SolidColor(c.onSurface),
-                singleLine = true,
-                keyboardOptions =
-                    KeyboardOptions(
-                        keyboardType = KeyboardType.Number,
-                        imeAction = ImeAction.Done,
-                    ),
-                keyboardActions =
-                    KeyboardActions(
-                        onDone = {
-                            commitText()
-                            focusManager.clearFocus()
-                        },
-                    ),
-                modifier =
-                    Modifier
-                        .widthIn(min = 48.dp, max = 72.dp)
-                        .onFocusChanged { focusState ->
-                            if (!focusState.isFocused) {
-                                commitText()
-                            }
-                        },
-            )
-            IconButton(onClick = {
-                focusManager.clearFocus()
-                val current = textValue.toIntOrNull() ?: value
-                val next = ((current / step) + 1) * step
-                onChange(next.coerceIn(min, max))
-            }) {
-                Icon(Icons.Default.Add, "Больше", tint = c.onSurfaceVariant)
-            }
-        }
     }
 }

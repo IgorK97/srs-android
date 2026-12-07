@@ -13,8 +13,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -23,6 +21,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.srs.di.appViewModel
 import com.example.srs.domain.ipa.IpaSymbols
 import com.example.srs.ui.components.*
+import com.example.srs.ui.editor.components.FieldBlock
+import com.example.srs.ui.editor.components.IpaField
+import com.example.srs.ui.editor.components.IpaKeyboard
 import com.example.srs.ui.theme.Srs
 import kotlinx.coroutines.launch
 
@@ -87,7 +88,11 @@ fun NoteEditorScreen(
         },
         bottomBar = {
             if (ipaKeyboardOpen) {
-                IpaKeyboard(onKey = vm::ipaInsert, onBackspace = vm::ipaBackspace, onDone = vm::stopIpaEdit)
+                IpaKeyboard(
+                    onKey = vm::ipaInsert,
+                    onBackspace = vm::ipaBackspace,
+                    onDone = vm::stopIpaEdit,
+                )
             }
         },
     ) { padding ->
@@ -141,18 +146,6 @@ fun NoteEditorScreen(
                     )
                     HorizontalDivider(color = c.onSurface)
                 }
-//                FieldBlock(
-//                    label = "IPA",
-//                    value = s.ipa,
-//                    onChange = vm::onIpa,
-//                    readOnly = !s.ipaEditable,
-//                    grayWhenEmpty = true,
-//                    trailing = {
-//                        IconButton(onClick = vm::speak) { Icon(Icons.Default.VolumeUp, "Озвучить") }
-//                        IconButton(onClick = vm::regenerateIpa) { Icon(Icons.Default.Repeat, "Создать заново") }
-//                        IconButton(onClick = vm::toggleIpaEdit) { Icon(Icons.Default.Edit, "Править") }
-//                    },
-//                )
             }
 
             FieldBlock("Оборотная", s.back, vm::onBack, onFocused = vm::stopIpaEdit)

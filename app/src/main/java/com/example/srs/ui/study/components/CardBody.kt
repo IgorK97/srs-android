@@ -1,4 +1,4 @@
-package com.example.srs.ui.study
+package com.example.srs.ui.study.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,6 +15,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.srs.domain.models.CardDirection
+import com.example.srs.ui.study.StudyUiState
 import com.example.srs.ui.theme.Srs
 
 @Suppress("ktlint:standard:function-naming")

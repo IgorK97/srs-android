@@ -3,15 +3,12 @@
 package com.example.srs.ui.cards
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -19,7 +16,6 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
@@ -28,13 +24,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.srs.di.appViewModel
-import com.example.srs.domain.models.Note
-import com.example.srs.domain.models.NoteWithCards
-import com.example.srs.domain.utils.CardState
-import com.example.srs.domain.utils.NoteState
 import com.example.srs.ui.Fmt
+import com.example.srs.ui.cards.components.CardRow
 import com.example.srs.ui.components.*
-import com.example.srs.ui.theme.OrangeDot
 import com.example.srs.ui.theme.Srs
 
 @Suppress("ktlint:standard:function-naming")
@@ -241,7 +233,14 @@ fun CardListScreen(
                     selecting = selecting,
                     selected = noteId in s.selected,
                     onClick = {
-                        if (selecting) vm.toggleSelect(noteId) else onEditNote(noteId, item.note.deckId)
+                        if (selecting) {
+                            vm.toggleSelect(noteId)
+                        } else {
+                            onEditNote(
+                                noteId,
+                                item.note.deckId,
+                            )
+                        }
                     },
                     onLongClick = { vm.toggleSelect(noteId) },
                 )
@@ -282,88 +281,4 @@ fun CardListScreen(
             onDismiss = { confirmDelete = false },
         )
     }
-}
-
-@Suppress("ktlint:standard:function-naming")
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun CardRow(
-    item: CardItem,
-    now: Long,
-    selecting: Boolean,
-    selected: Boolean,
-    onClick: () -> Unit,
-    onLongClick: () -> Unit,
-) {
-    val c = Srs.colors
-//    val card = note.summary
-//    val state = card?.state ?: CardState.NEW
-    val card = item.card
-    val note = item.note
-    val reverse = item.cardsInNote > 1 && card.ordinal != 0
-    val state = card.state
-    val overdue = Fmt.isOverdue(card, now)
-    val dot =
-        when {
-            state == CardState.NEW -> c.newCards
-            overdue -> c.learning
-            state == CardState.LEARNING || state == CardState.RELEARNING -> OrangeDot
-            else -> c.review
-        }
-    val dueColor =
-        when {
-            state == CardState.NEW -> c.newCards
-            overdue -> c.learning
-            else -> c.onSurfaceVariant
-        }
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .background(if (selected) c.selected else c.background)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (selecting) {
-            Icon(
-                if (selected) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
-                contentDescription = null,
-                tint = if (selected) c.action else c.onSurfaceVariant,
-            )
-        } else {
-            Box(Modifier.size(14.dp).clip(CircleShape).background(dot))
-        }
-        Spacer(Modifier.width(16.dp))
-        Column(Modifier.weight(1f)) {
-//            Text(note.note.front, fontWeight = FontWeight.Bold, fontSize = 18.sp, maxLines = 1)
-//            Text(note.note.back, color = c.onSurfaceVariant, fontSize = 16.sp, maxLines = 1)
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (reverse) {
-                    Icon(
-                        Icons.Default.SwapHoriz,
-                        contentDescription = "Обратная карточка",
-                        tint = c.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(Modifier.width(4.dp))
-                }
-                Text(
-                    if (reverse) note.back else note.front,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp,
-                    maxLines = 1,
-                )
-            }
-            Text(if (reverse) note.front else note.back, color = c.onSurfaceVariant, fontSize = 16.sp, maxLines = 1)
-        }
-        Spacer(Modifier.width(8.dp))
-        Text(
-            Fmt.dueLabel(card, now),
-            color = dueColor,
-            fontSize = 14.sp,
-            textAlign = TextAlign.End,
-            modifier = Modifier.widthIn(max = 110.dp),
-        )
-    }
-    HorizontalDivider(color = c.divider)
 }

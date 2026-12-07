@@ -1,6 +1,5 @@
 package com.example.srs.data.mappers
 
-import android.health.connect.datatypes.ExerciseCompletionGoal
 import com.example.srs.data.db.dao.rows.CardRow
 import com.example.srs.data.db.entity.lookups.constants.QueueIds
 import com.example.srs.data.db.entity.lookups.constants.StatusIds

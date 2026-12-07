@@ -116,9 +116,6 @@ class RoomDeckRepository(
     /** Лимиты «в день» применяются здесь, на уровне счётчиков. */
     private fun DeckWithCountsRow.toDomain(): DeckWithCounts {
         val d = DeckMapper.toDomain(deck)
-//        val learning = minOf(learningDue, d.configuration.reviewsPerDay)
-//        val review = minOf(reviewDue, d.configuration.reviewsPerDay - learning).coerceAtLeast(0)
-//        val new = minOf(newTotal, d.configuration.newPerDay)
         val review = minOf(reviewDue, StudyQueue.remainingReviews(d.configuration, reviewsDone))
         val new = minOf(newTotal, StudyQueue.remainingNew(d.configuration, newDone))
         return DeckWithCounts(d, DeckCounts(learning = learningDue, new = new, review = review))

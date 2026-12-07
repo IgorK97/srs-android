@@ -4,7 +4,6 @@ import org.json.JSONObject
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 fun ByteArray.toDomainId(): String =
     if (isEmpty()) {
         ""

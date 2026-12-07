@@ -23,7 +23,7 @@ import com.example.srs.ui.theme.Srs
 
 @Suppress("ktlint:standard:function-naming")
 @Composable
-private fun PronunciationRow(
+fun PronunciationRow(
     ipa: String?,
     canSpeak: Boolean,
     onSpeak: () -> Unit,

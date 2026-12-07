@@ -3,6 +3,7 @@ package com.example.srs.data.ipa
 import android.content.Context
 import android.util.Log
 import com.example.srs.domain.contracts.speech.IpaGenerator
+import com.example.srs.domain.ipa.IpaSymbols
 import com.example.srs.domain.models.Lang
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex

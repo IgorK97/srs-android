@@ -19,7 +19,7 @@ import com.example.srs.ui.theme.Srs
 
 @Suppress("ktlint:standard:function-naming")
 @Composable
-private fun CardBody(
+fun CardBody(
     s: StudyUiState,
     onSpeak: () -> Unit,
 ) {

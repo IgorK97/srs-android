@@ -77,27 +77,27 @@ fun DecksScreen(
                 },
                 navigationIcon = { MenuButton(onMenu) },
                 actions = {
-                    IconButton(onClick = stub) { Icon(Icons.Default.Search, "Поиск") }
-                    IconButton(onClick = stub) { Icon(Icons.Default.Sync, "Синхронизация") }
+//                    IconButton(onClick = stub) { Icon(Icons.Default.Search, "Поиск") }
+//                    IconButton(onClick = stub) { Icon(Icons.Default.Sync, "Синхронизация") }
                     Box {
                         IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.MoreVert, "Ещё") }
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                            DropdownMenuItem(
-                                text = { Text("Импортировать") },
-                                leadingIcon = { Icon(Icons.Default.FileUpload, null) },
-                                onClick = {
-                                    menuOpen = false
-                                    stub()
-                                },
-                            )
-                            DropdownMenuItem(
-                                text = { Text("Экспортировать") },
-                                leadingIcon = { Icon(Icons.Default.FileDownload, null) },
-                                onClick = {
-                                    menuOpen = false
-                                    stub()
-                                },
-                            )
+//                            DropdownMenuItem(
+//                                text = { Text("Импортировать") },
+//                                leadingIcon = { Icon(Icons.Default.FileUpload, null) },
+//                                onClick = {
+//                                    menuOpen = false
+//                                    stub()
+//                                },
+//                            )
+//                            DropdownMenuItem(
+//                                text = { Text("Экспортировать") },
+//                                leadingIcon = { Icon(Icons.Default.FileDownload, null) },
+//                                onClick = {
+//                                    menuOpen = false
+//                                    stub()
+//                                },
+//                            )
                             DropdownMenuItem(
                                 text = { Text("Сменить тему") },
                                 leadingIcon = { Icon(Icons.Default.LightMode, null) },

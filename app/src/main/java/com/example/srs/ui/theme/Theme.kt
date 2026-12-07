@@ -7,8 +7,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+
+val LocalDarkTheme = compositionLocalOf { false }
 
 /** Палитра приложения (из макетов Figma). Все цвета — только здесь. */
 @Immutable
@@ -81,38 +85,91 @@ fun SrsTheme(
 ) {
     val c = if (darkTheme) DarkSrsColors else LightSrsColors
     val scheme =
-        if (darkTheme) {
-            darkColorScheme(
-                primary = c.action,
-                onPrimary = Color.White,
-                background = c.background,
-                onBackground = c.onSurface,
-                surface = c.background,
-                onSurface = c.onSurface,
-                onSurfaceVariant = c.onSurfaceVariant,
-                surfaceContainerHigh = c.background,
-                surfaceVariant = c.selected,
-                secondaryContainer = c.selected,
-                outline = c.onSurfaceVariant,
-                error = c.accent,
-            )
-        } else {
-            lightColorScheme(
-                primary = c.action,
-                onPrimary = Color.White,
-                background = c.background,
-                onBackground = c.onSurface,
-                surface = c.background,
-                onSurface = c.onSurface,
-                onSurfaceVariant = c.onSurfaceVariant,
-                surfaceContainerHigh = c.background,
-                surfaceVariant = c.selected,
-                secondaryContainer = c.selected,
-                outline = c.onSurfaceVariant,
-                error = c.accent,
-            )
+        remember(darkTheme) {
+            if (darkTheme) {
+                darkColorScheme(
+                    primary = c.action,
+                    onPrimary = Color.White,
+                    primaryContainer = c.selected,
+                    onPrimaryContainer = c.onSurface,
+                    inversePrimary = Color(0xFF1B6B6B),
+                    secondary = c.action,
+                    onSecondary = Color.White,
+                    secondaryContainer = c.selected,
+                    onSecondaryContainer = c.onSurface,
+                    tertiary = c.accent,
+                    onTertiary = Color.White,
+                    tertiaryContainer = c.selected,
+                    onTertiaryContainer = c.onSurface,
+                    background = c.background,
+                    onBackground = c.onSurface,
+                    surface = c.background,
+                    onSurface = c.onSurface,
+                    surfaceVariant = c.selected,
+                    onSurfaceVariant = c.onSurfaceVariant,
+                    surfaceTint = Color.Transparent,
+                    inverseSurface = Color(0xFFE6ECEC),
+                    inverseOnSurface = Color(0xFF111111),
+                    error = c.accent,
+                    onError = Color.White,
+                    errorContainer = Color(0xFF5A2A3A),
+                    onErrorContainer = Color(0xFFFFD9E2),
+                    outline = c.onSurfaceVariant,
+                    outlineVariant = c.divider,
+                    scrim = Color.Black,
+                    surfaceBright = Color(0xFF454B4B),
+                    surfaceDim = Color(0xFF262626),
+                    surfaceContainerLowest = Color(0xFF262626),
+                    surfaceContainerLow = Color(0xFF2B2B2B),
+                    surfaceContainer = Color(0xFF363A3A), // dropdown menus
+                    surfaceContainerHigh = Color(0xFF3C4141), // dialogs
+                    surfaceContainerHighest = Color(0xFF444C4C), // text-field container, switch track
+                )
+            } else {
+                lightColorScheme(
+                    primary = c.action,
+                    onPrimary = Color.White,
+                    primaryContainer = c.selected,
+                    onPrimaryContainer = c.onSurface,
+                    inversePrimary = Color(0xFF7DD7D7),
+                    secondary = c.action,
+                    onSecondary = Color.White,
+                    secondaryContainer = c.selected,
+                    onSecondaryContainer = c.onSurface,
+                    tertiary = c.accent,
+                    onTertiary = Color.White,
+                    tertiaryContainer = c.selected,
+                    onTertiaryContainer = c.onSurface,
+                    background = c.background,
+                    onBackground = c.onSurface,
+                    surface = c.background,
+                    onSurface = c.onSurface,
+                    surfaceVariant = c.selected,
+                    onSurfaceVariant = c.onSurfaceVariant,
+                    surfaceTint = Color.Transparent,
+                    inverseSurface = Color(0xFF303030),
+                    inverseOnSurface = Color(0xFFF2F2F2),
+                    error = c.accent,
+                    onError = Color.White,
+                    errorContainer = Color(0xFFFBE3EA),
+                    onErrorContainer = Color(0xFF7A1736),
+                    outline = c.onSurfaceVariant,
+                    outlineVariant = c.divider,
+                    scrim = Color.Black,
+                    surfaceBright = Color.White,
+                    surfaceDim = Color(0xFFE3EAEA),
+                    surfaceContainerLowest = Color.White,
+                    surfaceContainerLow = Color(0xFFF6F9F9),
+                    surfaceContainer = Color(0xFFF0F5F5), // dropdown menus
+                    surfaceContainerHigh = c.background, // dialogs (same as before)
+                    surfaceContainerHighest = Color(0xFFE6EEEE), // text-field container, switch track
+                )
+            }
         }
-    CompositionLocalProvider(LocalSrsColors provides c) {
+    CompositionLocalProvider(
+        LocalSrsColors provides c,
+        LocalDarkTheme provides darkTheme,
+    ) {
         MaterialTheme(colorScheme = scheme, content = content)
     }
 }

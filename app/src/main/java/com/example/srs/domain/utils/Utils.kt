@@ -10,7 +10,7 @@ fun newId(): String = Uuid.generateV7().toString()
 
 enum class DeckType { REGULAR, LANGUAGE }
 
-enum class StudyMode { NORMAL, LANGUAGE }
+enum class StudyMode { PLAIN, TRANSCRIPTION }
 
 enum class NoteState { NEW, LEARNING, REPETITION, RELEARNING }
 

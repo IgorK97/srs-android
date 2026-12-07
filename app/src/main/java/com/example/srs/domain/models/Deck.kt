@@ -9,7 +9,7 @@ data class Deck(
     val name: String,
     val type: DeckType = DeckType.REGULAR,
     val language: Lang? = null, // потом внешний ключ сделать
-    val studyMode: StudyMode = StudyMode.NORMAL,
+    val studyMode: StudyMode = StudyMode.PLAIN,
     val configuration: DeckConfiguration = DeckConfiguration(),
 ) {
     val isLanguage: Boolean get() = type == DeckType.LANGUAGE && language != null

@@ -137,7 +137,7 @@ fun DecksScreen(
                                 if (deck.isLanguage && !selected) {
                                     selectedId = deck.id
                                 } else {
-                                    onStudy(deck.id, if (deck.isLanguage) deck.studyMode else StudyMode.NORMAL)
+                                    onStudy(deck.id, if (deck.isLanguage) deck.studyMode else StudyMode.PLAIN)
                                 }
                             },
                             onLongClick = {
@@ -325,13 +325,13 @@ private fun DeckRow(
                             SegmentOption("Обычный", Icons.Default.Style),
                             SegmentOption("Язык", Icons.Default.Mic),
                         ),
-                    selectedIndex = if (deck.studyMode == StudyMode.NORMAL) 0 else 1,
-                    onSelect = { onModeChange(if (it == 0) StudyMode.NORMAL else StudyMode.LANGUAGE) },
+                    selectedIndex = if (deck.studyMode == StudyMode.PLAIN) 0 else 1,
+                    onSelect = { onModeChange(if (it == 0) StudyMode.PLAIN else StudyMode.TRANSCRIPTION) },
                     modifier = Modifier.width(240.dp),
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    if (deck.studyMode == StudyMode.NORMAL) {
+                    if (deck.studyMode == StudyMode.PLAIN) {
                         "Вспомнить и оценить"
                     } else {
                         "Вспомнить и произнести вслух"

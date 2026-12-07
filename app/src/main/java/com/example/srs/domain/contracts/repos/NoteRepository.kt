@@ -2,8 +2,6 @@ package com.example.srs.domain.contracts.repos
 
 import com.example.srs.domain.models.Note
 import com.example.srs.domain.models.NoteWithCards
-import com.example.srs.domain.models.ScheduleResult
-import com.example.srs.domain.utils.Rating
 import kotlinx.coroutines.flow.Flow
 
 interface NoteRepository {

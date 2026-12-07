@@ -1,4 +1,4 @@
-package com.example.srs.ui.editor
+package com.example.srs.ui.editor.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll

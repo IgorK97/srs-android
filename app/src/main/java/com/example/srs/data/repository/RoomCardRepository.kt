@@ -26,11 +26,6 @@ class RoomCardRepository(
         deckId: String,
         now: Long,
     ): List<StudyCard> {
-//        val deck = decks.get(deckId.toDbId())?.let(DeckMapper::toDomain) ?: return emptyList()
-//        val cutoff = StudyQueue.endOfDay(now)
-//        val due = cards.dueRows(deckId.toDbId(), cutoff, deck.configuration.reviewsPerDay)
-//        val fresh = cards.newRows(deckId.toDbId(), deck.configuration.newPerDay)
-//        return (due + fresh).map(CardMapper::toStudyCard)
         val id = deckId.toDbId()
         return db.withTransaction {
             val deck = decks.get(id)?.let(DeckMapper::toDomain) ?: return@withTransaction emptyList()

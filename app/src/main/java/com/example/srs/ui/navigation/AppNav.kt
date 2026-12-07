@@ -4,7 +4,6 @@ package com.example.srs.ui.navigation
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -31,7 +30,7 @@ import com.example.srs.ui.cards.CardListScreen
 import com.example.srs.ui.deckSettings.DeckSettingsScreen
 import com.example.srs.ui.decks.DecksScreen
 import com.example.srs.ui.editor.NoteEditorScreen
-import com.example.srs.ui.settings.HelpScreen
+import com.example.srs.ui.help.HelpScreen
 import com.example.srs.ui.settings.SettingsScreen
 import com.example.srs.ui.stats.StatsScreen
 import com.example.srs.ui.study.StudyScreen

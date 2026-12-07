@@ -1,4 +1,4 @@
-package com.example.srs.ui.editor
+package com.example.srs.ui.editor.components
 
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -48,8 +49,7 @@ fun FieldBlock(
                     if (it.isFocused) onFocused()
                 },
             textStyle =
-                androidx.compose.ui.text
-                    .TextStyle(fontSize = 22.sp),
+                TextStyle(fontSize = 22.sp),
             colors =
                 TextFieldDefaults.colors(
                     focusedContainerColor = gray,

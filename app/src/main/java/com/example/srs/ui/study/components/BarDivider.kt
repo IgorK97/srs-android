@@ -1,4 +1,4 @@
-package com.example.srs.ui.study
+package com.example.srs.ui.study.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box

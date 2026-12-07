@@ -4,9 +4,7 @@ import com.example.srs.domain.models.Card
 import com.example.srs.domain.models.Deck
 import com.example.srs.domain.models.DeckConfiguration
 import com.example.srs.domain.models.DeckCounts
-import com.example.srs.domain.models.Note
 import com.example.srs.domain.utils.CardState
-import com.example.srs.domain.utils.NoteState
 import java.util.Calendar
 
 /** Чистые правила «что учить сегодня». Не зависят от хранилища. */

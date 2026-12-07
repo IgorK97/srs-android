@@ -5,7 +5,6 @@ package com.example.srs.ui.editor
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.srs.di.AppContainer
-import com.example.srs.domain.*
 import com.example.srs.domain.ipa.IpaSymbols
 import com.example.srs.domain.models.Deck
 import com.example.srs.domain.models.Lang
@@ -153,11 +152,6 @@ class NoteEditorViewModel(
             val ipa = c.ipaGenerator.generate(st.front, lang)
             _state.update { it.copy(ipa = ipa, ipaEditable = false) }
         }
-    }
-
-    fun speak() {
-        val st = _state.value
-        c.speechPlayer.speak(st.front, st.deck?.language)
     }
 
     fun clear() = _state.update { it.copy(front = "", back = "", ipa = "", ipaEditable = false) }

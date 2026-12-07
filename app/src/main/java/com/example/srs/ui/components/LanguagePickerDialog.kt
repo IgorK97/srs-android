@@ -47,16 +47,6 @@ fun LanguagePickerDialog(
         title = { Text("Язык колоды") },
         text = {
             Column {
-//                OutlinedTextField(
-//                    value = query,
-//                    onValueChange = { query = it },
-//                    singleLine = true,
-//                    placeholder = { Text("Поиск языка") },
-//                    leadingIcon = { Icon(Icons.Default.Search, null) },
-//                    shape = RoundedCornerShape(50),
-//                    modifier = Modifier.fillMaxWidth(),
-//                )
-//                Spacer(Modifier.height(8.dp))
                 LazyColumn(Modifier.heightIn(max = 240.dp)) {
                     items(filtered, key = { it.tag }) { lang ->
                         Column(

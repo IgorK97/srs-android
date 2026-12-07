@@ -5,12 +5,9 @@ package com.example.srs.ui.study
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.srs.di.AppContainer
-import com.example.srs.domain.*
 import com.example.srs.domain.models.Card
 import com.example.srs.domain.models.Deck
 import com.example.srs.domain.models.DeckCounts
-import com.example.srs.domain.models.Note
-import com.example.srs.domain.models.PronunciationResult
 import com.example.srs.domain.models.StudyCard
 import com.example.srs.domain.services.StudyQueue
 import com.example.srs.domain.utils.Rating
@@ -139,13 +136,6 @@ class StudyViewModel(
         val now = System.currentTimeMillis()
 
         _state.update { it.copy(answerShown = true, intervals = c.scheduler.previewIntervals(current.card, deck, now)) }
-        if (deck.isLanguage && deck.configuration.ttsEnabled && deck.configuration.autoSpeak) speak()
-    }
-
-    fun speak() {
-        val st = _state.value
-        val current = st.current ?: return
-        c.speechPlayer.speak(current.note.front, st.deck?.language)
     }
 
     fun rate(rating: Rating) {

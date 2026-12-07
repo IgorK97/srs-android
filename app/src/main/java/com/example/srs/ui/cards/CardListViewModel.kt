@@ -15,7 +15,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.text.Collator
-import java.util.Collections.list
 
 enum class NoteFilter(
     val label: String,
@@ -25,8 +24,6 @@ enum class NoteFilter(
     DUE("Повторить"),
     NO_IPA("Нет IPA"),
 }
-
-// enum class NoteSort { ALPHA, DUE }
 
 enum class CardSortField(
     val label: String,

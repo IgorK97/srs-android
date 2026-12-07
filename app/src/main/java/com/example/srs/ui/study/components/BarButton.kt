@@ -1,4 +1,4 @@
-package com.example.srs.ui.study
+package com.example.srs.ui.study.components
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable

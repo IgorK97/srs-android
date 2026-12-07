@@ -2,39 +2,25 @@
 
 package com.example.srs.ui.study
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.srs.di.appViewModel
-import com.example.srs.domain.models.CardDirection
-import com.example.srs.domain.utils.Rating
 import com.example.srs.domain.utils.StudyMode
-import com.example.srs.ui.Fmt
 import com.example.srs.ui.components.*
-import com.example.srs.ui.theme.PurpleAction
+import com.example.srs.ui.study.components.CardBody
+import com.example.srs.ui.study.components.StudyBottomBar
 import com.example.srs.ui.theme.Srs
-import kotlinx.coroutines.launch
 
 @Suppress("ktlint:standard:function-naming")
 @Composable
@@ -50,12 +36,8 @@ fun StudyScreen(
     val s by vm.state.collectAsStateWithLifecycle()
     val c = Srs.colors
     val snack = remember { SnackbarHostState() }
-//    val scope = rememberCoroutineScope()
     var menuOpen by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }
-//    val isLangMode =
-//        s.mode == StudyMode.LANGUAGE && s.deck?.isLanguage == true &&
-//            s.current?.card?.direction == CardDirection.REVERSE
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refreshContent() }
 
@@ -106,9 +88,7 @@ fun StudyScreen(
             if (s.current != null) {
                 StudyBottomBar(
                     s = s,
-//                    isLangMode = isLangMode,
                     onShow = vm::showAnswer,
-//                    onForgot = { vm.rate(Rating.AGAIN) },
                     onRate = vm::rate,
                 )
             }
@@ -137,18 +117,7 @@ fun StudyScreen(
                     CountsRow(s.counts, fontSize = 16)
                     s.deck?.language?.let { LanguageBadge(it.tag) }
                 }
-                CardBody(s, onSpeak = vm::speak)
-//                if (isLangMode) {
-//                    LanguageBody(
-//                        s = s,
-//                        onMic = vm::onMic,
-//                        onSpeak = vm::speak,
-//                        onRetry = vm::retry,
-//                        onPlayUser = { scope.launch { snack.showSnackbar("Запись пока не сохраняется") } },
-//                    )
-//                } else {
-//                    NormalBody(s, onSpeak = vm::speak)
-//                }
+                CardBody(s)
             }
         }
     }

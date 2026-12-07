@@ -16,7 +16,7 @@ import com.example.srs.ui.theme.Srs
 
 @Suppress("ktlint:standard:function-naming")
 @Composable
-private fun ControlKey(
+fun ControlKey(
     modifier: Modifier,
     onClick: () -> Unit,
     container: Color = Srs.colors.selected,

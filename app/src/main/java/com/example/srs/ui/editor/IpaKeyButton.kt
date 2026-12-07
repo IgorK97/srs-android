@@ -20,7 +20,7 @@ import com.example.srs.ui.theme.Srs
 
 @Suppress("ktlint:standard:function-naming")
 @Composable
-private fun IpaKeyButton(
+fun IpaKeyButton(
     key: IpaKey,
     onKey: (String) -> Unit,
 ) {

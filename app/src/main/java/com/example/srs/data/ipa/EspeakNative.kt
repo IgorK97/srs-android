@@ -5,7 +5,7 @@ package com.example.srs.data.ipa
  * Не потокобезопасна: espeak-ng держит глобальное состояние, вызывайте только из EspeakIpaGenerator
  * (там все вызовы идут под одним Mutex).
  */
-internal object EspeakNative {
+object EspeakNative {
     init {
         System.loadLibrary("espeakbridge")
     }

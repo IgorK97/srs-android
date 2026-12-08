@@ -1,5 +1,3 @@
-// Минимальный JNI-мост к libespeak-ng: инициализация, выбор голоса, текст -> IPA.
-// Kotlin-сторона: com.example.srs.data.ipa.EspeakNative.
 #include <jni.h>
 #include <android/log.h>
 
@@ -11,11 +9,11 @@
 #define LOGE(...) __android_log_print(ANDROID_LOG_ERROR, LOG_TAG, __VA_ARGS__)
 
 namespace {
-// Значения из speak_lib.h (продублированы, чтобы не зависеть от имён макросов в разных версиях).
+// speak_lib.h
     constexpr int kCharsUtf8 = 1;      // espeakCHARS_UTF8
     constexpr int kPhonemesIpa = 0x02; // phoneme_mode: bit 1 = IPA вместо ASCII-имён фонем
     constexpr int kMaxClauses = 1024;  // защита от бесконечного цикла
-}  // namespace
+}
 
 extern "C" {
 
@@ -72,4 +70,4 @@ Java_com_example_srs_data_ipa_EspeakNative_nativeTerminate(JNIEnv * /*env*/, job
 espeak_Terminate();
 }
 
-}  // extern "C"
+}

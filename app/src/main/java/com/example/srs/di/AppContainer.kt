@@ -33,10 +33,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 
-/**
- * «Корень композиции». ЕДИНСТВЕННОЕ место, где выбираются реализации.
- * Хотите заменить заглушку FSRS на настоящий алгоритм — поменяйте строку со scheduler.
- */
 class AppContainer(
     context: Context,
 ) {

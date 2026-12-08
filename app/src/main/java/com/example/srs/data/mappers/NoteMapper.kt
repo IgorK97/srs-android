@@ -7,7 +7,6 @@ import com.example.srs.data.db.entity.lookups.constants.NoteTypeIds
 import com.example.srs.domain.models.Note
 
 internal object NoteMapper {
-    // Поля заметки: [0] Front, [1] Back, [2] IPA (только у типа «Language»).
     fun encodeFields(
         note: Note,
         withIpa: Boolean,

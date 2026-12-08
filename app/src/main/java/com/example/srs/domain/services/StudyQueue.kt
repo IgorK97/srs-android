@@ -7,7 +7,6 @@ import com.example.srs.domain.models.DeckCounts
 import com.example.srs.domain.utils.CardState
 import java.util.Calendar
 
-/** Чистые правила «что учить сегодня». Не зависят от хранилища. */
 object StudyQueue {
     const val MINUTE = 60_000L
     const val DAY = 86_400_000L

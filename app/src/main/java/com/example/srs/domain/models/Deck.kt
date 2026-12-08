@@ -8,7 +8,7 @@ data class Deck(
     val id: String = NO_ID,
     val name: String,
     val type: DeckType = DeckType.REGULAR,
-    val language: Lang? = null, // потом внешний ключ сделать
+    val language: Lang? = null,
     val studyMode: StudyMode = StudyMode.PLAIN,
     val configuration: DeckConfiguration = DeckConfiguration(),
 ) {

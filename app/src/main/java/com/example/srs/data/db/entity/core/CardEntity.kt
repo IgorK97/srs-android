@@ -50,7 +50,6 @@ data class CardEntity(
     val factor: Double,
     @ColumnInfo(name = "learning_step", defaultValue = "0")
     val learningStep: Long,
-    /** json алгоритма интервальных повторений. */
     @ColumnInfo(name = "scheduler_data") val schedulerData: String?,
 ) {
     override fun equals(other: Any?): Boolean {

@@ -16,7 +16,6 @@ internal object DeckMapper {
             DeckType.LANGUAGE -> DeckTypeIds.LANGUAGE
         }
 
-    /** Настройки колоды лежат в столбце configuration как json. Неизвестные ключи игнорируются. */
     fun configJson(d: Deck): String =
         JSONObject()
             .put("lang", d.language?.tag ?: JSONObject.NULL)
@@ -39,12 +38,6 @@ internal object DeckMapper {
             .put("maxCountSteps", d.configuration.maxCountSteps)
             .put("learningSteps", d.configuration.learningSteps)
             .toString()
-
-    private fun parseStudyMode(raw: String): StudyMode =
-        when (raw) {
-            "TRANSCRIPTION", "LANGUAGE" -> StudyMode.TRANSCRIPTION
-            else -> StudyMode.PLAIN
-        }
 
     fun toDomain(e: DeckEntity): Deck {
         val cfg = runCatching { JSONObject(e.configuration) }.getOrDefault(JSONObject())

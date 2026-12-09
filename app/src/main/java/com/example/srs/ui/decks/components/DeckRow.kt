@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Style
@@ -63,13 +64,13 @@ fun DeckRow(
                     fontWeight = FontWeight.Bold,
                     fontSize = 22.sp,
                     color = c.onSurface,
-                    modifier = Modifier.weight(1f, fill = false),
+                    modifier = Modifier.weight(1f),
                 )
                 deck.language?.let {
                     Spacer(Modifier.width(10.dp))
                     LanguageBadge(it.tag)
                 }
-                Spacer(Modifier.weight(1f))
+                Spacer(Modifier.widthIn(min = 5.dp))
                 CountsRow(item.counts)
             }
             if (selected && deck.isLanguage) {

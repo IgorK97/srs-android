@@ -138,21 +138,21 @@ fun DeckSettingsScreen(
                     Spacer(Modifier.width(12.dp))
                     Text("Изучаемый язык всегда на лицевой стороне карточки.", color = c.onSurfaceVariant, fontSize = 14.sp)
                 }
-                SwitchRow("Транскрипция (IPA)", "Создаётся автоматически, можно править", d.configuration.ipaEnabled) { v ->
+                SwitchRow("Автогенерация транскрипции (IPA)", "Создаётся автоматически, можно править", d.configuration.ipaEnabled) { v ->
                     vm.edit { deck ->
                         deck.copy(
                             configuration = deck.configuration.copy(ipaEnabled = v),
                         )
                     }
                 }
-                SwitchRow("Озвучка", "Системный голос: Android", d.configuration.ttsEnabled) { v ->
-                    vm.edit { deck ->
-                        deck.copy(configuration = deck.configuration.copy(ttsEnabled = v))
-                    }
-                }
-                SwitchRow("Озвучивать после ответа", "Автоматически при показе ответа", d.configuration.autoSpeak) { v ->
-                    vm.edit { it.copy(configuration = it.configuration.copy(autoSpeak = v)) }
-                }
+//                SwitchRow("Озвучка", "Системный голос: Android", d.configuration.ttsEnabled) { v ->
+//                    vm.edit { deck ->
+//                        deck.copy(configuration = deck.configuration.copy(ttsEnabled = v))
+//                    }
+//                }
+//                SwitchRow("Озвучивать после ответа", "Автоматически при показе ответа", d.configuration.autoSpeak) { v ->
+//                    vm.edit { it.copy(configuration = it.configuration.copy(autoSpeak = v)) }
+//                }
                 ActionRow(Icons.Default.Refresh, "Создать IPA для всех карточек", c.actionText) {
                     vm.generateIpaForAll { n -> scope.launch { snack.showSnackbar("Создано транскрипций: $n") } }
                 }
@@ -167,9 +167,6 @@ fun DeckSettingsScreen(
             }
 
             SectionHeader("Действия")
-            ActionRow(Icons.Default.FileDownload, "Экспортировать колоду", c.onSurface) {
-                scope.launch { snack.showSnackbar("Пока не реализовано") }
-            }
             ActionRow(Icons.Default.Restore, "Сбросить прогресс", c.onSurface) { confirmReset = true }
             ActionRow(Icons.Default.Delete, "Удалить колоду", c.accent) { confirmDelete = true }
             Spacer(Modifier.height(24.dp))

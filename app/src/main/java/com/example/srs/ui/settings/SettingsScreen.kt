@@ -10,7 +10,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.srs.di.appViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.srs.di.LocalAppContainer
 import com.example.srs.domain.utils.ThemeMode
 import com.example.srs.ui.components.MenuButton
 import com.example.srs.ui.components.SrsTopBar
@@ -19,7 +22,8 @@ import com.example.srs.ui.theme.Srs
 
 @Composable
 fun SettingsScreen(onMenu: () -> Unit) {
-    val vm = appViewModel { SettingsViewModel(it) }
+    val container = LocalAppContainer.current
+    val vm: SettingsViewModel = viewModel(factory = viewModelFactory { initializer { SettingsViewModel(container) } })
     val mode by vm.themeMode.collectAsStateWithLifecycle()
     val c = Srs.colors
     var showTheme by remember { mutableStateOf(false) }

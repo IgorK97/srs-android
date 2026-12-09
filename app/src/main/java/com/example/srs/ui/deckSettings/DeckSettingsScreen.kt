@@ -44,7 +44,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.srs.di.appViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.srs.di.LocalAppContainer
 import com.example.srs.domain.utils.DeckType
 import com.example.srs.ui.components.BackButton
 import com.example.srs.ui.components.ConfirmDialog
@@ -65,7 +68,8 @@ fun DeckSettingsScreen(
     onBack: () -> Unit,
     onDeleted: () -> Unit,
 ) {
-    val vm = appViewModel { DeckSettingsViewModel(it, deckId) }
+    val container = LocalAppContainer.current
+    val vm: DeckSettingsViewModel = viewModel(factory = viewModelFactory { initializer { DeckSettingsViewModel(container, deckId) } })
     val deck by vm.deck.collectAsStateWithLifecycle()
     val c = Srs.colors
     val snack = remember { SnackbarHostState() }

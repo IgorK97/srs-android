@@ -18,7 +18,10 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.srs.di.appViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.srs.di.LocalAppContainer
 import com.example.srs.domain.models.Deck
 import com.example.srs.domain.utils.StudyMode
 import com.example.srs.ui.Fmt
@@ -34,7 +37,8 @@ fun DecksScreen(
     onAddNote: (deckId: String?) -> Unit,
     onDeckSettings: (deckId: String) -> Unit,
 ) {
-    val vm = appViewModel { DecksViewModel(it) }
+    val container = LocalAppContainer.current
+    val vm: DecksViewModel = viewModel(factory = viewModelFactory { initializer { DecksViewModel(container) } })
     val decks by vm.decks.collectAsStateWithLifecycle()
     val themeMode by vm.themeMode.collectAsStateWithLifecycle()
     val c = Srs.colors

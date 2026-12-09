@@ -16,7 +16,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.srs.di.appViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.srs.di.LocalAppContainer
 import com.example.srs.domain.ipa.IpaSymbols
 import com.example.srs.ui.components.*
 import com.example.srs.ui.editor.components.FieldBlock
@@ -31,7 +34,8 @@ fun NoteEditorScreen(
     deckId: String,
     onBack: () -> Unit,
 ) {
-    val vm = appViewModel { NoteEditorViewModel(it, noteId, deckId) }
+    val container = LocalAppContainer.current
+    val vm: NoteEditorViewModel = viewModel(factory = viewModelFactory { initializer { NoteEditorViewModel(container, noteId, deckId) } })
     val s by vm.state.collectAsStateWithLifecycle()
     val c = Srs.colors
     val snack = remember { SnackbarHostState() }

@@ -119,9 +119,9 @@ fun SrsTheme(
                     surfaceDim = Color(0xFF262626),
                     surfaceContainerLowest = Color(0xFF262626),
                     surfaceContainerLow = Color(0xFF2B2B2B),
-                    surfaceContainer = Color(0xFF363A3A), // dropdown menus
-                    surfaceContainerHigh = Color(0xFF3C4141), // dialogs
-                    surfaceContainerHighest = Color(0xFF444C4C), // text-field container, switch track
+                    surfaceContainer = Color(0xFF363A3A),
+                    surfaceContainerHigh = Color(0xFF3C4141),
+                    surfaceContainerHighest = Color(0xFF444C4C),
                 )
             } else {
                 lightColorScheme(
@@ -158,9 +158,9 @@ fun SrsTheme(
                     surfaceDim = Color(0xFFE3EAEA),
                     surfaceContainerLowest = Color.White,
                     surfaceContainerLow = Color(0xFFF6F9F9),
-                    surfaceContainer = Color(0xFFF0F5F5), // dropdown menus
-                    surfaceContainerHigh = c.background, // dialogs (same as before)
-                    surfaceContainerHighest = Color(0xFFE6EEEE), // text-field container, switch track
+                    surfaceContainer = Color(0xFFF0F5F5),
+                    surfaceContainerHigh = c.background,
+                    surfaceContainerHighest = Color(0xFFE6EEEE),
                 )
             }
         }

@@ -13,7 +13,10 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.srs.di.appViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.srs.di.LocalAppContainer
 import com.example.srs.domain.utils.StudyMode
 import com.example.srs.ui.components.*
 import com.example.srs.ui.study.components.CardBody
@@ -29,7 +32,8 @@ fun StudyScreen(
     onEditNote: (noteId: String, deckId: String) -> Unit,
     onFinished: () -> Unit,
 ) {
-    val vm = appViewModel { StudyViewModel(it, deckId, mode) }
+    val container = LocalAppContainer.current
+    val vm: StudyViewModel = viewModel(factory = viewModelFactory { initializer { StudyViewModel(container, deckId, mode) } })
     val s by vm.state.collectAsStateWithLifecycle()
     val c = Srs.colors
     val snack = remember { SnackbarHostState() }

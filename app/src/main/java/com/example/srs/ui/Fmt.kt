@@ -44,7 +44,7 @@ object Fmt {
             Rating.EASY -> "Легко"
         }
 
-    /** «< 5 мин.», «3 дня» */
+    /** < 5 мин., 3 дня и т.д. */
     fun intervalLabel(ms: Long): String {
         val minutes = ms / StudyQueue.MINUTE
         return when {
@@ -71,7 +71,7 @@ object Fmt {
         return card.state != CardState.NEW && now - due >= StudyQueue.DAY
     }
 
-    /** «через 6 дн.», «просрочено 2 дн.», «сегодня», «новая» */
+    /** через 6 дн., просрочено 2 дн., сегодня, новая */
     fun dueLabel(
         card: Card?,
         now: Long,
@@ -85,7 +85,7 @@ object Fmt {
             delta < StudyQueue.DAY -> "сегодня"
             days < 14 -> "через $days дн."
             days < 30 -> "через ${days / 7} нед."
-            else -> "через ${"%.1f".format(ru, days / 30.0).removeSuffix(",0")} мес."
+            else -> "через ${days / 30} мес."
         }
     }
 

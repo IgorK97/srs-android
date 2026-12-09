@@ -20,7 +20,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.srs.di.appViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.srs.di.LocalAppContainer
 import com.example.srs.ui.Fmt
 import com.example.srs.ui.cards.components.CardRow
 import com.example.srs.ui.components.*
@@ -33,7 +36,8 @@ fun CardListScreen(
     onAddNote: (deckId: String) -> Unit,
     onEditNote: (noteId: String, deckId: String) -> Unit,
 ) {
-    val vm = appViewModel { CardListViewModel(it, deckId) }
+    val container = LocalAppContainer.current
+    val vm: CardListViewModel = viewModel(factory = viewModelFactory { initializer { CardListViewModel(container, deckId) } })
     val s by vm.state.collectAsStateWithLifecycle()
     val c = Srs.colors
     var pickDeck by remember { mutableStateOf(false) }

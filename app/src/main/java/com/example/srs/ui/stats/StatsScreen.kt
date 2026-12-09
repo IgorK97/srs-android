@@ -16,7 +16,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.srs.di.appViewModel
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import com.example.srs.di.LocalAppContainer
 import com.example.srs.domain.models.DayAdded
 import com.example.srs.domain.models.DayReviews
 import com.example.srs.ui.Fmt
@@ -48,7 +51,8 @@ fun StatsScreen(
     deckId: String,
     onMenu: () -> Unit,
 ) {
-    val vm = appViewModel { StatsViewModel(it, deckId) }
+    val container = LocalAppContainer.current
+    val vm: StatsViewModel = viewModel(factory = viewModelFactory { initializer { StatsViewModel(container, deckId) } })
     val s by vm.state.collectAsStateWithLifecycle() // ключевое слово by для делегирования свойства
     val c = Srs.colors
     var pickDeck by remember { mutableStateOf(false) }

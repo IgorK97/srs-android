@@ -9,7 +9,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.srs.di.LocalAppContainer
@@ -33,9 +33,8 @@ class MainActivity : ComponentActivity() {
                     .collectAsStateWithLifecycle()
                 val dark = resolveDark(mode, isSystemInDarkTheme())
 
-                DisposableEffect(dark) {
+                LaunchedEffect(dark) {
                     applyWindowTheme(dark)
-                    onDispose {}
                 }
                 SrsTheme(darkTheme = dark) { AppNav() }
             }

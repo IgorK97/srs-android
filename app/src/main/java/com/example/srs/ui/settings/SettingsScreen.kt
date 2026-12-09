@@ -18,14 +18,14 @@ import com.example.srs.domain.utils.ThemeMode
 import com.example.srs.ui.components.MenuButton
 import com.example.srs.ui.components.SrsTopBar
 import com.example.srs.ui.components.ThemeDialog
-import com.example.srs.ui.theme.Srs
+import com.example.srs.ui.theme.LocalSrsColors
 
 @Composable
 fun SettingsScreen(onMenu: () -> Unit) {
     val container = LocalAppContainer.current
     val vm: SettingsViewModel = viewModel(factory = viewModelFactory { initializer { SettingsViewModel(container) } })
     val mode by vm.themeMode.collectAsStateWithLifecycle()
-    val c = Srs.colors
+    val c = LocalSrsColors.current
     var showTheme by remember { mutableStateOf(false) }
 
     Scaffold(

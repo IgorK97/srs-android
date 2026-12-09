@@ -33,7 +33,7 @@ import com.example.srs.ui.settings.SettingsScreen
 import com.example.srs.ui.stats.StatsScreen
 import com.example.srs.ui.study.StudyScreen
 import com.example.srs.ui.theme.LocalDarkTheme
-import com.example.srs.ui.theme.Srs
+import com.example.srs.ui.theme.LocalSrsColors
 import kotlinx.coroutines.launch
 
 private data class DrawerItem(
@@ -95,7 +95,7 @@ fun AppNav() {
             }
         },
     ) {
-        Box(Modifier.fillMaxSize().background(Srs.colors.background)) {
+        Box(Modifier.fillMaxSize().background(LocalSrsColors.current.background)) {
             NavHost(navController = nav, startDestination = Routes.DECKS) {
                 composable(Routes.DECKS) {
                     DecksScreen(
@@ -181,7 +181,7 @@ private fun DrawerContent(
     currentRoute: String?,
     onNavigate: (String) -> Unit,
 ) {
-    val c = Srs.colors
+    val c = LocalSrsColors.current
     val isDark = LocalDarkTheme.current
     val logoRes = if (isDark) R.drawable.logo_dark else R.drawable.logo_light
     ModalDrawerSheet(drawerContainerColor = c.background) {

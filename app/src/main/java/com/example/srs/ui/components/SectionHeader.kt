@@ -7,7 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.srs.ui.theme.Srs
+import com.example.srs.ui.theme.LocalSrsColors
 
 @Composable
 fun SectionHeader(
@@ -16,7 +16,7 @@ fun SectionHeader(
 ) {
     Text(
         text,
-        color = Srs.colors.actionText,
+        color = LocalSrsColors.current.actionText,
         fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
         modifier = modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),

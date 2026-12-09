@@ -27,7 +27,7 @@ import com.example.srs.di.LocalAppContainer
 import com.example.srs.ui.Fmt
 import com.example.srs.ui.cards.components.CardRow
 import com.example.srs.ui.components.*
-import com.example.srs.ui.theme.Srs
+import com.example.srs.ui.theme.LocalSrsColors
 
 @Composable
 fun CardListScreen(
@@ -39,7 +39,7 @@ fun CardListScreen(
     val container = LocalAppContainer.current
     val vm: CardListViewModel = viewModel(factory = viewModelFactory { initializer { CardListViewModel(container, deckId) } })
     val s by vm.state.collectAsStateWithLifecycle()
-    val c = Srs.colors
+    val c = LocalSrsColors.current
     var pickDeck by remember { mutableStateOf(false) }
     var moveDialog by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }

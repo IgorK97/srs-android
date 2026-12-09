@@ -25,7 +25,7 @@ import com.example.srs.ui.components.*
 import com.example.srs.ui.editor.components.FieldBlock
 import com.example.srs.ui.editor.components.IpaField
 import com.example.srs.ui.editor.components.IpaKeyboard
-import com.example.srs.ui.theme.Srs
+import com.example.srs.ui.theme.LocalSrsColors
 import kotlinx.coroutines.launch
 
 @Composable
@@ -37,7 +37,7 @@ fun NoteEditorScreen(
     val container = LocalAppContainer.current
     val vm: NoteEditorViewModel = viewModel(factory = viewModelFactory { initializer { NoteEditorViewModel(container, noteId, deckId) } })
     val s by vm.state.collectAsStateWithLifecycle()
-    val c = Srs.colors
+    val c = LocalSrsColors.current
     val snack = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var menuOpen by remember { mutableStateOf(false) }

@@ -27,7 +27,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.srs.ui.theme.Srs
+import com.example.srs.ui.theme.LocalSrsColors
 
 @Composable
 fun IpaField(
@@ -38,7 +38,7 @@ fun IpaField(
     onStartEdit: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val c = Srs.colors
+    val c = LocalSrsColors.current
     var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
     val blink by rememberInfiniteTransition(label = "ipa-caret").animateFloat(
         initialValue = 1f,

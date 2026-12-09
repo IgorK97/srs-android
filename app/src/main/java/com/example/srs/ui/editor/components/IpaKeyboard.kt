@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.srs.domain.ipa.IpaGroup
 import com.example.srs.domain.ipa.IpaSymbols
-import com.example.srs.ui.theme.Srs
+import com.example.srs.ui.theme.LocalSrsColors
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -43,7 +43,7 @@ fun IpaKeyboard(
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val c = Srs.colors
+    val c = LocalSrsColors.current
     var group by remember { mutableStateOf(IpaGroup.VOWELS) }
 
     Column(modifier.fillMaxWidth().background(c.background).navigationBarsPadding()) {

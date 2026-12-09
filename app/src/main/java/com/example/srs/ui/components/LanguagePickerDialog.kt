@@ -26,7 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.srs.domain.models.Lang
-import com.example.srs.ui.theme.Srs
+import com.example.srs.ui.theme.LocalSrsColors
 
 @Composable
 fun LanguagePickerDialog(
@@ -35,7 +35,7 @@ fun LanguagePickerDialog(
     onSelect: (Lang) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val c = Srs.colors
+    val c = LocalSrsColors.current
     var query by remember { mutableStateOf("") }
     val filtered =
         remember(query, languages) {

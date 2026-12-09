@@ -3,8 +3,8 @@ package com.example.srs.domain.models
 import com.example.srs.domain.utils.CardState
 
 enum class CardDirection {
-    FORWARD, // спрашиваем лицевую сторону, отвечаем оборотной
-    REVERSE, // спрашиваем оборотную сторону, отвечаем лицевой
+    FORWARD,
+    REVERSE,
 }
 
 data class Card(

@@ -19,7 +19,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.srs.ui.theme.Srs
+import com.example.srs.ui.theme.LocalSrsColors
 
 @Composable
 fun FieldBlock(
@@ -31,7 +31,7 @@ fun FieldBlock(
     trailing: @Composable RowScope.() -> Unit = {},
     onFocused: () -> Unit = {},
 ) {
-    val c = Srs.colors
+    val c = LocalSrsColors.current
     Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
         Row(Modifier.padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(label, fontWeight = FontWeight.Bold, fontSize = 20.sp)

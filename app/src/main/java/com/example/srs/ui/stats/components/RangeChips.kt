@@ -10,14 +10,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.srs.ui.stats.StatsRange
-import com.example.srs.ui.theme.Srs
+import com.example.srs.ui.theme.LocalSrsColors
 
 @Composable
 fun RangeChips(
     selected: StatsRange,
     onSelect: (StatsRange) -> Unit,
 ) {
-    val c = Srs.colors
+    val c = LocalSrsColors.current
     Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         StatsRange.entries.forEach { r ->
             FilterChip(

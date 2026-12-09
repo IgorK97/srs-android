@@ -16,14 +16,14 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.srs.domain.ipa.IpaKey
-import com.example.srs.ui.theme.Srs
+import com.example.srs.ui.theme.LocalSrsColors
 
 @Composable
 fun IpaKeyButton(
     key: IpaKey,
     onKey: (String) -> Unit,
 ) {
-    val c = Srs.colors
+    val c = LocalSrsColors.current
     Box(
         Modifier
             .defaultMinSize(minWidth = 44.dp)

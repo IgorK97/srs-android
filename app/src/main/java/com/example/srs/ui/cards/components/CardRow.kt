@@ -31,8 +31,8 @@ import androidx.compose.ui.unit.sp
 import com.example.srs.domain.utils.CardState
 import com.example.srs.ui.Fmt
 import com.example.srs.ui.cards.CardItem
+import com.example.srs.ui.theme.LocalSrsColors
 import com.example.srs.ui.theme.OrangeDot
-import com.example.srs.ui.theme.Srs
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -44,7 +44,7 @@ fun CardRow(
     onClick: () -> Unit,
     onLongClick: () -> Unit,
 ) {
-    val c = Srs.colors
+    val c = LocalSrsColors.current
 //    val card = note.summary
 //    val state = card?.state ?: CardState.NEW
     val card = item.card

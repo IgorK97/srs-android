@@ -19,7 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.srs.domain.models.Deck
-import com.example.srs.ui.theme.Srs
+import com.example.srs.ui.theme.LocalSrsColors
 
 @Composable
 fun DeckPickerDialog(
@@ -28,7 +28,7 @@ fun DeckPickerDialog(
     onDismiss: () -> Unit,
     onNewDeck: (() -> Unit)? = null,
 ) {
-    val c = Srs.colors
+    val c = LocalSrsColors.current
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Выбрать колоду") },

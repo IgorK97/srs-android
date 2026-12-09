@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.srs.domain.models.Lang
 import com.example.srs.domain.utils.DeckType
-import com.example.srs.ui.theme.Srs
+import com.example.srs.ui.theme.LocalSrsColors
 
 @Composable
 fun CreateDeckDialog(
@@ -30,7 +30,7 @@ fun CreateDeckDialog(
     onCreate: (name: String, type: DeckType, language: Lang?) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val c = Srs.colors
+    val c = LocalSrsColors.current
     var name by rememberSaveable { mutableStateOf("") }
     var isLanguage by rememberSaveable { mutableStateOf(false) }
     var lang by remember { mutableStateOf(languages.firstOrNull()) }

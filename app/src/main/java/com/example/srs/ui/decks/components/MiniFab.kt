@@ -9,7 +9,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import com.example.srs.ui.theme.Srs
+import com.example.srs.ui.theme.LocalSrsColors
 
 @Composable
 fun MiniFab(
@@ -19,7 +19,7 @@ fun MiniFab(
 ) {
     FloatingActionButton(
         onClick = onClick,
-        containerColor = Srs.colors.action,
+        containerColor = LocalSrsColors.current.action,
         contentColor = Color.White,
         shape = RoundedCornerShape(16.dp),
         modifier = Modifier.size(56.dp),

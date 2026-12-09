@@ -12,13 +12,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.example.srs.ui.theme.Srs
+import com.example.srs.ui.theme.LocalSrsColors
 
 @Composable
 fun ControlKey(
     modifier: Modifier,
     onClick: () -> Unit,
-    container: Color = Srs.colors.selected,
+    container: Color = LocalSrsColors.current.selected,
     content: @Composable () -> Unit,
 ) {
     Box(

@@ -16,13 +16,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.srs.domain.models.CardDirection
 import com.example.srs.ui.study.StudyUiState
-import com.example.srs.ui.theme.Srs
+import com.example.srs.ui.theme.LocalSrsColors
 
 @Composable
 fun CardBody(s: StudyUiState) {
     val sc = s.current ?: return
     val note = sc.note
-    val c = Srs.colors
+    val c = LocalSrsColors.current
     val isLang = s.deck?.isLanguage == true
 
     val reverse = sc.card.direction == CardDirection.REVERSE

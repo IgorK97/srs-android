@@ -17,7 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.srs.domain.utils.ThemeMode
-import com.example.srs.ui.theme.Srs
+import com.example.srs.ui.theme.LocalSrsColors
 
 @Composable
 fun ThemeDialog(
@@ -25,7 +25,7 @@ fun ThemeDialog(
     onSelect: (ThemeMode) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val c = Srs.colors
+    val c = LocalSrsColors.current
     val items =
         listOf(
             ThemeMode.SYSTEM to "Как в системе",

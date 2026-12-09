@@ -29,12 +29,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.srs.ui.Fmt
-import com.example.srs.ui.theme.Srs
+import com.example.srs.ui.theme.LocalSrsColors
 
 @Composable
 fun DayBarChart(bars: List<DayBar>) {
     if (bars.isEmpty()) return
-    val c = Srs.colors
+    val c = LocalSrsColors.current
     val haptics = LocalHapticFeedback.current
     val n = bars.size
     val top = niceMax(bars.maxOf { it.total })

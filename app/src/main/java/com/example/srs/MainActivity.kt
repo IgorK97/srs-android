@@ -28,7 +28,7 @@ class MainActivity : ComponentActivity() {
         applyWindowTheme(resolveDark(container.settingsRepository.themeMode.value, systemDark))
 
         setContent {
-            CompositionLocalProvider(LocalAppContainer provides container) {
+            CompositionLocalProvider(LocalAppContainer.provides(container)) {
                 val mode by container.settingsRepository.themeMode
                     .collectAsStateWithLifecycle()
                 val dark = resolveDark(mode, isSystemInDarkTheme())

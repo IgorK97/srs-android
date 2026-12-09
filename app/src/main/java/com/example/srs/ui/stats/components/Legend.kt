@@ -17,11 +17,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.srs.ui.theme.Srs
+import com.example.srs.ui.theme.LocalSrsColors
 
 @Composable
 fun Legend(items: List<Pair<String, Color>>) {
-    val c = Srs.colors
+    val c = LocalSrsColors.current
     Row(Modifier.padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
         items.forEach { (name, color) ->
             Row(verticalAlignment = Alignment.CenterVertically) {

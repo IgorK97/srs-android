@@ -16,7 +16,7 @@ class SimpleScheduler : Scheduler {
         deck: Deck,
         now: Long,
     ): Map<Rating, Long> =
-        Rating.values().associateWith { rating ->
+        Rating.entries.associateWith { rating ->
             schedule(card, rating, deck, now).intervalMillis
         }
 
@@ -86,7 +86,7 @@ class SimpleScheduler : Scheduler {
                     newLearningStep++
                     if (newLearningStep >= settings.learningSteps.size.toLong()) {
                         newState = CardState.REPETITION
-                        nextInterval = settings.graduatingInterval * DAY
+                        nextInterval = settings.graduatingInterval * StudyQueue.DAY
                     } else {
                         nextInterval = settings.learningSteps[(newLearningStep).toInt()]
                     }
@@ -95,7 +95,7 @@ class SimpleScheduler : Scheduler {
 
             Rating.EASY -> {
                 newState = CardState.REPETITION
-                nextInterval = settings.easyInterval * DAY
+                nextInterval = settings.easyInterval * StudyQueue.DAY
             }
         }
 
@@ -151,7 +151,7 @@ class SimpleScheduler : Scheduler {
         }
 
         if (rating != Rating.AGAIN) {
-            nextInterval = nextInterval.coerceIn(settings.minInterval * DAY, settings.maxInterval * DAY)
+            nextInterval = nextInterval.coerceIn(settings.minInterval * StudyQueue.DAY, settings.maxInterval * StudyQueue.DAY)
         }
         return ScheduleResult(
             state = newState,
@@ -162,9 +162,5 @@ class SimpleScheduler : Scheduler {
             totalReps = card.totalReps + 1,
             lapses = lapses,
         )
-    }
-
-    private companion object {
-        const val DAY = StudyQueue.DAY
     }
 }

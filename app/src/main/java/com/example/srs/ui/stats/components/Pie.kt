@@ -5,14 +5,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
-import com.example.srs.ui.theme.Srs
+import com.example.srs.ui.theme.LocalSrsColors
 
 @Composable
 fun Pie(
     values: List<Pair<Int, Color>>,
     modifier: Modifier,
 ) {
-    val c = Srs.colors
+    val c = LocalSrsColors.current
     val total = values.sumOf { it.first }
     Canvas(modifier) {
         if (total == 0) {

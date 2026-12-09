@@ -5,8 +5,6 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -14,7 +12,6 @@ import androidx.compose.ui.graphics.Color
 
 val LocalDarkTheme = compositionLocalOf { false }
 
-@Immutable
 data class SrsColors(
     val topBar: Color,
     val onTopBar: Color,
@@ -66,15 +63,8 @@ val DarkSrsColors =
     )
 
 val OrangeDot = Color(0xFFC9801A)
-val PurpleAction = Color(0xFF6F4FD8)
 
 val LocalSrsColors = staticCompositionLocalOf { LightSrsColors }
-
-object Srs {
-    val colors: SrsColors
-        @Composable @ReadOnlyComposable
-        get() = LocalSrsColors.current
-}
 
 @Composable
 fun SrsTheme(

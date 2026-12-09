@@ -13,11 +13,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.srs.ui.components.MenuButton
 import com.example.srs.ui.components.SrsTopBar
-import com.example.srs.ui.theme.Srs
+import com.example.srs.ui.theme.LocalSrsColors
 
 @Composable
 fun HelpScreen(onMenu: () -> Unit) {
-    val c = Srs.colors
+    val c = LocalSrsColors.current
     Scaffold(
         containerColor = c.background,
         topBar = {

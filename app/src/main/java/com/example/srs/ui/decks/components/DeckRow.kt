@@ -31,7 +31,7 @@ import com.example.srs.ui.components.CountsRow
 import com.example.srs.ui.components.LanguageBadge
 import com.example.srs.ui.components.SegmentOption
 import com.example.srs.ui.components.SegmentedToggle
-import com.example.srs.ui.theme.Srs
+import com.example.srs.ui.theme.LocalSrsColors
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -42,7 +42,7 @@ fun DeckRow(
     onLongClick: () -> Unit,
     onModeChange: (StudyMode) -> Unit,
 ) {
-    val c = Srs.colors
+    val c = LocalSrsColors.current
     val deck = item.deck
     Row(
         Modifier

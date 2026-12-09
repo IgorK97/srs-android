@@ -31,7 +31,7 @@ import com.example.srs.ui.stats.components.Pie
 import com.example.srs.ui.stats.components.RangeChips
 import com.example.srs.ui.stats.components.SectionTitle
 import com.example.srs.ui.stats.components.StatLine
-import com.example.srs.ui.theme.Srs
+import com.example.srs.ui.theme.LocalSrsColors
 
 enum class StatsRange(
     val label: String,
@@ -54,7 +54,7 @@ fun StatsScreen(
     val container = LocalAppContainer.current
     val vm: StatsViewModel = viewModel(factory = viewModelFactory { initializer { StatsViewModel(container, deckId) } })
     val s by vm.state.collectAsStateWithLifecycle() // ключевое слово by для делегирования свойства
-    val c = Srs.colors
+    val c = LocalSrsColors.current
     var pickDeck by remember { mutableStateOf(false) }
 
     Scaffold(

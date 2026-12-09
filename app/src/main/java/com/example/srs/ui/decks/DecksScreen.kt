@@ -28,7 +28,7 @@ import com.example.srs.ui.Fmt
 import com.example.srs.ui.components.*
 import com.example.srs.ui.decks.components.DeckRow
 import com.example.srs.ui.decks.components.MiniFab
-import com.example.srs.ui.theme.Srs
+import com.example.srs.ui.theme.LocalSrsColors
 
 @Composable
 fun DecksScreen(
@@ -41,7 +41,7 @@ fun DecksScreen(
     val vm: DecksViewModel = viewModel(factory = viewModelFactory { initializer { DecksViewModel(container) } })
     val decks by vm.decks.collectAsStateWithLifecycle()
     val themeMode by vm.themeMode.collectAsStateWithLifecycle()
-    val c = Srs.colors
+    val c = LocalSrsColors.current
 
     var selectedId by rememberSaveable { mutableStateOf<String?>("") }
     var fabOpen by rememberSaveable { mutableStateOf(false) }

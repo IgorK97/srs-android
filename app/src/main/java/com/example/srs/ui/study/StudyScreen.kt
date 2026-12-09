@@ -21,7 +21,7 @@ import com.example.srs.domain.utils.StudyMode
 import com.example.srs.ui.components.*
 import com.example.srs.ui.study.components.CardBody
 import com.example.srs.ui.study.components.StudyBottomBar
-import com.example.srs.ui.theme.Srs
+import com.example.srs.ui.theme.LocalSrsColors
 
 @Composable
 fun StudyScreen(
@@ -35,7 +35,7 @@ fun StudyScreen(
     val container = LocalAppContainer.current
     val vm: StudyViewModel = viewModel(factory = viewModelFactory { initializer { StudyViewModel(container, deckId, mode) } })
     val s by vm.state.collectAsStateWithLifecycle()
-    val c = Srs.colors
+    val c = LocalSrsColors.current
     val snack = remember { SnackbarHostState() }
     var menuOpen by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf(false) }

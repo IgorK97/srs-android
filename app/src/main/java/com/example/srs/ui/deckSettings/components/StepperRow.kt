@@ -32,7 +32,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.srs.ui.theme.Srs
+import com.example.srs.ui.theme.LocalSrsColors
 
 @Composable
 fun StepperRow(
@@ -43,7 +43,7 @@ fun StepperRow(
     max: Int,
     onChange: (Int) -> Unit,
 ) {
-    val c = Srs.colors
+    val c = LocalSrsColors.current
     val focusManager = LocalFocusManager.current
     var textValue by remember(value) { mutableStateOf(value.toString()) }
 

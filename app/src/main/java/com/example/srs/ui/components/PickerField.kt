@@ -16,7 +16,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.srs.ui.theme.Srs
+import com.example.srs.ui.theme.LocalSrsColors
 
 @Composable
 fun PickerField(
@@ -25,7 +25,7 @@ fun PickerField(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val c = Srs.colors
+    val c = LocalSrsColors.current
     Row(
         modifier
             .fillMaxWidth()

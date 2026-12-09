@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.dp
 import com.example.srs.domain.utils.Rating
 import com.example.srs.ui.Fmt
 import com.example.srs.ui.study.StudyUiState
-import com.example.srs.ui.theme.Srs
+import com.example.srs.ui.theme.LocalSrsColors
 
 @Composable
 fun StudyBottomBar(
@@ -20,7 +20,7 @@ fun StudyBottomBar(
     onShow: () -> Unit,
     onRate: (Rating) -> Unit,
 ) {
-    val c = Srs.colors
+    val c = LocalSrsColors.current
     Column(Modifier.fillMaxWidth().background(c.background)) {
         Row(
             Modifier

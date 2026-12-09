@@ -5,7 +5,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import com.example.srs.ui.theme.Srs
+import com.example.srs.ui.theme.LocalSrsColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -14,7 +14,7 @@ fun SrsTopBar(
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
 ) {
-    val c = Srs.colors
+    val c = LocalSrsColors.current
     TopAppBar(
         title = title,
         navigationIcon = navigationIcon,

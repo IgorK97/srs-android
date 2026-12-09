@@ -34,6 +34,7 @@ class AppContainer(
     val ipaGenerator: IpaGenerator = EspeakIpaGenerator(context)
 }
 
+// ProvidableCompositionLocal
 val LocalAppContainer =
     staticCompositionLocalOf<AppContainer> {
         error("AppContainer не предоставлен")

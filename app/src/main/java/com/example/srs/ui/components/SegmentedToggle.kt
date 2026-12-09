@@ -21,7 +21,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.srs.ui.theme.Srs
+import com.example.srs.ui.theme.LocalSrsColors
 
 @Composable
 fun SegmentedToggle(
@@ -30,7 +30,7 @@ fun SegmentedToggle(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val c = Srs.colors
+    val c = LocalSrsColors.current
     val shape = RoundedCornerShape(12.dp)
     Row(modifier.clip(shape).border(1.dp, c.action, shape).height(40.dp)) {
         options.forEachIndexed { i, o ->

@@ -10,14 +10,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.srs.ui.theme.Srs
+import com.example.srs.ui.theme.LocalSrsColors
 
 @Composable
 fun LanguageBadge(
     tag: String,
     modifier: Modifier = Modifier,
 ) {
-    val c = Srs.colors
+    val c = LocalSrsColors.current
     Box(
         modifier
             .border(1.dp, c.action, RoundedCornerShape(50))

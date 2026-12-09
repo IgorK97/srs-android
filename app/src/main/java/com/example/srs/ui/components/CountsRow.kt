@@ -11,7 +11,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.srs.domain.models.DeckCounts
-import com.example.srs.ui.theme.Srs
+import com.example.srs.ui.theme.LocalSrsColors
 
 @Composable
 fun CountsRow(
@@ -19,7 +19,7 @@ fun CountsRow(
     fontSize: Int = 20,
     modifier: Modifier = Modifier,
 ) {
-    val c = Srs.colors
+    val c = LocalSrsColors.current
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         listOf(counts.learning to c.learning, counts.new to c.newCards, counts.review to c.review)
             .forEach { (n, color) ->

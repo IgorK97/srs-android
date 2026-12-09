@@ -43,27 +43,6 @@ object StudyQueue {
         reviewedToday: Int,
     ): Int = (config.reviewsPerDay - reviewedToday).coerceAtLeast(0)
 
-    fun build(
-        cards: List<Card>,
-        deck: Deck,
-        now: Long,
-        createdAt: (Card) -> Long = { 0L },
-    ): List<Card> {
-        val cutoff = endOfDay(now)
-        val due =
-            cards
-                .filter { it.state != CardState.NEW && (it.dueAt ?: 0L) <= cutoff }
-                .sortedBy { it.dueAt ?: 0L }
-                .take(deck.configuration.reviewsPerDay)
-        val fresh =
-            cards
-                .filter { it.state == CardState.NEW }
-//                .sortedBy { it.createdAt }
-                .sortedWith(compareBy<Card> { createdAt(it) }.thenBy { it.ordinal })
-                .take(deck.configuration.newPerDay)
-        return due + fresh
-    }
-
     fun counts(queue: List<Card>): DeckCounts =
         DeckCounts(
             learning = queue.count { it.state == CardState.LEARNING },

@@ -59,7 +59,7 @@ import com.example.srs.ui.components.SrsTopBar
 import com.example.srs.ui.deckSettings.components.ActionRow
 import com.example.srs.ui.deckSettings.components.StepperRow
 import com.example.srs.ui.deckSettings.components.SwitchRow
-import com.example.srs.ui.theme.Srs
+import com.example.srs.ui.theme.LocalSrsColors
 import kotlinx.coroutines.launch
 
 @Composable
@@ -71,7 +71,7 @@ fun DeckSettingsScreen(
     val container = LocalAppContainer.current
     val vm: DeckSettingsViewModel = viewModel(factory = viewModelFactory { initializer { DeckSettingsViewModel(container, deckId) } })
     val deck by vm.deck.collectAsStateWithLifecycle()
-    val c = Srs.colors
+    val c = LocalSrsColors.current
     val snack = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var pickLang by remember { mutableStateOf(false) }

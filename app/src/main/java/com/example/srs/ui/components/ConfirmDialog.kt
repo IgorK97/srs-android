@@ -7,7 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.font.FontWeight
 import com.example.srs.ui.theme.Srs
 
-@Suppress("ktlint:standard:function-naming")
 @Composable
 fun ConfirmDialog(
     title: String,

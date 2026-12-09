@@ -18,7 +18,6 @@ import com.example.srs.domain.models.CardDirection
 import com.example.srs.ui.study.StudyUiState
 import com.example.srs.ui.theme.Srs
 
-@Suppress("ktlint:standard:function-naming")
 @Composable
 fun CardBody(s: StudyUiState) {
     val sc = s.current ?: return

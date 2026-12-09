@@ -1,17 +1,43 @@
-@file:Suppress("ktlint:standard:no-wildcard-imports")
-
 package com.example.srs.ui.deckSettings
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Language
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Restore
+import androidx.compose.material.icons.filled.Style
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -20,14 +46,19 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.srs.di.appViewModel
 import com.example.srs.domain.utils.DeckType
-import com.example.srs.ui.components.*
+import com.example.srs.ui.components.BackButton
+import com.example.srs.ui.components.ConfirmDialog
+import com.example.srs.ui.components.LanguagePickerDialog
+import com.example.srs.ui.components.SectionHeader
+import com.example.srs.ui.components.SegmentOption
+import com.example.srs.ui.components.SegmentedToggle
+import com.example.srs.ui.components.SrsTopBar
 import com.example.srs.ui.deckSettings.components.ActionRow
 import com.example.srs.ui.deckSettings.components.StepperRow
 import com.example.srs.ui.deckSettings.components.SwitchRow
 import com.example.srs.ui.theme.Srs
 import kotlinx.coroutines.launch
 
-@Suppress("ktlint:standard:function-naming")
 @Composable
 fun DeckSettingsScreen(
     deckId: String,

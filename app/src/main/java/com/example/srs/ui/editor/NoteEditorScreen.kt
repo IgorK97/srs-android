@@ -1,5 +1,3 @@
-@file:Suppress("ktlint:standard:no-wildcard-imports")
-
 package com.example.srs.ui.editor
 
 import androidx.activity.compose.BackHandler
@@ -27,7 +25,6 @@ import com.example.srs.ui.editor.components.IpaKeyboard
 import com.example.srs.ui.theme.Srs
 import kotlinx.coroutines.launch
 
-@Suppress("ktlint:standard:function-naming")
 @Composable
 fun NoteEditorScreen(
     noteId: String,

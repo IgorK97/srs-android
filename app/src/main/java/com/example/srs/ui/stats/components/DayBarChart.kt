@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.sp
 import com.example.srs.ui.Fmt
 import com.example.srs.ui.theme.Srs
 
-@Suppress("ktlint:standard:function-naming")
 @Composable
 fun DayBarChart(bars: List<DayBar>) {
     if (bars.isEmpty()) return

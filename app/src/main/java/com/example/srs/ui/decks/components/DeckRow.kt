@@ -32,7 +32,6 @@ import com.example.srs.ui.components.SegmentOption
 import com.example.srs.ui.components.SegmentedToggle
 import com.example.srs.ui.theme.Srs
 
-@Suppress("ktlint:standard:function-naming")
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun DeckRow(

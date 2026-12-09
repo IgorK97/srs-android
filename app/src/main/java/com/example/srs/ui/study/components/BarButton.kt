@@ -15,7 +15,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-@Suppress("ktlint:standard:function-naming")
 @Composable
 fun RowScope.BarButton(
     label: String,

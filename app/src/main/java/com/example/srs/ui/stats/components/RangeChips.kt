@@ -12,7 +12,6 @@ import androidx.compose.ui.unit.dp
 import com.example.srs.ui.stats.StatsRange
 import com.example.srs.ui.theme.Srs
 
-@Suppress("ktlint:standard:function-naming")
 @Composable
 fun RangeChips(
     selected: StatsRange,

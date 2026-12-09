@@ -1,5 +1,3 @@
-@file:Suppress("ktlint:standard:no-wildcard-imports")
-
 package com.example.srs.ui.settings
 
 import androidx.compose.foundation.clickable
@@ -19,7 +17,6 @@ import com.example.srs.ui.components.SrsTopBar
 import com.example.srs.ui.components.ThemeDialog
 import com.example.srs.ui.theme.Srs
 
-@Suppress("ktlint:standard:function-naming")
 @Composable
 fun SettingsScreen(onMenu: () -> Unit) {
     val vm = appViewModel { SettingsViewModel(it) }

@@ -1,5 +1,3 @@
-@file:Suppress("ktlint:standard:no-wildcard-imports")
-
 package com.example.srs.ui.cards
 
 import androidx.lifecycle.ViewModel

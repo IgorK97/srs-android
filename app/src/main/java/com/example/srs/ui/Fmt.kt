@@ -1,17 +1,14 @@
 package com.example.srs.ui
 
 import com.example.srs.domain.models.Card
-import com.example.srs.domain.models.Note
 import com.example.srs.domain.services.StudyQueue
 import com.example.srs.domain.utils.CardState
-import com.example.srs.domain.utils.NoteState
 import com.example.srs.domain.utils.Rating
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.abs
 
-/** Форматирование текстов для интерфейса. */
 object Fmt {
     private val ru = Locale.forLanguageTag("ru")
     private val fullDateFormat = DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", ru)

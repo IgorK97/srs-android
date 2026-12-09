@@ -35,13 +35,6 @@ import com.example.srs.domain.ipa.IpaGroup
 import com.example.srs.domain.ipa.IpaSymbols
 import com.example.srs.ui.theme.Srs
 
-/**
- * Экранная клавиатура со всеми IPA-символами английского. Заменяет системную клавиатуру
- * на время правки транскрипции, поэтому ввести что-то, кроме IPA, в поле нельзя.
- *
- * Состояние не хранит: вставка/удаление/курсор — в ViewModel (см. NoteEditorViewModel.ipaInsert и др.).
- */
-@Suppress("ktlint:standard:function-naming")
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun IpaKeyboard(

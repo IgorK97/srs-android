@@ -1,5 +1,3 @@
-@file:Suppress("ktlint:standard:no-wildcard-imports")
-
 package com.example.srs.ui.navigation
 
 import androidx.compose.foundation.Image
@@ -71,7 +69,6 @@ private fun idArg(name: String) =
         defaultValue = null
     }
 
-@Suppress("ktlint:standard:function-naming")
 @Composable
 fun AppNav() {
     val nav = rememberNavController()
@@ -179,7 +176,6 @@ fun AppNav() {
     }
 }
 
-@Suppress("ktlint:standard:function-naming")
 @Composable
 private fun DrawerContent(
     currentRoute: String?,

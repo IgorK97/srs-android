@@ -1,5 +1,3 @@
-@file:Suppress("ktlint:standard:no-wildcard-imports")
-
 package com.example.srs.ui.stats
 
 import androidx.compose.foundation.background
@@ -45,7 +43,6 @@ private val GreenBar = Color(0xFF66A57A)
 private val RedBar = Color(0xFFC00000)
 private val YoungGreen = Color(0xFF8BC34A)
 
-@Suppress("ktlint:standard:function-naming")
 @Composable
 fun StatsScreen(
     deckId: String,

@@ -14,7 +14,6 @@ import androidx.compose.ui.graphics.Color
 
 val LocalDarkTheme = compositionLocalOf { false }
 
-/** Палитра приложения (из макетов Figma). Все цвета — только здесь. */
 @Immutable
 data class SrsColors(
     val topBar: Color,
@@ -77,7 +76,6 @@ object Srs {
         get() = LocalSrsColors.current
 }
 
-@Suppress("ktlint:standard:function-naming")
 @Composable
 fun SrsTheme(
     darkTheme: Boolean,

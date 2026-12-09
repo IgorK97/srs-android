@@ -14,7 +14,6 @@ import com.example.srs.ui.Fmt
 import com.example.srs.ui.study.StudyUiState
 import com.example.srs.ui.theme.Srs
 
-@Suppress("ktlint:standard:function-naming")
 @Composable
 fun StudyBottomBar(
     s: StudyUiState,

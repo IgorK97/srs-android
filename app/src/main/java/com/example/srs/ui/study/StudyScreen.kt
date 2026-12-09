@@ -1,5 +1,3 @@
-@file:Suppress("ktlint:standard:no-wildcard-imports")
-
 package com.example.srs.ui.study
 
 import androidx.compose.foundation.layout.*
@@ -22,7 +20,6 @@ import com.example.srs.ui.study.components.CardBody
 import com.example.srs.ui.study.components.StudyBottomBar
 import com.example.srs.ui.theme.Srs
 
-@Suppress("ktlint:standard:function-naming")
 @Composable
 fun StudyScreen(
     deckId: String,

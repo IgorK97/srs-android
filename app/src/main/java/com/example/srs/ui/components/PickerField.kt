@@ -18,8 +18,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.srs.ui.theme.Srs
 
-/** Поле-«выпадашка»: подпись + значение, по клику — любое действие. */
-@Suppress("ktlint:standard:function-naming")
 @Composable
 fun PickerField(
     label: String,

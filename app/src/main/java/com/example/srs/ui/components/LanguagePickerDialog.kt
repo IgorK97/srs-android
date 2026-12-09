@@ -28,7 +28,6 @@ import androidx.compose.ui.unit.sp
 import com.example.srs.domain.models.Lang
 import com.example.srs.ui.theme.Srs
 
-@Suppress("ktlint:standard:function-naming")
 @Composable
 fun LanguagePickerDialog(
     languages: List<Lang>,

@@ -19,7 +19,6 @@ import androidx.compose.ui.unit.sp
 import com.example.srs.domain.utils.ThemeMode
 import com.example.srs.ui.theme.Srs
 
-@Suppress("ktlint:standard:function-naming")
 @Composable
 fun ThemeDialog(
     current: ThemeMode,

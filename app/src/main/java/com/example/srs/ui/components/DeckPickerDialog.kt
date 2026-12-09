@@ -21,7 +21,6 @@ import androidx.compose.ui.unit.sp
 import com.example.srs.domain.models.Deck
 import com.example.srs.ui.theme.Srs
 
-@Suppress("ktlint:standard:function-naming")
 @Composable
 fun DeckPickerDialog(
     decks: List<Deck>,

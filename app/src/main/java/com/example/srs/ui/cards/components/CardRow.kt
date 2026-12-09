@@ -34,7 +34,6 @@ import com.example.srs.ui.cards.CardItem
 import com.example.srs.ui.theme.OrangeDot
 import com.example.srs.ui.theme.Srs
 
-@Suppress("ktlint:standard:function-naming")
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun CardRow(

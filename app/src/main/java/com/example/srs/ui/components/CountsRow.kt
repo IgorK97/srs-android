@@ -13,7 +13,6 @@ import androidx.compose.ui.unit.sp
 import com.example.srs.domain.models.DeckCounts
 import com.example.srs.ui.theme.Srs
 
-@Suppress("ktlint:standard:function-naming")
 @Composable
 fun CountsRow(
     counts: DeckCounts,

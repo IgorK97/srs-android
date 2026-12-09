@@ -1,5 +1,3 @@
-@file:Suppress("ktlint:standard:no-wildcard-imports")
-
 package com.example.srs.ui.cards
 
 import androidx.compose.foundation.clickable
@@ -28,7 +26,6 @@ import com.example.srs.ui.cards.components.CardRow
 import com.example.srs.ui.components.*
 import com.example.srs.ui.theme.Srs
 
-@Suppress("ktlint:standard:function-naming")
 @Composable
 fun CardListScreen(
     deckId: String,

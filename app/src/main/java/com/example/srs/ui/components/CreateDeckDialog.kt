@@ -24,7 +24,6 @@ import com.example.srs.domain.models.Lang
 import com.example.srs.domain.utils.DeckType
 import com.example.srs.ui.theme.Srs
 
-@Suppress("ktlint:standard:function-naming")
 @Composable
 fun CreateDeckDialog(
     languages: List<Lang>,

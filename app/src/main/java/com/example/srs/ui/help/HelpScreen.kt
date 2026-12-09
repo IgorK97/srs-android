@@ -15,7 +15,6 @@ import com.example.srs.ui.components.MenuButton
 import com.example.srs.ui.components.SrsTopBar
 import com.example.srs.ui.theme.Srs
 
-@Suppress("ktlint:standard:function-naming")
 @Composable
 fun HelpScreen(onMenu: () -> Unit) {
     val c = Srs.colors

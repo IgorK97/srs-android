@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-@Suppress("ktlint:standard:function-naming")
 @Composable
 fun ActionRow(
     icon: androidx.compose.ui.graphics.vector.ImageVector,

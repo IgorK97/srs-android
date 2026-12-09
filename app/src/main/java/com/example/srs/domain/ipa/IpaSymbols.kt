@@ -92,8 +92,7 @@ object IpaSymbols {
         )
 
     val marks: List<IpaKey> =
-        keys("ˈ", "ˌ", "ː", "ˑ", ".", "‿", "(", ")", "ʰ", "ʷ", "ʲ") +
-            listOf(mark("\u0361"), mark("\u0329"), mark("\u032F"), mark("\u0303"), mark("\u0325"))
+        keys("ˈ", "ˌ", "ː", "ˑ")
 
     fun keys(group: IpaGroup): List<IpaKey> =
         when (group) {

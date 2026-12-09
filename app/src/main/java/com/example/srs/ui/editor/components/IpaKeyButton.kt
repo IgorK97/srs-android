@@ -30,7 +30,7 @@ fun IpaKeyButton(
             .height(48.dp)
             .clip(RoundedCornerShape(8.dp))
             .background(c.selected)
-            .clickable(role = Role.Button) { onKey(key.insert) }
+            .clickable(role = Role.Button) { onKey(key.label) }
             .padding(horizontal = 10.dp),
         contentAlignment = Alignment.Center,
     ) { Text(key.label, fontSize = 20.sp, color = c.onSurface) }

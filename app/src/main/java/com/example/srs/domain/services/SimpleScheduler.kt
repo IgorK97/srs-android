@@ -68,28 +68,34 @@ class SimpleScheduler : Scheduler {
             }
 
             Rating.HARD -> {
-                nextInterval = settings.learningSteps[(newLearningStep).toInt()]
-                if (newState == CardState.NEW) newState = CardState.LEARNING
+                if (card.state == CardState.NEW) {
+                    newState = CardState.LEARNING
+                    newLearningStep = 1
+                    nextInterval = settings.learningSteps[newLearningStep.toInt()]
+                } else {
+                    nextInterval = settings.learningSteps[(newLearningStep).toInt()]
+                }
             }
 
             Rating.GOOD -> {
-                newLearningStep++
-                if (newLearningStep >= min(settings.maxCountSteps, settings.learningSteps.size.toLong())) {
-                    newState = CardState.REPETITION
-                    nextInterval = settings.graduatingInterval * DAY
-                    // if note.lapses>0
-                    // nextInterval = max(note.intervalMillis * 0.5, settings.minInterval) //выбрать потом другой коэффициент
+                if (card.state == CardState.NEW) {
+                    newState = CardState.LEARNING
+                    newLearningStep = 2
+                    nextInterval = settings.learningSteps[newLearningStep.toInt()]
                 } else {
-                    nextInterval = settings.learningSteps[(newLearningStep).toInt()]
-                    if (newState == CardState.NEW) newState = CardState.LEARNING
+                    newLearningStep++
+                    if (newLearningStep >= settings.learningSteps.size.toLong()) {
+                        newState = CardState.REPETITION
+                        nextInterval = settings.graduatingInterval * DAY
+                    } else {
+                        nextInterval = settings.learningSteps[(newLearningStep).toInt()]
+                    }
                 }
             }
 
             Rating.EASY -> {
                 newState = CardState.REPETITION
                 nextInterval = settings.easyInterval * DAY
-                // if note.lapses>0
-                // nextInterval = max(note.intervalMillis * 0.5, settings.minInterval) //выбрать потом другой коэффициент
             }
         }
 

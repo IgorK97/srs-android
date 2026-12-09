@@ -14,13 +14,11 @@ data class DeckConfiguration(
     val learningSteps: List<Long> =
         listOf(
             15_000L,
-            30_000L,
             60_000L,
             120_000L,
             300_000L,
-            600_000L,
         ),
-    val maxCountSteps: Long = 6,
+    val maxCountSteps: Long = 4,
     val newPerDay: Int = 20,
     val reviewsPerDay: Int = 200,
     val autoSpeak: Boolean = false,

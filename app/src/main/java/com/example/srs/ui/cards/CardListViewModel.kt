@@ -80,7 +80,7 @@ class CardListViewModel(
     private val source: Flow<Source> =
         combine(
             c.deckRepository
-                .observeDecks()
+                .getDecks()
                 .map { list -> list.map { it.deck } }
                 .distinctUntilChanged(),
             params.map { it.deckId }.distinctUntilChanged(),
@@ -97,7 +97,7 @@ class CardListViewModel(
                 if (deck == null) {
                     flowOf(Source(decks, null, emptyList()))
                 } else {
-                    c.noteRepository.observeNotes(deck.id).map { Source(decks, deck, it) }
+                    c.noteRepository.getNotes(deck.id).map { Source(decks, deck, it) }
                 }
             }
 
@@ -200,14 +200,6 @@ class CardListViewModel(
         val ids = params.value.selected
         viewModelScope.launch {
             c.noteRepository.move(ids, deckId)
-            clearSelection()
-        }
-    }
-
-    fun rescheduleSelected() {
-        val ids = params.value.selected
-        viewModelScope.launch {
-            c.cardRepository.rescheduleNotesToNow(ids)
             clearSelection()
         }
     }

@@ -50,7 +50,7 @@ class NoteEditorViewModel(
         viewModelScope.launch {
             val decks =
                 c.deckRepository
-                    .observeDecks()
+                    .getDecks()
                     .first()
                     .map { it.deck }
             val note = if (noteId.isNotEmpty()) c.noteRepository.getNote(noteId) else null

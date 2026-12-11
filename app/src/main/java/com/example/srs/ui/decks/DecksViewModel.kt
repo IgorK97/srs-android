@@ -19,7 +19,7 @@ class DecksViewModel(
 ) : ViewModel() {
     val decks: StateFlow<List<DeckWithCounts>> =
         c.deckRepository
-            .observeDecks()
+            .getDecks()
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val themeMode: StateFlow<ThemeMode> =

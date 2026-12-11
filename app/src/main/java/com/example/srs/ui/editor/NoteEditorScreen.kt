@@ -43,7 +43,6 @@ fun NoteEditorScreen(
     var menuOpen by remember { mutableStateOf(false) }
     var pickDeck by remember { mutableStateOf(false) }
     var newDeck by remember { mutableStateOf(false) }
-    var preview by remember { mutableStateOf(false) }
     val deck = s.deck
     val focusManager = LocalFocusManager.current
     val ipaKeyboardOpen = s.showIpa && s.ipaEditable
@@ -71,7 +70,6 @@ fun NoteEditorScreen(
                             }
                         }
                     }) { Icon(Icons.Default.Check, "Сохранить") }
-                    IconButton(onClick = { preview = true }) { Icon(Icons.Default.Visibility, "Предпросмотр") }
                     Box {
                         IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.MoreVert, "Ещё") }
                         DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
@@ -174,22 +172,6 @@ fun NoteEditorScreen(
                 newDeck = false
             },
             onDismiss = { newDeck = false },
-        )
-    }
-    if (preview) {
-        val isLang = deck?.isLanguage == true
-        AlertDialog(
-            onDismissRequest = { preview = false },
-            title = { Text("Предпросмотр") },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(if (isLang) s.back else s.front, fontSize = 20.sp, fontWeight = FontWeight.Bold)
-                    HorizontalDivider()
-                    Text(if (isLang) s.front else s.back, fontSize = 20.sp)
-                    if (isLang && s.ipa.isNotBlank()) Text(s.ipa, color = c.onSurfaceVariant)
-                }
-            },
-            confirmButton = { TextButton(onClick = { preview = false }) { Text("Закрыть", color = c.onSurface) } },
         )
     }
 }

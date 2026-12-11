@@ -32,7 +32,7 @@ class StatsViewModel(
 
     val state: StateFlow<StatsUiState> =
         combine(
-            c.deckRepository.observeDecks().map { l -> l.map { it.deck } },
+            c.deckRepository.getDecks().map { l -> l.map { it.deck } },
             deckId,
             range,
         ) { decks, id, r -> Triple(decks, id, r) }

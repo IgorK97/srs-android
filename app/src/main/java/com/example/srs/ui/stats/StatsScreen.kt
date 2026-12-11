@@ -31,7 +31,7 @@ import com.example.srs.ui.stats.components.Pie
 import com.example.srs.ui.stats.components.RangeChips
 import com.example.srs.ui.stats.components.SectionTitle
 import com.example.srs.ui.stats.components.StatLine
-import com.example.srs.ui.theme.LocalSrsColors
+import com.example.srs.ui.utils.LocalSrsColors
 
 enum class StatsRange(
     val label: String,

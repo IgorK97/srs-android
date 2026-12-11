@@ -19,7 +19,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.srs.ui.theme.LocalSrsColors
+import com.example.srs.ui.utils.LocalSrsColors
 
 @Composable
 fun FieldBlock(

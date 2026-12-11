@@ -21,7 +21,7 @@ import com.example.srs.domain.utils.StudyMode
 import com.example.srs.ui.components.*
 import com.example.srs.ui.study.components.CardBody
 import com.example.srs.ui.study.components.StudyBottomBar
-import com.example.srs.ui.theme.LocalSrsColors
+import com.example.srs.ui.utils.LocalSrsColors
 
 @Composable
 fun StudyScreen(

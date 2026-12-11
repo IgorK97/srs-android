@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.srs.domain.ipa.IpaGroup
 import com.example.srs.domain.ipa.IpaSymbols
-import com.example.srs.ui.theme.LocalSrsColors
+import com.example.srs.ui.utils.LocalSrsColors
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

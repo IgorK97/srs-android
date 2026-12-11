@@ -17,7 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.srs.domain.utils.ThemeMode
-import com.example.srs.ui.theme.LocalSrsColors
+import com.example.srs.ui.utils.LocalSrsColors
 
 @Composable
 fun ThemeDialog(

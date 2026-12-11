@@ -1,4 +1,4 @@
-package com.example.srs.ui.theme
+package com.example.srs.ui.utils
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -115,42 +115,42 @@ fun SrsTheme(
                 )
             } else {
                 lightColorScheme(
-                    primary = c.action,
-                    onPrimary = Color.White,
-                    primaryContainer = c.selected,
-                    onPrimaryContainer = c.onSurface,
-                    inversePrimary = Color(0xFF7DD7D7),
-                    secondary = c.action,
-                    onSecondary = Color.White,
-                    secondaryContainer = c.selected,
-                    onSecondaryContainer = c.onSurface,
-                    tertiary = c.accent,
+                    primary = c.action, // главный цвет
+                    onPrimary = Color.White, // контент поверх него
+                    primaryContainer = c.selected, // фон контейнера
+                    onPrimaryContainer = c.onSurface, // контент поверх него
+                    inversePrimary = Color(0xFF7DD7D7), // primary для инверсных поверхностей
+                    secondary = c.action, // второй по важности акцент
+                    onSecondary = Color.White, // контент поверх него
+                    secondaryContainer = c.selected, // контейнер второго акцента
+                    onSecondaryContainer = c.onSurface, // контент поверх него
+                    tertiary = c.accent, // то же, только уже третий
                     onTertiary = Color.White,
                     tertiaryContainer = c.selected,
                     onTertiaryContainer = c.onSurface,
                     background = c.background,
                     onBackground = c.onSurface,
-                    surface = c.background,
-                    onSurface = c.onSurface,
-                    surfaceVariant = c.selected,
-                    onSurfaceVariant = c.onSurfaceVariant,
+                    surface = c.background, // базовая поверхность
+                    onSurface = c.onSurface, // цвет на ней
+                    surfaceVariant = c.selected, // вариант этой поверхности
+                    onSurfaceVariant = c.onSurfaceVariant, // легкое окрашивание
                     surfaceTint = Color.Transparent,
-                    inverseSurface = Color(0xFF303030),
+                    inverseSurface = Color(0xFF303030), // текст на поверхности
                     inverseOnSurface = Color(0xFFF2F2F2),
                     error = c.accent,
                     onError = Color.White,
                     errorContainer = Color(0xFFFBE3EA),
                     onErrorContainer = Color(0xFF7A1736),
-                    outline = c.onSurfaceVariant,
+                    outline = c.onSurfaceVariant, // обводка
                     outlineVariant = c.divider,
-                    scrim = Color.Black,
-                    surfaceBright = Color.White,
-                    surfaceDim = Color(0xFFE3EAEA),
-                    surfaceContainerLowest = Color.White,
+                    scrim = Color.Black, // затемнение
+                    surfaceBright = Color.White, // набор тонов для поверхности, этот - самый яркий
+                    surfaceDim = Color(0xFFE3EAEA), // самый тусклый
+                    surfaceContainerLowest = Color.White, // самый низший
                     surfaceContainerLow = Color(0xFFF6F9F9),
                     surfaceContainer = Color(0xFFF0F5F5),
                     surfaceContainerHigh = c.background,
-                    surfaceContainerHighest = Color(0xFFE6EEEE),
+                    surfaceContainerHighest = Color(0xFFE6EEEE), // самый высокий
                 )
             }
         }

@@ -27,7 +27,7 @@ import com.example.srs.di.LocalAppContainer
 import com.example.srs.ui.Fmt
 import com.example.srs.ui.cards.components.CardRow
 import com.example.srs.ui.components.*
-import com.example.srs.ui.theme.LocalSrsColors
+import com.example.srs.ui.utils.LocalSrsColors
 
 @Composable
 fun CardListScreen(

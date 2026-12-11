@@ -28,7 +28,7 @@ import com.example.srs.ui.Fmt
 import com.example.srs.ui.components.*
 import com.example.srs.ui.decks.components.DeckRow
 import com.example.srs.ui.decks.components.MiniFab
-import com.example.srs.ui.theme.LocalSrsColors
+import com.example.srs.ui.utils.LocalSrsColors
 
 @Composable
 fun DecksScreen(

@@ -32,8 +32,8 @@ import com.example.srs.ui.help.HelpScreen
 import com.example.srs.ui.settings.SettingsScreen
 import com.example.srs.ui.stats.StatsScreen
 import com.example.srs.ui.study.StudyScreen
-import com.example.srs.ui.theme.LocalDarkTheme
-import com.example.srs.ui.theme.LocalSrsColors
+import com.example.srs.ui.utils.LocalDarkTheme
+import com.example.srs.ui.utils.LocalSrsColors
 import kotlinx.coroutines.launch
 
 private data class DrawerItem(

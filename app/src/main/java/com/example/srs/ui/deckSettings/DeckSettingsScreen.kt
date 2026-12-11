@@ -18,7 +18,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Refresh
@@ -59,7 +58,7 @@ import com.example.srs.ui.components.SrsTopBar
 import com.example.srs.ui.deckSettings.components.ActionRow
 import com.example.srs.ui.deckSettings.components.StepperRow
 import com.example.srs.ui.deckSettings.components.SwitchRow
-import com.example.srs.ui.theme.LocalSrsColors
+import com.example.srs.ui.utils.LocalSrsColors
 import kotlinx.coroutines.launch
 
 @Composable

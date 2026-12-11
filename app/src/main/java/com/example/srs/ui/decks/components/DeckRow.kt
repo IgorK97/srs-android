@@ -31,7 +31,7 @@ import com.example.srs.ui.components.CountsRow
 import com.example.srs.ui.components.LanguageBadge
 import com.example.srs.ui.components.SegmentOption
 import com.example.srs.ui.components.SegmentedToggle
-import com.example.srs.ui.theme.LocalSrsColors
+import com.example.srs.ui.utils.LocalSrsColors
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

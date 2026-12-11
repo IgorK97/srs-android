@@ -31,8 +31,8 @@ import androidx.compose.ui.unit.sp
 import com.example.srs.domain.utils.CardState
 import com.example.srs.ui.Fmt
 import com.example.srs.ui.cards.CardItem
-import com.example.srs.ui.theme.LocalSrsColors
-import com.example.srs.ui.theme.OrangeDot
+import com.example.srs.ui.utils.LocalSrsColors
+import com.example.srs.ui.utils.repeatingCard
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -45,18 +45,16 @@ fun CardRow(
     onLongClick: () -> Unit,
 ) {
     val c = LocalSrsColors.current
-//    val card = note.summary
-//    val state = card?.state ?: CardState.NEW
     val card = item.card
     val note = item.note
     val reverse = item.cardsInNote > 1 && card.ordinal != 0
     val state = card.state
     val overdue = Fmt.isOverdue(card, now)
-    val dot =
+    val boxColor =
         when {
             state == CardState.NEW -> c.newCards
             overdue -> c.learning
-            state == CardState.LEARNING || state == CardState.RELEARNING -> OrangeDot
+            state == CardState.LEARNING || state == CardState.RELEARNING -> repeatingCard
             else -> c.review
         }
     val dueColor =
@@ -80,7 +78,7 @@ fun CardRow(
                 tint = if (selected) c.action else c.onSurfaceVariant,
             )
         } else {
-            Box(Modifier.size(14.dp).clip(CircleShape).background(dot))
+            Box(Modifier.size(14.dp).clip(CircleShape).background(boxColor))
         }
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {

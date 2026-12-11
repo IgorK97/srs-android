@@ -25,7 +25,7 @@ import com.example.srs.ui.components.*
 import com.example.srs.ui.editor.components.FieldBlock
 import com.example.srs.ui.editor.components.IpaField
 import com.example.srs.ui.editor.components.IpaKeyboard
-import com.example.srs.ui.theme.LocalSrsColors
+import com.example.srs.ui.utils.LocalSrsColors
 import kotlinx.coroutines.launch
 
 @Composable

@@ -15,7 +15,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.srs.di.LocalAppContainer
 import com.example.srs.domain.utils.ThemeMode
 import com.example.srs.ui.navigation.AppNav
-import com.example.srs.ui.theme.SrsTheme
+import com.example.srs.ui.utils.SrsTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

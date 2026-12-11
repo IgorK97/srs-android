@@ -12,7 +12,7 @@ import androidx.compose.ui.unit.dp
 import com.example.srs.domain.utils.Rating
 import com.example.srs.ui.Fmt
 import com.example.srs.ui.study.StudyUiState
-import com.example.srs.ui.theme.LocalSrsColors
+import com.example.srs.ui.utils.LocalSrsColors
 
 @Composable
 fun StudyBottomBar(

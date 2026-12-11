@@ -18,7 +18,7 @@ import com.example.srs.domain.utils.ThemeMode
 import com.example.srs.ui.components.MenuButton
 import com.example.srs.ui.components.SrsTopBar
 import com.example.srs.ui.components.ThemeDialog
-import com.example.srs.ui.theme.LocalSrsColors
+import com.example.srs.ui.utils.LocalSrsColors
 
 @Composable
 fun SettingsScreen(onMenu: () -> Unit) {

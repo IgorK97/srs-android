@@ -12,21 +12,19 @@ object Routes {
     const val SETTINGS = "settings"
     const val HELP = "help"
 
-    private fun query(vararg p: Pair<String, String>) = p.filter { it.second.isNotEmpty() }.joinToString("&") { "${it.first}=${it.second}" }
-
     fun study(
         deckId: String,
         mode: StudyMode,
     ) = "study/$deckId/${mode.name}"
 
-    fun cards(deckId: String) = "cards?" + query("deckId" to deckId) // инфиксная функция, создающая Pair
+    fun cards(deckId: String) = if (deckId.isEmpty()) "cards" else "cards?deckId=$deckId"
 
     fun editor(
         noteId: String,
         deckId: String,
-    ) = "editor?" + query("noteId" to noteId, "deckId" to deckId)
+    ) = "editor?noteId=$noteId&deckId=$deckId"
 
     fun deckSettings(deckId: String) = "deckSettings/$deckId"
 
-    fun stats(deckId: String) = "stats?" + query("deckId" to deckId)
+    fun stats(deckId: String) = if (deckId.isEmpty()) "stats" else "stats?deckId=$deckId"
 }

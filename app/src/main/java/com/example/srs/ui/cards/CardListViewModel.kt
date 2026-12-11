@@ -35,7 +35,7 @@ data class CardSort(
     val ascending: Boolean = true,
 )
 
-data class CardItem(
+class CardItem(
     val note: Note,
     val card: Card,
     val cardsInNote: Int,
@@ -54,28 +54,27 @@ data class CardListUiState(
     val selected: Set<String> = emptySet(),
 )
 
+data class SearchParams(
+    val deckId: String,
+    val filter: NoteFilter = NoteFilter.ALL,
+    val sort: CardSort = CardSort(),
+    val query: String = "",
+    val searching: Boolean = false,
+    val selected: Set<String> = emptySet(),
+)
+
+class Source(
+    val decks: List<Deck>,
+    val deck: Deck?,
+    val all: List<NoteWithCards>,
+)
+
 @OptIn(ExperimentalCoroutinesApi::class)
 class CardListViewModel(
     private val c: AppContainer,
     initialDeckId: String,
 ) : ViewModel() {
-    private data class Params(
-        val deckId: String,
-        val filter: NoteFilter = NoteFilter.ALL,
-        val sort: CardSort = CardSort(),
-        val query: String = "",
-        val searching: Boolean = false,
-        val selected: Set<String> = emptySet(),
-    )
-
-    private class Source(
-        val decks: List<Deck>,
-        val deck: Deck?,
-        val all: List<NoteWithCards>,
-    )
-
-    private val params = MutableStateFlow(Params(initialDeckId))
-
+    private val params = MutableStateFlow(SearchParams(initialDeckId))
     private val source: Flow<Source> =
         combine(
             c.deckRepository
@@ -96,7 +95,7 @@ class CardListViewModel(
                 if (deck == null) {
                     flowOf(Source(decks, null, emptyList()))
                 } else {
-                    c.noteRepository.getNotes(deck.id).map { Source(decks, deck, it) }
+                    c.noteRepository.observeNotes(deck.id).map { Source(decks, deck, it) }
                 }
             }
 
@@ -106,10 +105,10 @@ class CardListViewModel(
 
     private fun build(
         src: Source,
-        p: Params,
+        p: SearchParams,
     ): CardListUiState {
         val deck = src.deck ?: return CardListUiState(decks = src.decks)
-        val cutoff = StudyQueue.endOfDay(System.currentTimeMillis())
+        val until = StudyQueue.endOfDay(System.currentTimeMillis())
         val items =
             src.all.flatMap { nwc ->
                 nwc.cards.map { CardItem(nwc.note, it, nwc.cards.size) }
@@ -120,7 +119,7 @@ class CardListViewModel(
                     when (p.filter) {
                         NoteFilter.ALL -> true
                         NoteFilter.NEW -> it.card.state == CardState.NEW
-                        NoteFilter.DUE -> it.card.state != CardState.NEW && (it.card.dueAt ?: 0L) <= cutoff
+                        NoteFilter.DUE -> it.card.state != CardState.NEW && (it.card.dueAt ?: 0L) <= until
                     }
                 }.filter {
                     p.query.isBlank() ||
@@ -199,37 +198,33 @@ class CardListViewModel(
         }
     }
 
-    private companion object {
-        val collator: Collator = Collator.getInstance().apply { strength = Collator.SECONDARY }
+    val collator: Collator = Collator.getInstance().apply { strength = Collator.SECONDARY }
 
-        fun compareDue(
-            a: CardItem,
-            b: CardItem,
-            ascending: Boolean,
-        ): Int {
-            val x = a.dueOrNull()
-            val y = b.dueOrNull()
-            return when {
-                x == null && y == null -> 0
-                x == null -> 1
-                y == null -> -1
-                ascending -> x.compareTo(y)
-                else -> y.compareTo(x)
+    fun compareDue(
+        a: CardItem,
+        b: CardItem,
+        ascending: Boolean,
+    ): Int {
+        val x = if (a.card.state == CardState.NEW) null else a.card.dueAt
+        val y = if (b.card.state == CardState.NEW) null else b.card.dueAt
+        return when {
+            x == null && y == null -> 0
+            x == null -> 1
+            y == null -> -1
+            ascending -> x.compareTo(y)
+            else -> y.compareTo(x)
+        }
+    }
+
+    fun comparator(sort: CardSort): Comparator<CardItem> {
+        val byNote = compareBy<CardItem>({ "it.note.id" }, { it.card.ordinal })
+        val primary: Comparator<CardItem> =
+            when (sort.field) {
+                CardSortField.TEXT -> Comparator { a, b -> collator.compare(a.note.front, b.note.front) }
+                CardSortField.CREATED -> compareBy { it.note.createdAt }
+                CardSortField.DUE -> Comparator { a, b -> compareDue(a, b, sort.ascending) }
             }
-        }
-
-        fun CardItem.dueOrNull(): Long? = if (card.state == CardState.NEW) null else card.dueAt
-
-        fun comparator(sort: CardSort): Comparator<CardItem> {
-            val byNote = compareBy<CardItem>({ "it.note.id" }, { it.card.ordinal })
-            val primary: Comparator<CardItem> =
-                when (sort.field) {
-                    CardSortField.TEXT -> Comparator { a, b -> collator.compare(a.note.front, b.note.front) }
-                    CardSortField.CREATED -> compareBy { it.note.createdAt }
-                    CardSortField.DUE -> Comparator { a, b -> compareDue(a, b, sort.ascending) }
-                }
-            val directed = if (sort.ascending || sort.field == CardSortField.DUE) primary else primary.reversed()
-            return directed.then(byNote)
-        }
+        val directed = if (sort.ascending || sort.field == CardSortField.DUE) primary else primary.reversed()
+        return directed.then(byNote)
     }
 }

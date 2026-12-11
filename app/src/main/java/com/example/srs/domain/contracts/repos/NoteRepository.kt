@@ -5,7 +5,9 @@ import com.example.srs.domain.models.NoteWithCards
 import kotlinx.coroutines.flow.Flow
 
 interface NoteRepository {
-    fun getNotes(deckId: String): Flow<List<NoteWithCards>>
+    fun observeNotes(deckId: String): Flow<List<NoteWithCards>>
+
+    fun getNotes(deckId: String): List<NoteWithCards>
 
     suspend fun getNote(id: String): Note?
 

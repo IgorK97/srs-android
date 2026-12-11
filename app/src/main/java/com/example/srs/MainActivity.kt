@@ -34,6 +34,7 @@ class MainActivity : ComponentActivity() {
                 val dark = resolveDark(mode, isSystemInDarkTheme())
 
                 LaunchedEffect(dark) {
+                    // запуск побочного эффекта
                     applyWindowTheme(dark)
                 }
                 SrsTheme(darkTheme = dark) { AppNav() }

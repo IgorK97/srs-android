@@ -9,22 +9,19 @@ import com.example.srs.domain.models.Lang
 import com.example.srs.domain.utils.DeckType
 import com.example.srs.domain.utils.StudyMode
 import com.example.srs.domain.utils.ThemeMode
-import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class DecksViewModel(
     private val c: AppContainer,
 ) : ViewModel() {
-    val decks: StateFlow<List<DeckWithCounts>> =
+    val decks: Flow<List<DeckWithCounts>> =
         c.deckRepository
             .getDecks()
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val themeMode: StateFlow<ThemeMode> =
         c.settingsRepository.themeMode
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ThemeMode.SYSTEM)
 
     val languages: List<Lang> get() = c.languageProvider.languages
 

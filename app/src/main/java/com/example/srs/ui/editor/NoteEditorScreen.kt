@@ -35,19 +35,19 @@ fun NoteEditorScreen(
     onBack: () -> Unit,
 ) {
     val container = LocalAppContainer.current
-    val vm: NoteEditorViewModel = viewModel(factory = viewModelFactory { initializer { NoteEditorViewModel(container, noteId, deckId) } })
-    val s by vm.state.collectAsStateWithLifecycle()
+    val vm: NoteEditorViewModel = viewModel(factory = viewModelFactory { initializer { NoteEditorViewModel(container, noteId) } })
+    val s = vm.state.collectAsStateWithLifecycle()
     val c = LocalSrsColors.current
     val snack = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val menuOpen = remember { mutableStateOf(false) }
     val pickDeck = remember { mutableStateOf(false) }
     val newDeck = remember { mutableStateOf(false) }
-    val deck = s.deck
+//    val deck = s.value.deck
     val focusManager = LocalFocusManager.current
-    val ipaKeyboardOpen = s.showIpa && s.ipaEditable
+//    val ipaKeyboardOpen = s.value.showIpa && s.value.ipaEditable
 
-    BackHandler(enabled = ipaKeyboardOpen) { vm.stopIpaEdit() }
+    BackHandler(enabled = s.value.showIpa && s.value.ipaEditable) { vm.stopIpaEdit() }
 
     Scaffold(
         containerColor = c.background,
@@ -55,7 +55,7 @@ fun NoteEditorScreen(
         topBar = {
             SrsTopBar(
                 title = {
-                    Text(if (s.isNew) "Добавить" else "Править запись", fontWeight = FontWeight.Bold)
+                    Text(if (s.value.isNew) "Добавить" else "Править запись", fontWeight = FontWeight.Bold)
                 },
                 navigationIcon = { BackButton(onBack) },
                 actions = {
@@ -86,7 +86,7 @@ fun NoteEditorScreen(
             )
         },
         bottomBar = {
-            if (ipaKeyboardOpen) {
+            if (s.value.showIpa && s.value.ipaEditable) {
                 IpaKeyboard(
                     onKey = { str -> vm.ipaInsert(str) },
                     onBackspace = { vm.ipaBackspace() },
@@ -96,7 +96,7 @@ fun NoteEditorScreen(
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState())) {
-            val typeLabel = if (deck?.isLanguage == true) "Двусторонняя для языков" else "Простая (с обратной стороной)"
+            val typeLabel = if (s.value.deck?.isLanguage == true) "Двусторонняя для языков" else "Простая (с обратной стороной)"
             Row(Modifier.padding(start = 16.dp, top = 16.dp)) {
                 Text("Тип карточки: ", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                 Text(typeLabel, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = c.onSurfaceVariant)
@@ -108,8 +108,10 @@ fun NoteEditorScreen(
                 Text("Колода: ", fontWeight = FontWeight.Bold, fontSize = 15.sp)
                 Text(
                     buildString {
-                        append(deck?.name ?: "—")
-                        deck?.language?.let { append(" (${it.tag})") }
+                        append(s.value.deck?.name ?: "—")
+                        s.value.deck
+                            ?.language
+                            ?.let { append(" (${it.tag})") }
                     },
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp,
@@ -119,9 +121,9 @@ fun NoteEditorScreen(
                 Icon(Icons.Default.ArrowDropDown, null)
             }
 
-            FieldBlock("Лицевая", s.front, vm::onFront, onFocused = vm::stopIpaEdit)
+            FieldBlock("Лицевая", s.value.front, vm::onFront, onFocused = vm::stopIpaEdit)
 
-            if (s.showIpa) {
+            if (s.value.showIpa) {
                 val startIpaEdit = {
                     focusManager.clearFocus()
                     vm.startIpaEdit()
@@ -130,15 +132,15 @@ fun NoteEditorScreen(
                     Row(Modifier.padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text("IPA", fontWeight = FontWeight.Bold, fontSize = 20.sp)
                         Spacer(Modifier.width(4.dp))
-                        IconButton(onClick = vm::regenerateIpa) { Icon(Icons.Default.Repeat, "Создать заново") }
-                        IconButton(onClick = { if (s.ipaEditable) vm.stopIpaEdit() else startIpaEdit() }) {
-                            Icon(if (s.ipaEditable) Icons.Default.Check else Icons.Default.Edit, "Править")
+                        IconButton(onClick = { vm.regenerateIpa() }) { Icon(Icons.Default.Repeat, "Создать заново") }
+                        IconButton(onClick = { if (s.value.ipaEditable) vm.stopIpaEdit() else startIpaEdit() }) {
+                            Icon(if (s.value.ipaEditable) Icons.Default.Check else Icons.Default.Edit, "Править")
                         }
                     }
                     IpaField(
-                        text = IpaSymbols.strip(s.ipa),
-                        cursor = s.ipaCursor,
-                        editing = s.ipaEditable,
+                        text = IpaSymbols.strip(s.value.ipa),
+                        cursor = s.value.ipaCursor,
+                        editing = s.value.ipaEditable,
                         onCursorChange = vm::ipaSetCursor,
                         onStartEdit = startIpaEdit,
                     )
@@ -146,13 +148,13 @@ fun NoteEditorScreen(
                 }
             }
 
-            FieldBlock("Оборотная", s.back, vm::onBack, onFocused = vm::stopIpaEdit)
+            FieldBlock("Оборотная", s.value.back, vm::onBack, onFocused = vm::stopIpaEdit)
         }
     }
 
     if (pickDeck.value) {
         DeckPickerDialog(
-            decks = s.decks,
+            decks = s.value.decks,
             onPick = {
                 vm.selectDeck(it)
                 pickDeck.value = false

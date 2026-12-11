@@ -31,18 +31,17 @@ class RoomNoteRepository(
     private val decks = db.deckDao()
     private val graves = db.graveDao()
 
-    override fun getNotes(deckId: String): Flow<List<NoteWithCards>> =
-        cards.observeRows(deckId.toDbId()).map { cardRows ->
-            cardRows
-                .groupBy { cardRow -> cardRow.noteId.toDomainId() }
-                .values
-                .map { group ->
-                    NoteWithCards(
-                        note = NoteMapper.toDomain(group.first()),
-                        cards = group.map { card -> CardMapper.toDomain(card) },
-                    )
-                }
-        }
+    override fun getNotes(deckId: String): List<NoteWithCards> =
+        cards
+            .getRows(deckId.toDbId())
+            .groupBy { cardRow -> cardRow.noteId.toDomainId() }
+            .values
+            .map { group ->
+                NoteWithCards(
+                    note = NoteMapper.toDomain(group.first()),
+                    cards = group.map { card -> CardMapper.toDomain(card) },
+                )
+            }
 
     override suspend fun getNote(id: String): Note? {
         val note = notes.get(id.toDbId()) ?: return null
@@ -114,6 +113,19 @@ class RoomNoteRepository(
             notes.deleteChunk(blobs)
         }
     }
+
+    override fun observeNotes(deckId: String): Flow<List<NoteWithCards>> =
+        cards.observeRows(deckId.toDbId()).map { cardRows ->
+            cardRows
+                .groupBy { cardRow -> cardRow.noteId.toDomainId() }
+                .values
+                .map { group ->
+                    NoteWithCards(
+                        note = NoteMapper.toDomain(group.first()),
+                        cards = group.map { card -> CardMapper.toDomain(card) },
+                    )
+                }
+        }
 
     override suspend fun move(
         ids: Set<String>,

@@ -39,7 +39,7 @@ fun DecksScreen(
 ) {
     val container = LocalAppContainer.current
     val vm: DecksViewModel = viewModel(factory = viewModelFactory { initializer { DecksViewModel(container) } })
-    val decks = vm.decks.collectAsStateWithLifecycle()
+    val decks = vm.decks.collectAsStateWithLifecycle(initialValue = emptyList())
     val themeMode = vm.themeMode.collectAsStateWithLifecycle()
     val c = LocalSrsColors.current
 

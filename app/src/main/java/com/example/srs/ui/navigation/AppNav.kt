@@ -15,6 +15,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -39,7 +40,7 @@ import kotlinx.coroutines.launch
 private data class DrawerItem(
     val label: String,
     val icon: ImageVector,
-    val pattern: String,
+    val pattern: String, // без параметра навигации, для сравнения и подсветки
     val target: String,
 )
 
@@ -52,6 +53,7 @@ private val drawerItems =
         DrawerItem("Справка", Icons.Default.HelpOutline, Routes.HELP, Routes.HELP),
     )
 
+// без экрана настроек колоды и редактирования карточки
 private val drawerRoutes =
     setOf(
         Routes.DECKS,
@@ -81,6 +83,7 @@ fun AppNav() {
             ?.destination
             ?.route
     val openDrawer: () -> Unit = { scope.launch { drawerState.open() } }
+    // suspend функции могу запускать только из корутин или иных suspend функций
 
     ModalNavigationDrawer(
         drawerState = drawerState,
@@ -89,8 +92,8 @@ fun AppNav() {
             DrawerContent(currentRoute = route) { target ->
                 scope.launch { drawerState.close() }
                 nav.navigate(target) {
-                    popUpTo(Routes.DECKS)
-                    launchSingleTop = true
+                    popUpTo(Routes.DECKS) // убрать все экраны после экрана колод из стека возврата (back stack)
+                    launchSingleTop = true // не плодить дубликаты
                 }
             }
         },
@@ -120,7 +123,8 @@ fun AppNav() {
                             navArgument("deckId") { type = NavType.StringType },
                             navArgument("mode") { type = NavType.StringType },
                         ),
-                ) { e ->
+                ) { e: NavBackStackEntry ->
+                    // сущность из стека возврата
                     val deckId = e.arguments?.getString("deckId") ?: NO_ID
                     val mode =
                         StudyMode.valueOf(e.arguments?.getString("mode") ?: StudyMode.PLAIN.name)
@@ -134,7 +138,7 @@ fun AppNav() {
                     )
                 }
 
-                composable(Routes.CARDS, arguments = listOf(idArg("deckId"))) { e ->
+                composable(Routes.CARDS, arguments = listOf(idArg("deckId"))) { e: NavBackStackEntry ->
                     CardListScreen(
                         deckId = e.arguments?.getString("deckId") ?: NO_ID,
                         onMenu = openDrawer,
@@ -146,7 +150,7 @@ fun AppNav() {
                 composable(
                     Routes.EDITOR,
                     arguments = listOf(idArg("noteId"), idArg("deckId")),
-                ) { e ->
+                ) { e: NavBackStackEntry ->
                     NoteEditorScreen(
                         noteId = e.arguments?.getString("noteId") ?: NO_ID,
                         deckId = e.arguments?.getString("deckId") ?: NO_ID,
@@ -154,7 +158,7 @@ fun AppNav() {
                     )
                 }
 
-                composable(Routes.DECK_SETTINGS, arguments = listOf(idArg("deckId"))) { e ->
+                composable(Routes.DECK_SETTINGS, arguments = listOf(idArg("deckId"))) { e: NavBackStackEntry ->
                     DeckSettingsScreen(
                         deckId = e.arguments?.getString("deckId") ?: NO_ID,
                         onBack = { nav.popBackStack() },
@@ -162,7 +166,7 @@ fun AppNav() {
                     )
                 }
 
-                composable(Routes.STATS, arguments = listOf(idArg("deckId"))) { e ->
+                composable(Routes.STATS, arguments = listOf(idArg("deckId"))) { e: NavBackStackEntry ->
                     StatsScreen(
                         deckId = e.arguments?.getString("deckId") ?: NO_ID,
                         onMenu = openDrawer,
@@ -213,7 +217,7 @@ private fun DrawerContent(
                         selectedIconColor = c.onSurface,
                         unselectedIconColor = c.onSurface,
                     ),
-                modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),
+//                modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding),
             )
         }
     }

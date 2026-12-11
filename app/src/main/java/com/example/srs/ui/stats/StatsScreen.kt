@@ -53,9 +53,9 @@ fun StatsScreen(
 ) {
     val container = LocalAppContainer.current
     val vm: StatsViewModel = viewModel(factory = viewModelFactory { initializer { StatsViewModel(container, deckId) } })
-    val s = vm.state.collectAsStateWithLifecycle()
+    val s = vm.state.collectAsStateWithLifecycle(initialValue = StatsUiState())
     val c = LocalSrsColors.current
-    var pickDeck = remember { mutableStateOf(false) }
+    val pickDeck = remember { mutableStateOf(false) }
 
     Scaffold(
         containerColor = c.background,

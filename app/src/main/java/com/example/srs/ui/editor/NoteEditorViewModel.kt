@@ -11,8 +11,6 @@ import com.example.srs.domain.utils.DeckType
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -36,10 +34,8 @@ data class EditorUiState(
 class NoteEditorViewModel(
     private val c: AppContainer,
     private val noteId: String,
-    private val deckId: String,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(EditorUiState())
-    val state: StateFlow<EditorUiState> = _state.asStateFlow()
+    val state = MutableStateFlow(EditorUiState())
 
     val languages: List<Lang> get() = c.languageProvider.languages
 
@@ -55,8 +51,8 @@ class NoteEditorViewModel(
                     .map { it.deck }
             val note = if (noteId.isNotEmpty()) c.noteRepository.getNote(noteId) else null
             existing = note
-            val deck = decks.firstOrNull { it.id.contentEquals((note?.deckId ?: deckId)) } ?: decks.firstOrNull()
-            _state.value =
+            val deck = decks.firstOrNull { it.id == note?.deckId } ?: decks.firstOrNull()
+            state.value =
                 EditorUiState(
                     loading = false,
                     isNew = note == null,
@@ -70,25 +66,23 @@ class NoteEditorViewModel(
     }
 
     fun onFront(text: String) {
-        _state.update { it.copy(front = text) }
-        scheduleIpa()
+        state.update { it.copy(front = text) }
+        generateIpa()
     }
 
-    fun onBack(text: String) = _state.update { it.copy(back = text) }
-
-    fun onIpa(text: String) = _state.update { it.copy(ipa = text) }
+    fun onBack(text: String) = state.update { it.copy(back = text) }
 
     fun startIpaEdit() {
         ipaJob?.cancel()
-        _state.update { it.copy(ipaEditable = true, ipaCursor = IpaSymbols.strip(it.ipa).length) }
+        state.update { it.copy(ipaEditable = true, ipaCursor = IpaSymbols.strip(it.ipa).length) }
     }
 
-    fun stopIpaEdit(): Unit = _state.update { if (it.ipaEditable) it.copy(ipaEditable = false) else it }
+    fun stopIpaEdit(): Unit = state.update { if (it.ipaEditable) it.copy(ipaEditable = false) else it }
 
-    fun ipaSetCursor(position: Int): Unit = _state.update { it.copy(ipaCursor = position.coerceIn(0, IpaSymbols.strip(it.ipa).length)) }
+    fun ipaSetCursor(position: Int): Unit = state.update { it.copy(ipaCursor = position.coerceIn(0, IpaSymbols.strip(it.ipa).length)) }
 
     fun ipaInsert(symbol: String): Unit =
-        _state.update { st ->
+        state.update { st ->
             val inner = IpaSymbols.strip(st.ipa)
             val pos = st.ipaCursor.coerceIn(0, inner.length)
             val updated = inner.substring(0, pos) + symbol + inner.substring(pos)
@@ -96,7 +90,7 @@ class NoteEditorViewModel(
         }
 
     fun ipaBackspace() =
-        _state.update { st ->
+        state.update { st ->
             val inner = IpaSymbols.strip(st.ipa)
             val pos = st.ipaCursor.coerceIn(0, inner.length)
             if (pos == 0) {
@@ -107,8 +101,8 @@ class NoteEditorViewModel(
         }
 
     fun selectDeck(deck: Deck) {
-        _state.update { it.copy(deck = deck) }
-        scheduleIpa()
+        state.update { it.copy(deck = deck) }
+        generateIpa()
     }
 
     fun createDeck(
@@ -119,18 +113,18 @@ class NoteEditorViewModel(
         viewModelScope.launch {
             val id = c.deckRepository.createDeck(name, type, lang)
             val deck = c.deckRepository.getDeck(id) ?: return@launch
-            _state.update { it.copy(deck = deck, decks = it.decks + deck) }
+            state.update { it.copy(deck = deck, decks = it.decks + deck) }
         }
     }
 
-    private fun scheduleIpa() {
+    private fun generateIpa() {
         ipaJob?.cancel()
-        val st = _state.value
+        val st = state.value
         val deck = st.deck ?: return
         val lang = deck.language ?: return
         if (!deck.isLanguage || !deck.configuration.ipaEnabled || st.ipaEditable) return
         if (st.front.isBlank()) {
-            _state.update { it.copy(ipa = "") }
+            state.update { it.copy(ipa = "") }
             return
         }
         val text = st.front
@@ -138,27 +132,29 @@ class NoteEditorViewModel(
             viewModelScope.launch {
                 delay(400)
                 val ipa = c.ipaGenerator.generate(text, lang)
-                _state.update { it.copy(ipa = ipa) }
+                state.update { it.copy(ipa = ipa) }
             }
     }
 
     fun regenerateIpa() {
-        val st = _state.value
+        ipaJob?.cancel()
+        val st = state.value
         val lang = st.deck?.language ?: return
         if (st.front.isBlank()) return
-        viewModelScope.launch {
-            val ipa = c.ipaGenerator.generate(st.front, lang)
-            _state.update { it.copy(ipa = ipa, ipaEditable = false) }
-        }
+        ipaJob =
+            viewModelScope.launch {
+                val ipa = c.ipaGenerator.generate(st.front, lang)
+                state.update { it.copy(ipa = ipa, ipaEditable = false) }
+            }
     }
 
-    fun clear() = _state.update { it.copy(front = "", back = "", ipa = "", ipaEditable = false) }
+    fun clear() = state.update { it.copy(front = "", back = "", ipa = "", ipaEditable = false) }
 
     private var saving = false
 
     fun save(onDone: (SaveOutcome) -> Unit) {
         if (saving) return
-        val st = _state.value
+        val st = state.value
         val deck = st.deck ?: return onDone(SaveOutcome.INVALID)
         if (st.front.isBlank() || st.back.isBlank()) return onDone(SaveOutcome.INVALID)
         saving = true

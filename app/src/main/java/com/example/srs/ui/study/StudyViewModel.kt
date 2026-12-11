@@ -31,13 +31,15 @@ data class StudyUiState(
         get() = mode == StudyMode.TRANSCRIPTION && deck?.isLanguage == true && deck.configuration.ipaEnabled
 }
 
+const val LEARN_AHEAD = 20 * StudyQueue.MINUTE
+const val MAX_ANSWER_TIME = 60_000L
+
 class StudyViewModel(
     private val c: AppContainer,
     private val deckId: String,
     mode: StudyMode,
 ) : ViewModel() {
-    private val _state = MutableStateFlow(StudyUiState(mode = mode))
-    val state: StateFlow<StudyUiState> = _state.asStateFlow()
+    val state = MutableStateFlow(StudyUiState(mode = mode))
 
     private val queue = ArrayDeque<StudyCard>()
 
@@ -55,11 +57,11 @@ class StudyViewModel(
         viewModelScope.launch {
             val deck = c.deckRepository.getDeck(deckId)
             if (deck == null) {
-                _state.update { it.copy(loading = false) }
+                state.update { it.copy(loading = false) }
                 return@launch
             }
             queue.addAll(c.cardRepository.getStudyQueue(deckId, System.currentTimeMillis()))
-            _state.update {
+            state.update {
                 it.copy(deck = deck, mode = if (deck.isLanguage) it.mode else StudyMode.PLAIN)
             }
             publish()
@@ -68,7 +70,7 @@ class StudyViewModel(
 
     private fun publish() {
         shownAt = System.currentTimeMillis()
-        _state.update {
+        state.update {
             it.copy(
                 loading = false,
                 current = queue.firstOrNull(),
@@ -82,10 +84,10 @@ class StudyViewModel(
 
     private suspend fun syncQueue() {
         c.deckRepository.getDeck(deckId)?.let { deck ->
-            _state.update { it.copy(deck = deck, mode = if (deck.isLanguage) it.mode else StudyMode.PLAIN) }
+            state.update { it.copy(deck = deck, mode = if (deck.isLanguage) it.mode else StudyMode.PLAIN) }
         }
         val fresh = c.cardRepository.getStudyQueue(deckId, System.currentTimeMillis())
-        var freshById = fresh.associateBy { it.id }
+        val freshById = fresh.associateBy { it.id }
         val kept = queue.mapNotNull { freshById[it.id] }
         val keptIds = kept.mapTo(HashSet()) { it.id }
         queue.clear()
@@ -94,12 +96,12 @@ class StudyViewModel(
     }
 
     fun refreshContent() {
-        if (_state.value.loading || busy) return
+        if (state.value.loading || busy) return
         viewModelScope.launch {
             val before = queue.firstOrNull()?.id
             syncQueue()
             if (queue.firstOrNull()?.id == before) {
-                _state.update { it.copy(current = queue.firstOrNull(), counts = StudyQueue.counts(queue.map { q -> q.card })) }
+                state.update { it.copy(current = queue.firstOrNull(), counts = StudyQueue.counts(queue.map { q -> q.card })) }
             } else {
                 publish()
             }
@@ -109,7 +111,7 @@ class StudyViewModel(
     fun deleteCurrentNote() {
         if (busy) return
         val noteId =
-            _state.value.current
+            state.value.current
                 ?.note
                 ?.id ?: return
         busy = true
@@ -127,17 +129,17 @@ class StudyViewModel(
     }
 
     fun showAnswer() {
-        val st = _state.value
+        val st = state.value
         val current = st.current ?: return
         val deck = st.deck ?: return
         val now = System.currentTimeMillis()
 
-        _state.update { it.copy(answerShown = true, intervals = c.scheduler.previewIntervals(current.card, deck, now)) }
+        state.update { it.copy(answerShown = true, intervals = c.scheduler.previewIntervals(current.card, deck, now)) }
     }
 
     fun rate(rating: Rating) {
         if (busy) return
-        val st = _state.value
+        val st = state.value
         val current = st.current ?: return
         val deck = st.deck ?: return
         busy = true
@@ -187,11 +189,5 @@ class StudyViewModel(
                 busy = false
             }
         }
-    }
-
-    private companion object {
-        /** Карточки, которые вернутся в течение 20 минут, остаются в текущей сессии. */
-        const val LEARN_AHEAD = 20 * StudyQueue.MINUTE
-        const val MAX_ANSWER_TIME = 60_000L
     }
 }

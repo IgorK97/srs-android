@@ -5,11 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.srs.di.AppContainer
 import com.example.srs.domain.models.Deck
 import com.example.srs.domain.models.Lang
-import com.example.srs.domain.utils.DeckType
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -17,26 +13,22 @@ class DeckSettingsViewModel(
     private val c: AppContainer,
     private val deckId: String,
 ) : ViewModel() {
-    private val _deck = MutableStateFlow<Deck?>(null)
-    val deck: StateFlow<Deck?> = _deck.asStateFlow()
+    val deck = MutableStateFlow<Deck?>(null)
     val languages: List<Lang> get() = c.languageProvider.languages
 
     init {
-        viewModelScope.launch { _deck.value = c.deckRepository.getDeck(deckId) }
+        viewModelScope.launch { deck.value = c.deckRepository.getDeck(deckId) }
     }
 
-    fun edit(transform: (Deck) -> Deck) = _deck.update { it?.let(transform) }
-
-    fun setType(type: DeckType) =
-        edit {
-            it.copy(type = type, language = it.language ?: if (type == DeckType.LANGUAGE) languages.firstOrNull() else null)
-        }
+    // редактирование в памяти, сохранение ниже
+    fun edit(transform: (Deck) -> Deck) = deck.update { deck -> if (deck != null) transform(deck) else null }
 
     fun save(onDone: () -> Unit) {
+        val currentDeck = deck.value ?: return
         viewModelScope.launch {
-            _deck.value?.let { c.deckRepository.updateDeck(it) }
-            onDone()
+            c.deckRepository.updateDeck(currentDeck)
         }
+        onDone()
     }
 
     fun resetProgress() {
@@ -50,12 +42,11 @@ class DeckSettingsViewModel(
         }
     }
 
-    /** Создаёт IPA для всех карточек колоды, где он пуст. Возвращает число обновлённых. */
     fun generateIpaForAll(onDone: (Int) -> Unit) {
-        val lang = _deck.value?.language ?: return
+        val lang = deck.value?.language ?: return
         viewModelScope.launch {
             var n = 0
-            c.noteRepository.getNotes(deckId).first().forEach { withCards ->
+            c.noteRepository.getNotes(deckId).forEach { withCards ->
                 val note = withCards.note
                 if (note.ipa.isBlank()) {
                     c.noteRepository.update(note.copy(ipa = c.ipaGenerator.generate(note.front, lang)))

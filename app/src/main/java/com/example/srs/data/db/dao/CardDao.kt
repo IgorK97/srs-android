@@ -68,6 +68,9 @@ abstract class CardDao {
     @Query("$CARD_ROW_SELECT WHERE n.deck_id = :deckId ORDER BY n.created, n.note_id, c.ordinal")
     abstract fun observeRows(deckId: ByteArray): Flow<List<CardRow>>
 
+    @Query("$CARD_ROW_SELECT WHERE n.deck_id = :deckId ORDER BY n.created, n.note_id, c.ordinal")
+    abstract fun getRows(deckId: ByteArray): List<CardRow>
+
     @Query("$CARD_ROW_SELECT WHERE c.card_id IN (:ids)")
     abstract suspend fun getRows(ids: List<ByteArray>): List<CardRow>
 

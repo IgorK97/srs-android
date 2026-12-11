@@ -43,7 +43,7 @@ data class CardEntity(
     @ColumnInfo(name = "last_review_at") val lastReviewAt: Long?,
     @ColumnInfo(name = "status_id") val statusId: Int,
     @ColumnInfo(name = "queue_id") val queueId: Int,
-    /** Когда карточку показать в следующий раз (мс UTC). NULL у новых. */
+    /** Когда карточку показать в следующий раз (мс). NULL у новых */
     val due: Long?,
     val reps: Int,
     val lapses: Int,

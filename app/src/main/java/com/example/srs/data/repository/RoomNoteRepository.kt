@@ -34,7 +34,7 @@ class RoomNoteRepository(
     private val decks = db.deckDao()
     private val graves = db.graveDao()
 
-    override fun observeNotes(deckId: String): Flow<List<NoteWithCards>> =
+    override fun getNotes(deckId: String): Flow<List<NoteWithCards>> =
         cards.observeRows(deckId.toDbId()).map { rows ->
             rows
                 .groupBy { it.noteId.toList() }

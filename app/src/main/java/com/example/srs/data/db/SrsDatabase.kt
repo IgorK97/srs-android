@@ -3,12 +3,9 @@ package com.example.srs.data.db
 import androidx.room.Database
 import androidx.room.RoomDatabase
 import com.example.srs.data.db.dao.CardDao
-import com.example.srs.data.db.dao.CollectionDao
 import com.example.srs.data.db.dao.DeckDao
 import com.example.srs.data.db.dao.GraveDao
-import com.example.srs.data.db.dao.MediaDao
 import com.example.srs.data.db.dao.NoteDao
-import com.example.srs.data.db.dao.TagDao
 import com.example.srs.data.db.entity.core.CardEntity
 import com.example.srs.data.db.entity.core.CollectionEntity
 import com.example.srs.data.db.entity.core.DeckEntity
@@ -30,13 +27,11 @@ import com.example.srs.data.db.entity.lookups.ReviewTypeEntity
 import com.example.srs.data.db.entity.lookups.StatusEntity
 
 /**
- * Единственная точка входа в SQLite.
- *
- * Как менять схему (подробно — в SrsMigrations.kt):
+ * Процесс изменения схемы:
  *  1. поменять @Entity;
- *  2. увеличить [version] на 1;
+ *  2. увеличить version на 1;
  *  3. написать Migration(старая, новая) и добавить в SrsMigrations.ALL;
- *  4. собрать проект — Room создаст app/schemas/.../<version>.json; закоммитить его.
+ *  4. собрать проект — Room создаст app/schemas/.../<version>.json.
  */
 @Database(
     entities = [
@@ -57,12 +52,6 @@ abstract class SrsDatabase : RoomDatabase() {
     abstract fun noteDao(): NoteDao
 
     abstract fun cardDao(): CardDao
-
-    abstract fun tagDao(): TagDao
-
-    abstract fun mediaDao(): MediaDao
-
-    abstract fun collectionDao(): CollectionDao
 
     abstract fun graveDao(): GraveDao
 

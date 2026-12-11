@@ -55,9 +55,9 @@ class RoomStatsRepository(
                                 val rows = reviewsByDay[day].orEmpty()
                                 DayReviews(
                                     day = day,
-                                    learn = rows.count { it.reviewTypeId == ReviewTypeIds.LEARN },
-                                    relearn = rows.count { it.reviewTypeId == ReviewTypeIds.RELEARN },
-                                    review = rows.count { it.reviewTypeId == ReviewTypeIds.REVIEW },
+                                    learn = rows.count { it.reviewTypeId == ReviewTypeIds.LEARNING },
+                                    relearn = rows.count { it.reviewTypeId == ReviewTypeIds.RELEARNING },
+                                    review = rows.count { it.reviewTypeId == ReviewTypeIds.REPETITION },
                                 )
                             },
                         added = days.map { DayAdded(it, createdByDay[it] ?: 0) },

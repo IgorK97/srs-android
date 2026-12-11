@@ -10,7 +10,7 @@ const val CARD_ROW_SELECT =
         "n.deck_id as deck_id, n.fields as fields, n.created as created " +
         "FROM cards c JOIN notes n ON n.note_id = c.note_id"
 
-/** Заметка вместе с её основной карточкой (ordinal = 0). */
+/** Сущность карточки вместе с данными записи (заметки) */
 data class CardRow(
     @ColumnInfo(name = "card_id") val cardId: ByteArray,
     @ColumnInfo(name = "note_id") val noteId: ByteArray,

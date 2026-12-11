@@ -9,13 +9,7 @@ import com.example.srs.domain.utils.DeckType
 import com.example.srs.domain.utils.StudyMode
 import org.json.JSONObject
 
-internal object DeckMapper {
-    fun typeId(type: DeckType): Int =
-        when (type) {
-            DeckType.REGULAR -> DeckTypeIds.REGULAR
-            DeckType.LANGUAGE -> DeckTypeIds.LANGUAGE
-        }
-
+object DeckMapper {
     fun configJson(d: Deck): String =
         JSONObject()
             .put("lang", d.language?.tag ?: JSONObject.NULL)
@@ -40,16 +34,18 @@ internal object DeckMapper {
             .toString()
 
     fun toDomain(e: DeckEntity): Deck {
-        val cfg = runCatching { JSONObject(e.configuration) }.getOrDefault(JSONObject())
+        val cfg = JSONObject(e.configuration)
         val defaultDeckConfig = DeckConfiguration()
         return Deck(
             id = e.id.toDomainId(),
             name = e.name,
-            type = if (e.deckTypeId == DeckTypeIds.LANGUAGE) DeckType.LANGUAGE else DeckType.REGULAR,
             language = if (cfg.isNull("lang")) null else Languages.byTag(cfg.getString("lang")),
             studyMode =
-                runCatching { StudyMode.valueOf(cfg.optString("studyMode", "NORMAL")) }
-                    .getOrDefault(StudyMode.PLAIN),
+                try {
+                    StudyMode.valueOf(cfg.optString("studyMode", "NORMAL"))
+                } catch (err: Exception) {
+                    StudyMode.PLAIN
+                },
             configuration =
                 DeckConfiguration(
                     ipaEnabled = cfg.optBoolean("ipaEnabled", defaultDeckConfig.ipaEnabled),
@@ -74,6 +70,13 @@ internal object DeckMapper {
                             defaultDeckConfig.learningSteps,
                         ),
                 ),
+            type = if (e.deckTypeId == DeckTypeIds.LANGUAGE) DeckType.LANGUAGE else DeckType.REGULAR,
         )
     }
+
+    fun typeId(type: DeckType): Int =
+        when (type) {
+            DeckType.REGULAR -> DeckTypeIds.REGULAR
+            DeckType.LANGUAGE -> DeckTypeIds.LANGUAGE
+        }
 }

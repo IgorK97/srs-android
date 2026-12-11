@@ -7,9 +7,6 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.example.srs.data.db.entity.lookups.DeckTypeEntity
 
-/** Время везде — миллисекунды Unix-эпохи (UTC).
- * Идентификаторы данных — UUID-блобы. */
-
 @Entity(
     tableName = "decks",
     foreignKeys = [
@@ -28,7 +25,6 @@ data class DeckEntity(
     val modified: Long,
     val usn: Long,
     @ColumnInfo(name = "deck_type_id") val deckTypeId: Int,
-    /** json: язык, режим обучения, лимиты в день и т.д. */
     val configuration: String,
 ) {
     override fun equals(other: Any?): Boolean {

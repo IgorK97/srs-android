@@ -2,8 +2,9 @@ package com.example.srs.data.ipa
 
 import android.content.Context
 import java.io.File
+import java.io.InputStream
 
-internal class EspeakDataInstaller(
+class EspeakDataInstaller(
     private val context: Context,
 ) {
     val parentDir: File = File(context.filesDir, "espeak")
@@ -27,7 +28,8 @@ internal class EspeakDataInstaller(
     ) {
         val children = context.assets.list(assetPath).orEmpty()
         if (children.isEmpty()) {
-            target.parentFile?.mkdir()
+//            target.parentFile?.mkdir()
+//            val input = context.assets.open(assetPath)
             context.assets.open(assetPath).use { input ->
                 target.outputStream().use { output -> input.copyTo(output) }
             }

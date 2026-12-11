@@ -6,19 +6,17 @@ import com.example.srs.data.db.entity.lookups.constants.FIELD_SEPARATOR
 import com.example.srs.data.db.entity.lookups.constants.NoteTypeIds
 import com.example.srs.domain.models.Note
 
-internal object NoteMapper {
+object NoteMapper {
     fun encodeFields(
         note: Note,
         withIpa: Boolean,
     ): String {
         val sep = FIELD_SEPARATOR.toString()
-        val parts =
-            buildList {
-                add(note.front)
-                add(note.back)
-                if (withIpa) add(note.ipa)
-            }
-        return parts.joinToString(sep) { it.replace(sep, "") }
+        val parts = mutableListOf(note.front, note.back)
+        if (withIpa) {
+            parts.add(note.ipa)
+        }
+        return parts.joinToString(sep) { stringPart -> stringPart.replace(sep, "") }
     }
 
     fun noteTypeId(isLanguageDeck: Boolean): Int = if (isLanguageDeck) NoteTypeIds.LANGUAGE else NoteTypeIds.BASIC

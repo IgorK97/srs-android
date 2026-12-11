@@ -26,8 +26,8 @@ import kotlinx.coroutines.flow.map
 
 class RoomDeckRepository(
     private val db: SrsDatabase,
-    private val clock: () -> Long = { System.currentTimeMillis() },
 ) : DeckRepository {
+    private val clock: () -> Long = { System.currentTimeMillis() }
     private val decks = db.deckDao()
     private val cards = db.cardDao()
     private val graves = db.graveDao()
@@ -35,14 +35,11 @@ class RoomDeckRepository(
 
     // flow { } вычисляет «конец сегодняшнего дня» при каждом новом подписчике.
     // (Если приложение открыто через полночь, счётчики обновятся при следующей подписке.)
-    override fun observeDecks(): Flow<List<DeckWithCounts>> =
+    override fun getDecks(): Flow<List<DeckWithCounts>> =
         flow {
-//            emitAll(decks.observeWithCounts(StudyQueue.endOfDay(clock())))
             val now = clock()
             emitAll(decks.observeWithCounts(StudyQueue.endOfDay(now), StudyQueue.startOfDay(now)))
         }.map { rows -> rows.map { it.toDomain() } }
-
-    override fun observeDeck(id: String): Flow<Deck?> = decks.observe(id.toDbId()).map { it?.let(DeckMapper::toDomain) }
 
     override suspend fun getDeck(id: String): Deck? = decks.get(id.toDbId())?.let(DeckMapper::toDomain)
 
@@ -87,14 +84,14 @@ class RoomDeckRepository(
             decks.update(
                 id = deckId,
                 name = deck.name,
-                typeId = DeckMapper.typeId(deck.type),
+//                typeId = DeckMapper.typeId(deck.type),
                 config = DeckMapper.configJson(deck),
                 now = now,
                 usn = Usn.PENDING,
             )
             // проверить, что будет, если поменять
             // с языкового на обычный и обратно
-            notes.setTypeForDeck(deckId, NoteMapper.noteTypeId(deck.type == DeckType.LANGUAGE), now)
+//            notes.setTypeForDeck(deckId, NoteMapper.noteTypeId(deck.type == DeckType.LANGUAGE), now)
         }
     }
 

@@ -9,12 +9,12 @@ import com.example.srs.domain.utils.CardState
 import com.example.srs.domain.utils.Rating
 import kotlin.math.max
 
-internal object CardMapper {
+object CardMapper {
     fun statusId(state: CardState): Int =
         when (state) {
             CardState.NEW -> StatusIds.NEW
             CardState.LEARNING -> StatusIds.LEARNING
-            CardState.REPETITION -> StatusIds.REVIEW
+            CardState.REPETITION -> StatusIds.REPETITION
             CardState.RELEARNING -> StatusIds.RELEARNING
         }
 
@@ -30,7 +30,7 @@ internal object CardMapper {
         when (statusId) {
             StatusIds.NEW -> CardState.NEW
             StatusIds.LEARNING -> CardState.LEARNING
-            StatusIds.REVIEW -> CardState.REPETITION
+            StatusIds.REPETITION -> CardState.REPETITION
             StatusIds.RELEARNING -> CardState.RELEARNING
             else -> error("Неизвестный статус=$statusId")
         }

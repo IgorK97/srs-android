@@ -4,7 +4,6 @@ import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.PrimaryKey
 
-/** Единственная строка (id = 1) с метаданными коллекции. */
 @Entity(tableName = "collection")
 data class CollectionEntity(
     @PrimaryKey val id: Int,

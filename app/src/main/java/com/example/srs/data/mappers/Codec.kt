@@ -1,7 +1,6 @@
 package com.example.srs.data.mappers
 
 import org.json.JSONObject
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 fun ByteArray.toDomainId(): String =
@@ -25,12 +24,12 @@ fun JSONObject.optLongList(
     val array = optJSONArray(key) ?: return default
     val result = ArrayList<Long>(array.length())
 
-    for (i in 0 until array.length()) { // инфиксная функция
-        when (val value = array.opt(i)) {
-            is Number -> result.add(value.toLong())
-            is String -> value.toLongOrNull()?.let(result::add)
-        }
+    for (i in 0 until array.length()) {
+        val value = array.optLong(i)
+        result.add(value)
     }
-
-    return result.ifEmpty { default }
+    if (result.isEmpty()) {
+        return default
+    }
+    return result
 }

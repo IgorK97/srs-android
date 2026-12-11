@@ -101,31 +101,4 @@ class RoomCardRepository(
             now = clock(),
         )
     }
-
-    override suspend fun rescheduleNotesToNow(noteIds: Set<String>) {
-        val now = clock()
-        db.withTransaction {
-            noteIds
-                .map {
-                    it.toDbId()
-                }.chunked(SQL_CHUNK)
-                .forEach {
-                    cards.rescheduleChunk(it, now)
-                }
-        }
-    }
-
-    override suspend fun setSchedule(
-        cardId: String,
-        state: CardState,
-        dueAt: Long?,
-        lastReviewedAt: Long?,
-    ) = cards.setSchedule(
-        cardId = cardId.toDbId(),
-        statusId = CardMapper.statusId(state),
-        queueId = CardMapper.queueId(state),
-        due = dueAt,
-        lastReviewAt = lastReviewedAt,
-        now = clock(),
-    )
 }

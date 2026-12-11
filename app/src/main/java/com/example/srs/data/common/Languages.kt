@@ -10,5 +10,5 @@ object Languages {
 
     val DEFAULT: Lang = americanEnglish
 
-    fun byTag(tag: String?): Lang? = all.firstOrNull { it.tag == tag }
+    fun byTag(tag: String): Lang? = all.firstOrNull { it.tag == tag }
 }

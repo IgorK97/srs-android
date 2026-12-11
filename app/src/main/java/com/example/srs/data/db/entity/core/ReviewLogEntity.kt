@@ -32,10 +32,8 @@ import com.example.srs.data.db.entity.lookups.ReviewTypeEntity
 )
 data class ReviewLogEntity(
     @PrimaryKey @ColumnInfo(name = "revlog_id") val id: ByteArray,
-    /** NULL, если карточку удалили: история повторений остаётся. */
     @ColumnInfo(name = "card_id") val cardId: ByteArray?,
     val usn: Long,
-    /** Сколько миллисекунд пользователь отвечал. */
     @ColumnInfo(name = "time_delay") val timeDelay: Long,
     @ColumnInfo(name = "review_date") val reviewDate: Long,
     @ColumnInfo(name = "review_type_id") val reviewTypeId: Int,

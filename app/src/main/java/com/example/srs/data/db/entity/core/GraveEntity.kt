@@ -6,7 +6,6 @@ import androidx.room.ForeignKey
 import androidx.room.Index
 import com.example.srs.data.db.entity.lookups.EntityTypeEntity
 
-/** «Надгробия» удалённых сущностей — понадобятся для синхронизации. */
 @Entity(
     tableName = "graves",
     primaryKeys = ["entity_id", "entity_type_id"],

@@ -18,30 +18,31 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 abstract class CardDao {
-    // Карточка в изучении (learning.relearning), срок наступил. Дневным лимитом повторений НЕ ограничиваются:
-    // иначе карточка, которую только начали учить, пропала бы из очереди посреди изучения
+    // Список карточек в изучении с наступившим сроком. Дневным лимитом не ограничивается,
+    // чтобы не пропала посреди обучения
     @Query(
         "$CARD_ROW_SELECT WHERE n.deck_id = :deckId " +
             "AND c.status_id IN (${StatusIds.LEARNING}, ${StatusIds.RELEARNING}) " +
-            "AND COALESCE(c.due, 0) <= :cutoff ORDER BY c.due",
+            "AND COALESCE(c.due, 0) <= :until ORDER BY c.due",
     )
     abstract suspend fun learningRows(
         deckId: ByteArray,
-        cutoff: Long,
+        until: Long,
     ): List<CardRow>
 
-    // Карточки на повторение, срок наступил, самые просроченные первыми
+    // Карточки на повторение, срок наступил, самые просроченные первыми, с лимитом
     @Query(
-        "$CARD_ROW_SELECT WHERE n.deck_id = :deckId AND c.status_id = ${StatusIds.REVIEW} " +
-            "AND COALESCE(c.due, 0) <= :cutoff ORDER BY c.due LIMIT :limit",
+        "$CARD_ROW_SELECT WHERE n.deck_id = :deckId AND c.status_id = ${StatusIds.REPETITION} " +
+            "AND COALESCE(c.due, 0) <= :until ORDER BY c.due LIMIT :limit",
     )
     abstract suspend fun reviewRows(
         deckId: ByteArray,
-        cutoff: Long,
+        until: Long,
         limit: Int,
     ): List<CardRow>
 
-    // Сколько карточек колоды впервые получили ответ сегодня (= потрачено из дневного лимита новых)
+    // Сколько карточек колоды впервые получили ответ сегодня
+    // (то есть потрачено из дневного лимита новых) - !!!потом дописать для случая сброса
     @Query(
         "SELECT COUNT(*) FROM cards c JOIN notes n ON n.note_id = c.note_id WHERE n.deck_id = :deckId " +
             "AND EXISTS (SELECT 1 FROM review_log l WHERE l.card_id = c.card_id AND l.review_date>=:dayStart) " +
@@ -52,10 +53,11 @@ abstract class CardDao {
         dayStart: Long,
     ): Int
 
+    // Сколько карточек было повторено сегодня (потом подумать над нот нул)
     @Query(
         "SELECT COUNT(DISTINCT l.card_id) FROM review_log l " +
             "JOIN cards c ON c.card_id = l.card_id JOIN notes n ON n.note_id = c.note_id " +
-            "WHERE n.deck_id = :deckId AND l.review_type_id = ${ReviewTypeIds.REVIEW} AND l.review_date >= :dayStart",
+            "WHERE n.deck_id = :deckId AND l.review_type_id = ${ReviewTypeIds.REPETITION} AND l.review_date >= :dayStart",
     )
     abstract suspend fun reviewedToday(
         deckId: ByteArray,
@@ -71,17 +73,6 @@ abstract class CardDao {
 
     @Query("SELECT * FROM cards WHERE card_id = :cardId")
     abstract suspend fun getById(cardId: ByteArray): CardEntity?
-
-    // карточки, которые пора показать (не новые, срок наступил), самые просроченные первыми
-    @Query(
-        "$CARD_ROW_SELECT WHERE n.deck_id = :deckId AND c.status_id != ${StatusIds.NEW} " +
-            "AND COALESCE(c.due, 0) <= :cutoff ORDER BY c.due LIMIT :limit",
-    )
-    abstract suspend fun dueRows(
-        deckId: ByteArray,
-        cutoff: Long,
-        limit: Int,
-    ): List<CardRow>
 
     @Query(
         "$CARD_ROW_SELECT WHERE n.deck_id = :deckId AND c.status_id = ${StatusIds.NEW} " +
@@ -118,7 +109,7 @@ abstract class CardDao {
     @Query("DELETE FROM review_log WHERE revlog_id = :logId")
     abstract suspend fun deleteLog(logId: ByteArray)
 
-    // разрешает переопределять - аналог override
+    // применение результата расмсотрения карточки
     @Transaction
     open suspend fun applyReview(
         cardId: ByteArray,
@@ -138,9 +129,9 @@ abstract class CardDao {
         val card = getById(cardId) ?: return
         val reviewType =
             when (card.statusId) {
-                StatusIds.REVIEW -> ReviewTypeIds.REVIEW
-                StatusIds.RELEARNING -> ReviewTypeIds.RELEARN
-                else -> ReviewTypeIds.LEARN
+                StatusIds.REPETITION -> ReviewTypeIds.REPETITION
+                StatusIds.RELEARNING -> ReviewTypeIds.RELEARNING
+                else -> ReviewTypeIds.LEARNING
             }
         updateScheduling(
             cardId = cardId,
@@ -169,7 +160,7 @@ abstract class CardDao {
         )
     }
 
-    // Отмена ответа: полное прежнее состояние карточки + ударение строки журнала
+    // отмена ответа: полное прежнее состояние карточки + ударение строки журнала
     @Transaction
     open suspend fun undoReview(
         cardId: ByteArray,
@@ -202,28 +193,6 @@ abstract class CardDao {
     }
 
     @Query(
-        "UPDATE cards SET status_id = :statusId, queue_id = :queueId, due = :due, last_review_at = :lastReviewAt, " +
-            "modified = :now, usn = ${Usn.PENDING} WHERE card_id = :cardId",
-    )
-    abstract suspend fun setSchedule(
-        cardId: ByteArray,
-        statusId: Int,
-        queueId: Int,
-        due: Long?,
-        lastReviewAt: Long?,
-        now: Long,
-    )
-
-    @Query(
-        "UPDATE cards SET due = :now, modified = :now, usn = ${Usn.PENDING} " +
-            "WHERE note_id IN (:noteIds) AND status_id != ${StatusIds.NEW}",
-    )
-    abstract suspend fun rescheduleChunk(
-        noteIds: List<ByteArray>,
-        now: Long,
-    )
-
-    @Query(
         "UPDATE cards SET status_id = ${StatusIds.NEW}, queue_id = ${QueueIds.NEW}, due = NULL, reps = 0, lapses = 0, " +
             "last_review_at = NULL, scheduler_data = NULL, factor = :initialEase, learning_step = 0, " +
             "modified = :now, usn = ${Usn.PENDING} " +
@@ -235,12 +204,13 @@ abstract class CardDao {
         now: Long,
     )
 
+    // для статистики получить число новых, свеже/слабо выученных, закрепленных и изучаемых
     @Query(
         "SELECT " +
             "COALESCE(SUM(CASE WHEN c.status_id = ${StatusIds.NEW} THEN 1 ELSE 0 END), 0) AS new_count, " +
-            "COALESCE(SUM(CASE WHEN c.status_id = ${StatusIds.REVIEW} " +
+            "COALESCE(SUM(CASE WHEN c.status_id = ${StatusIds.REPETITION} " +
             "AND COALESCE(c.due - c.last_review_at, 0) < :matureMs THEN 1 ELSE 0 END), 0) As young, " +
-            "COALESCE(SUM(CASE WHEN c.status_id = ${StatusIds.REVIEW} " +
+            "COALESCE(SUM(CASE WHEN c.status_id = ${StatusIds.REPETITION} " +
             "AND COALESCE(c.due - c.last_review_at, 0) >= :matureMs THEN 1 ELSE 0 END), 0) AS mature, " +
             "COALESCE(SUM(CASE WHEN c.status_id IN (${StatusIds.LEARNING}, ${StatusIds.RELEARNING}) " +
             "THEN 1 ELSE 0 END), 0) AS learning " +
@@ -263,8 +233,7 @@ abstract class CardDao {
     @Query(
         "SELECT l.review_date AS review_date, l.review_type_id AS review_type_id FROM review_log l " +
             "JOIN cards c ON c.card_id = l.card_id JOIN notes n ON n.note_id = c.note_id " +
-            "WHERE n.deck_id = :deckId AND l.review_date >= :since " +
-            "AND l.review_type_id IN (${ReviewTypeIds.LEARN}, ${ReviewTypeIds.REVIEW}, ${ReviewTypeIds.RELEARN})",
+            "WHERE n.deck_id = :deckId AND l.review_date >= :since ",
     )
     abstract fun observeReviewsSince(
         deckId: ByteArray,

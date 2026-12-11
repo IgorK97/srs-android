@@ -7,7 +7,6 @@ import com.example.srs.data.db.dao.rows.DeckWithCountsRow
 import com.example.srs.data.db.entity.core.DeckEntity
 import com.example.srs.data.db.entity.lookups.constants.Usn
 import com.example.srs.data.mappers.DeckMapper
-import com.example.srs.data.mappers.NoteMapper
 import com.example.srs.data.mappers.toDbId
 import com.example.srs.domain.contracts.repos.DeckRepository
 import com.example.srs.domain.models.Deck
@@ -31,17 +30,17 @@ class RoomDeckRepository(
     private val decks = db.deckDao()
     private val cards = db.cardDao()
     private val graves = db.graveDao()
-    private val notes = db.noteDao()
 
-    // flow { } вычисляет «конец сегодняшнего дня» при каждом новом подписчике.
-    // (Если приложение открыто через полночь, счётчики обновятся при следующей подписке.)
     override fun getDecks(): Flow<List<DeckWithCounts>> =
         flow {
             val now = clock()
             emitAll(decks.observeWithCounts(StudyQueue.endOfDay(now), StudyQueue.startOfDay(now)))
-        }.map { rows -> rows.map { it.toDomain() } }
+        }.map { decks -> decks.map { deck -> deck.toDomain() } }
 
-    override suspend fun getDeck(id: String): Deck? = decks.get(id.toDbId())?.let(DeckMapper::toDomain)
+    override suspend fun getDeck(id: String): Deck? {
+        val deck = decks.get(id.toDbId()) ?: return null
+        return DeckMapper.toDomain(deck)
+    }
 
     override suspend fun createDeck(
         name: String,
@@ -84,14 +83,10 @@ class RoomDeckRepository(
             decks.update(
                 id = deckId,
                 name = deck.name,
-//                typeId = DeckMapper.typeId(deck.type),
                 config = DeckMapper.configJson(deck),
                 now = now,
                 usn = Usn.PENDING,
             )
-            // проверить, что будет, если поменять
-            // с языкового на обычный и обратно
-//            notes.setTypeForDeck(deckId, NoteMapper.noteTypeId(deck.type == DeckType.LANGUAGE), now)
         }
     }
 
@@ -110,7 +105,7 @@ class RoomDeckRepository(
         cards.resetDeck(id.toDbId(), initialEase, clock())
     }
 
-    /** Лимиты «в день» применяются здесь, на уровне счётчиков. */
+    /** Применение счетчиков с учетом лимитов */
     private fun DeckWithCountsRow.toDomain(): DeckWithCounts {
         val d = DeckMapper.toDomain(deck)
         val review = minOf(reviewDue, StudyQueue.remainingReviews(d.configuration, reviewsDone))

@@ -11,7 +11,6 @@ import com.example.srs.domain.models.Card
 import com.example.srs.domain.models.ScheduleResult
 import com.example.srs.domain.models.StudyCard
 import com.example.srs.domain.services.StudyQueue
-import com.example.srs.domain.utils.CardState
 import com.example.srs.domain.utils.Rating
 import com.example.srs.domain.utils.newId
 
@@ -28,31 +27,29 @@ class RoomCardRepository(
     ): List<StudyCard> {
         val id = deckId.toDbId()
         return db.withTransaction {
-            val deck = decks.get(id)?.let(DeckMapper::toDomain) ?: return@withTransaction emptyList()
-            val cutoff = StudyQueue.endOfDay(now)
-            val dayStart = StudyQueue.startOfDay(now)
-            // Лимиты - в день, из них вычитаетося то, что уже сделано сегодня. Поэтому очередь
-            // одинаково пересобирается в любой момент и сама укорачивается или удлиняется
-            // при смене лимитов
-            val newLeft = StudyQueue.remainingNew(deck.configuration, cards.newIntroducedToday(id, dayStart))
-            val reviewsLeft = StudyQueue.remainingReviews(deck.configuration, cards.reviewedToday(id, dayStart))
+            val deckEntity = decks.get(id) ?: return@withTransaction emptyList()
+            val deck = DeckMapper.toDomain(deckEntity)
 
-            val learning = cards.learningRows(id, cutoff)
-            val review = if (reviewsLeft > 0) cards.reviewRows(id, cutoff, reviewsLeft) else emptyList()
+            val endOfDay = StudyQueue.endOfDay(now)
+            val startOfDay = StudyQueue.startOfDay(now)
+
+            val newLeft = StudyQueue.remainingNew(deck.configuration, cards.newIntroducedToday(id, startOfDay))
+            val reviewsLeft = StudyQueue.remainingReviews(deck.configuration, cards.reviewedToday(id, startOfDay))
+
+            val learning = cards.learningRows(id, endOfDay)
+            val review = if (reviewsLeft > 0) cards.reviewRows(id, endOfDay, reviewsLeft) else emptyList()
             val fresh = if (newLeft > 0) cards.newRows(id, newLeft) else emptyList()
-            ((learning + review).sortedBy { it.due ?: 0L } + fresh).map(CardMapper::toStudyCard)
+
+            var finalCol = learning + review
+            finalCol = finalCol.sortedBy { elem -> elem.due ?: 0L } + fresh
+            finalCol.map { elem -> CardMapper.toStudyCard(elem) }
         }
     }
 
     override suspend fun getStudyCards(ids: List<String>): List<StudyCard> {
-        val byId =
-            ids
-                .map { it.toDbId() }
-                .chunked(SQL_CHUNK)
-                .flatMap { cards.getRows(it) }
-                .map(CardMapper::toStudyCard)
-                .associateBy { it.id }
-        return ids.mapNotNull { byId[it] }
+        val byIds = ids.map { it.toDbId() }
+        val cards = cards.getRows(byIds).map { cardItem -> CardMapper.toStudyCard(cardItem) }
+        return cards
     }
 
     override suspend fun applyReview(
@@ -91,7 +88,7 @@ class RoomCardRepository(
                 CardMapper.statusId(before.state),
             queueId = CardMapper.queueId(before.state),
             due = before.dueAt,
-            lastReviewAt = before.lastReviewedAt.takeIf { it > 0 },
+            lastReviewAt = if (before.lastReviewedAt > 0) before.lastReviewedAt else null,
             reps = before.totalReps,
             lapses = before.lapses,
             factor = before.factor,

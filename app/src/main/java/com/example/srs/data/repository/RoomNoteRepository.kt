@@ -14,6 +14,7 @@ import com.example.srs.data.mappers.CardMapper
 import com.example.srs.data.mappers.DeckMapper
 import com.example.srs.data.mappers.NoteMapper
 import com.example.srs.data.mappers.toDbId
+import com.example.srs.data.mappers.toDomainId
 import com.example.srs.domain.contracts.repos.NoteRepository
 import com.example.srs.domain.models.Note
 import com.example.srs.domain.models.NoteWithCards
@@ -21,10 +22,6 @@ import com.example.srs.domain.utils.newId
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-/**
- * Доменная Note = строка notes + её единственная карточка (cards, ordinal = 0).
- * Когда понадобятся несколько карточек на заметку (прямая + обратная), менять надо только здесь.
- */
 class RoomNoteRepository(
     private val db: SrsDatabase,
     private val clock: () -> Long = { System.currentTimeMillis() },
@@ -35,22 +32,24 @@ class RoomNoteRepository(
     private val graves = db.graveDao()
 
     override fun getNotes(deckId: String): Flow<List<NoteWithCards>> =
-        cards.observeRows(deckId.toDbId()).map { rows ->
-            rows
-                .groupBy { it.noteId.toList() }
+        cards.observeRows(deckId.toDbId()).map { cardRows ->
+            cardRows
+                .groupBy { cardRow -> cardRow.noteId.toDomainId() }
                 .values
                 .map { group ->
                     NoteWithCards(
                         note = NoteMapper.toDomain(group.first()),
-                        cards = group.map(CardMapper::toDomain),
+                        cards = group.map { card -> CardMapper.toDomain(card) },
                     )
                 }
         }
 
-    override suspend fun getNote(id: String): Note? = notes.get(id.toDbId())?.let(NoteMapper::toDomain)
+    override suspend fun getNote(id: String): Note? {
+        val note = notes.get(id.toDbId()) ?: return null
+        return NoteMapper.toDomain(note)
+    }
 
     override suspend fun create(note: Note): String {
-        require(note.id.isEmpty()) { "create() - только для новых заметок (id пустой)" }
         val now = clock()
         val deck = decks.get(note.deckId.toDbId()) ?: error("Колода ${note.deckId} не найдена")
         val isLanguage = deck.deckTypeId == DeckTypeIds.LANGUAGE
@@ -93,7 +92,9 @@ class RoomNoteRepository(
     }
 
     override suspend fun update(note: Note) {
-        require(note.id.isNotEmpty()) { "update() - только для сущуствующих заметок" }
+        if (note.id.isNotEmpty()) {
+            throw IllegalArgumentException("Не передан идентификатор заметки")
+        }
         val deck = decks.get(note.deckId.toDbId()) ?: error("Колода ${note.deckId} не найдена")
         val isLanguage = deck.deckTypeId == DeckTypeIds.LANGUAGE
         notes.updateNote(
@@ -108,11 +109,9 @@ class RoomNoteRepository(
     override suspend fun delete(ids: Set<String>) {
         val blobs = ids.map { it.toDbId() }
         db.withTransaction {
-            blobs.chunked(SQL_CHUNK).forEach {
-                graves.graveCardsOfNotes(it)
-                graves.graveNotes(it)
-                notes.deleteChunk(it)
-            }
+            graves.graveCardsOfNotes(blobs)
+            graves.graveNotes(blobs)
+            notes.deleteChunk(blobs)
         }
     }
 
@@ -124,9 +123,8 @@ class RoomNoteRepository(
         val noteTypeId = NoteMapper.noteTypeId(deck.deckTypeId == DeckTypeIds.LANGUAGE)
         val now = clock()
         db.withTransaction {
-            ids.map { it.toDbId() }.chunked(SQL_CHUNK).forEach {
-                notes.moveChunk(it, deckId.toDbId(), noteTypeId, now)
-            }
+            val dbIds = ids.map { it.toDbId() }
+            notes.moveChunk(dbIds, deckId.toDbId(), noteTypeId, now)
         }
     }
 }

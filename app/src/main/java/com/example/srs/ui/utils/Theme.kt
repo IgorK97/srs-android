@@ -62,7 +62,7 @@ val DarkSrsColors =
         divider = Color(0xFF444C4C),
     )
 
-val OrangeDot = Color(0xFFC9801A)
+val repeatingCard = Color(0xFFC9801A)
 
 val LocalSrsColors = staticCompositionLocalOf { LightSrsColors }
 

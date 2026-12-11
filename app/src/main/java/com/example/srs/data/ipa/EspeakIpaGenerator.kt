@@ -23,9 +23,9 @@ class EspeakIpaGenerator(
         val word = text.trim()
         if (word.isEmpty()) return ""
         return withContext(Dispatchers.IO) {
-            if (!ensureReady()) return@withContext ""
+            if (!ensureReady()) return@withContext "" // нелокальный ретерн здесь запрещен, тк не встраиваемая функция, нужно дать метку
             if (!selectVoice(lang.ipaVoice)) return@withContext ""
-            val raw = EspeakNative.nativeTextToIpa(word.toByteArray(Charsets.UTF_8)).toString(Charsets.UTF_8)
+            val raw = EspeakNative.nativeTextToIpa(word.toByteArray()).toString(Charsets.UTF_8)
             IpaSymbols.wrap(IpaSymbols.sanitize(raw))
         }
     }

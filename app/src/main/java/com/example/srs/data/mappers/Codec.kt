@@ -4,14 +4,14 @@ import org.json.JSONObject
 import kotlin.uuid.Uuid
 
 fun ByteArray.toDomainId(): String =
-    if (isEmpty()) {
+    if (this.isEmpty()) {
         ""
     } else {
         Uuid.fromByteArray(this).toString()
     }
 
 fun String.toDbId(): ByteArray =
-    if (isEmpty()) {
+    if (this.isEmpty()) {
         byteArrayOf()
     } else {
         Uuid.parse(this).toByteArray()

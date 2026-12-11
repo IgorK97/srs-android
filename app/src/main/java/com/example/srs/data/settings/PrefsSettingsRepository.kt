@@ -9,15 +9,17 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/** Настройки интерфейса (тема) — это не «данные коллекции», им достаточно SharedPreferences. */
 class PrefsSettingsRepository(
     context: Context,
 ) : SettingsRepository {
     private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
-    private val theme =
+    private val theme: MutableStateFlow<ThemeMode> =
         MutableStateFlow(
-            runCatching { ThemeMode.valueOf(prefs.getString("theme", null) ?: "SYSTEM") }
-                .getOrDefault(ThemeMode.SYSTEM),
+            try {
+                ThemeMode.valueOf(prefs.getString("theme", "SYSTEM") ?: "SYSTEM")
+            } catch (err: Exception) {
+                ThemeMode.SYSTEM
+            },
         )
     override val themeMode: StateFlow<ThemeMode> = theme.asStateFlow()
 

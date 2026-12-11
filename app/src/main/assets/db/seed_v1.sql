@@ -1,7 +1,3 @@
--- Начальные данные справочников (выполняется один раз при создании БД, см. SeedCallback).
--- ВАЖНО: значения id должны совпадать с константами в data/db/Lookups.kt.
--- Правила файла: по одному оператору, оператор заканчивается «;», внутри строк «;» нет.
-
 INSERT INTO deck_types(deck_type_id, name) VALUES (1, 'REGULAR'), (2, 'LANGUAGE');
 
 INSERT INTO note_types(note_type_id, name) VALUES (1, 'Basic'), (2, 'Language');
@@ -11,13 +7,13 @@ INSERT INTO fields(note_type_id, ordinal, name) VALUES
     (2, 0, 'Front'), (2, 1, 'Back'), (2, 2, 'IPA');
 
 INSERT INTO statuses(status_id, name) VALUES
-    (1, 'NEW'), (2, 'LEARNING'), (3, 'REVIEW'), (4, 'RELEARNING');
+    (1, 'NEW'), (2, 'LEARNING'), (3, 'REPETITION'), (4, 'RELEARNING');
 
 INSERT INTO queues(queue_id, name) VALUES
-    (1, 'NEW'), (2, 'LEARNING'), (3, 'REVIEW'), (4, 'DAY_LEARNING'), (5, 'SUSPENDED'), (6, 'BURIED');
+    (1, 'NEW'), (2, 'LEARNING'), (3, 'REPETITION');
 
 INSERT INTO review_types(review_type_id, name) VALUES
-    (1, 'LEARN'), (2, 'REVIEW'), (3, 'RELEARN'), (4, 'MANUAL');
+    (1, 'LEARNING'), (2, 'REPETITION'), (3, 'RELEARNING');
 
 INSERT INTO answer_types(answer_type_id, name) VALUES
     (1, 'AGAIN'), (2, 'HARD'), (3, 'GOOD'), (4, 'EASY');
@@ -33,4 +29,4 @@ VALUES (1, 0,
         CAST(strftime('%s','now') AS INTEGER) * 1000,
         CAST(strftime('%s','now') AS INTEGER) * 1000,
         CAST(strftime('%s','now') AS INTEGER) * 1000,
-        NULL, 2, '{}');
+        NULL, 3, '{}');

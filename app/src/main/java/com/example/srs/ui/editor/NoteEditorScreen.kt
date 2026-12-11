@@ -40,9 +40,9 @@ fun NoteEditorScreen(
     val c = LocalSrsColors.current
     val snack = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    var menuOpen by remember { mutableStateOf(false) }
-    var pickDeck by remember { mutableStateOf(false) }
-    var newDeck by remember { mutableStateOf(false) }
+    val menuOpen = remember { mutableStateOf(false) }
+    val pickDeck = remember { mutableStateOf(false) }
+    val newDeck = remember { mutableStateOf(false) }
     val deck = s.deck
     val focusManager = LocalFocusManager.current
     val ipaKeyboardOpen = s.showIpa && s.ipaEditable
@@ -71,12 +71,12 @@ fun NoteEditorScreen(
                         }
                     }) { Icon(Icons.Default.Check, "Сохранить") }
                     Box {
-                        IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.MoreVert, "Ещё") }
-                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        IconButton(onClick = { menuOpen.value = true }) { Icon(Icons.Default.MoreVert, "Ещё") }
+                        DropdownMenu(expanded = menuOpen.value, onDismissRequest = { menuOpen.value = false }) {
                             DropdownMenuItem(
                                 text = { Text("Очистить поля") },
                                 onClick = {
-                                    menuOpen = false
+                                    menuOpen.value = false
                                     vm.clear()
                                 },
                             )
@@ -88,9 +88,9 @@ fun NoteEditorScreen(
         bottomBar = {
             if (ipaKeyboardOpen) {
                 IpaKeyboard(
-                    onKey = vm::ipaInsert,
-                    onBackspace = vm::ipaBackspace,
-                    onDone = vm::stopIpaEdit,
+                    onKey = { str -> vm.ipaInsert(str) },
+                    onBackspace = { vm.ipaBackspace() },
+                    onDone = { vm.stopIpaEdit() },
                 )
             }
         },
@@ -102,7 +102,7 @@ fun NoteEditorScreen(
                 Text(typeLabel, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = c.onSurfaceVariant)
             }
             Row(
-                Modifier.fillMaxWidth().clickable { pickDeck = true }.padding(16.dp),
+                Modifier.fillMaxWidth().clickable { pickDeck.value = true }.padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text("Колода: ", fontWeight = FontWeight.Bold, fontSize = 15.sp)
@@ -150,28 +150,28 @@ fun NoteEditorScreen(
         }
     }
 
-    if (pickDeck) {
+    if (pickDeck.value) {
         DeckPickerDialog(
             decks = s.decks,
             onPick = {
                 vm.selectDeck(it)
-                pickDeck = false
+                pickDeck.value = false
             },
-            onDismiss = { pickDeck = false },
+            onDismiss = { pickDeck.value = false },
             onNewDeck = {
-                pickDeck = false
-                newDeck = true
+                pickDeck.value = false
+                newDeck.value = true
             },
         )
     }
-    if (newDeck) {
+    if (newDeck.value) {
         CreateDeckDialog(
             languages = vm.languages,
             onCreate = { name, type, lang ->
                 vm.createDeck(name, type, lang)
-                newDeck = false
+                newDeck.value = false
             },
-            onDismiss = { newDeck = false },
+            onDismiss = { newDeck.value = false },
         )
     }
 }

@@ -73,17 +73,16 @@ fun CardRow(
     ) {
         if (selecting) {
             Icon(
-                if (selected) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
+                imageVector = if (selected) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
                 contentDescription = null,
                 tint = if (selected) c.action else c.onSurfaceVariant,
             )
         } else {
+            // RoundedCornerShape(8.dp)
             Box(Modifier.size(14.dp).clip(CircleShape).background(boxColor))
         }
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
-//            Text(note.note.front, fontWeight = FontWeight.Bold, fontSize = 18.sp, maxLines = 1)
-//            Text(note.note.back, color = c.onSurfaceVariant, fontSize = 16.sp, maxLines = 1)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (reverse) {
                     Icon(

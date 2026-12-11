@@ -36,10 +36,10 @@ fun LanguagePickerDialog(
     onDismiss: () -> Unit,
 ) {
     val c = LocalSrsColors.current
-    var query by remember { mutableStateOf("") }
+    val query = remember { mutableStateOf("") }
     val filtered =
         remember(query, languages) {
-            languages.filter { it.displayName.contains(query, true) || it.tag.contains(query, true) }
+            languages.filter { it.displayName.contains(query.value, true) || it.tag.contains(query.value, true) }
         }
     AlertDialog(
         onDismissRequest = onDismiss,

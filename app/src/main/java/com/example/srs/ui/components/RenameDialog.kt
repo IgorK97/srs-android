@@ -21,14 +21,14 @@ fun RenameDeckDialog(
     onDismiss: () -> Unit,
 ) {
     val c = LocalSrsColors.current
-    var name by rememberSaveable { mutableStateOf(currentName) }
+    val name = rememberSaveable { mutableStateOf(currentName) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Переименовать колоду") },
         text = {
             OutlinedTextField(
-                value = name,
-                onValueChange = { name = it },
+                value = name.value,
+                onValueChange = { name.value = it },
                 singleLine = true,
                 label = { Text("Имя") },
                 modifier = Modifier.fillMaxWidth(),
@@ -36,8 +36,8 @@ fun RenameDeckDialog(
         },
         confirmButton = {
             TextButton(
-                enabled = name.isNotBlank(),
-                onClick = { onConfirm(name.trim()) },
+                enabled = name.value.isNotBlank(),
+                onClick = { onConfirm(name.value.trim()) },
             ) {
                 Text("Сохранить", color = c.accent, fontWeight = FontWeight.Bold)
             }

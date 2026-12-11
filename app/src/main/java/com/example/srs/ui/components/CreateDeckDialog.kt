@@ -31,10 +31,10 @@ fun CreateDeckDialog(
     onDismiss: () -> Unit,
 ) {
     val c = LocalSrsColors.current
-    var name by rememberSaveable { mutableStateOf("") }
-    var isLanguage by rememberSaveable { mutableStateOf(false) }
-    var lang by remember { mutableStateOf(languages.firstOrNull()) }
-    var pickLang by remember { mutableStateOf(false) }
+    val name = remember { mutableStateOf("") }
+    val isLanguage = remember { mutableStateOf(false) }
+    val lang = remember { mutableStateOf(languages.firstOrNull()) }
+    val pickLang = remember { mutableStateOf(false) }
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -42,8 +42,8 @@ fun CreateDeckDialog(
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
-                    value = name,
-                    onValueChange = { name = it },
+                    value = name.value,
+                    onValueChange = { newName -> name.value = newName },
                     singleLine = true,
                     label = { Text("Имя") },
                     modifier = Modifier.fillMaxWidth(),
@@ -55,12 +55,12 @@ fun CreateDeckDialog(
                             SegmentOption("Обычная", Icons.Default.Style),
                             SegmentOption("Языковая", Icons.Default.Language),
                         ),
-                    selectedIndex = if (isLanguage) 1 else 0,
-                    onSelect = { isLanguage = it == 1 },
+                    selectedIndex = if (isLanguage.value) 1 else 0,
+                    onSelect = { isLanguage.value = it == 1 },
                     modifier = Modifier.fillMaxWidth(),
                 )
-                if (isLanguage) {
-                    PickerField("Язык", lang?.displayName ?: "—", { pickLang = true })
+                if (isLanguage.value) {
+                    PickerField("Язык", lang.value?.displayName ?: "—", { pickLang.value = true })
                     Text(
                         "Этот язык — на лицевой стороне карточек. Транскрипция и озвучивание создаются " +
                             "автоматически. Изменить можно позднее в настройках колоды.",
@@ -78,12 +78,12 @@ fun CreateDeckDialog(
         },
         confirmButton = {
             TextButton(
-                enabled = name.isNotBlank(),
+                enabled = name.value.isNotBlank(),
                 onClick = {
                     onCreate(
-                        name.trim(),
-                        if (isLanguage) DeckType.LANGUAGE else DeckType.REGULAR,
-                        if (isLanguage) lang else null,
+                        name.value.trim(),
+                        if (isLanguage.value) DeckType.LANGUAGE else DeckType.REGULAR,
+                        if (isLanguage.value) lang.value else null,
                     )
                 },
             ) { Text("Создать", color = c.accent, fontWeight = FontWeight.Bold) }
@@ -91,10 +91,10 @@ fun CreateDeckDialog(
         dismissButton = { TextButton(onClick = onDismiss) { Text("Отменить", color = c.onSurface) } },
     )
 
-    if (pickLang) {
-        LanguagePickerDialog(languages, lang, {
-            lang = it
-            pickLang = false
-        }, { pickLang = false })
+    if (pickLang.value) {
+        LanguagePickerDialog(languages, lang.value, {
+            lang.value = it
+            pickLang.value = false
+        }, { pickLang.value = false })
     }
 }

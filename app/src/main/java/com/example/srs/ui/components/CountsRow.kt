@@ -21,7 +21,7 @@ fun CountsRow(
 ) {
     val c = LocalSrsColors.current
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        listOf(counts.learning to c.learning, counts.new to c.newCards, counts.review to c.review)
+        listOf(Pair(counts.learning, c.learning), Pair(counts.new, c.newCards), Pair(counts.review, c.review))
             .forEach { (n, color) ->
                 Text(
                     "$n",

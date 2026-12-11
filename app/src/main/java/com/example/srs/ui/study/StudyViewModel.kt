@@ -29,7 +29,6 @@ data class StudyUiState(
     val finished: Boolean get() = !loading && current == null
     val showIpa: Boolean
         get() = mode == StudyMode.TRANSCRIPTION && deck?.isLanguage == true && deck.configuration.ipaEnabled
-    val canSpeak: Boolean get() = deck?.isLanguage == true && deck.configuration.ttsEnabled
 }
 
 class StudyViewModel(

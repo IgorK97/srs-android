@@ -21,10 +21,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -44,7 +42,7 @@ fun IpaKeyboard(
     modifier: Modifier = Modifier,
 ) {
     val c = LocalSrsColors.current
-    var group by remember { mutableStateOf(IpaGroup.VOWELS) }
+    val group = remember { mutableStateOf(IpaGroup.VOWELS) }
 
     Column(modifier.fillMaxWidth().background(c.background).navigationBarsPadding()) {
         HorizontalDivider(color = c.divider)
@@ -54,8 +52,8 @@ fun IpaKeyboard(
         ) {
             IpaGroup.entries.forEach { g ->
                 FilterChip(
-                    selected = g == group,
-                    onClick = { group = g },
+                    selected = g == group.value,
+                    onClick = { group.value = g },
                     label = { Text(g.title) },
                     colors =
                         FilterChipDefaults.filterChipColors(
@@ -74,7 +72,7 @@ fun IpaKeyboard(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            IpaSymbols.keys(group).forEach { key -> IpaKeyButton(key, onKey) }
+            IpaSymbols.keys(group.value).forEach { key -> IpaKeyButton(key, onKey) }
         }
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),

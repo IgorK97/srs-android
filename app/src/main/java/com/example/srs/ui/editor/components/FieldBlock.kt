@@ -28,7 +28,6 @@ fun FieldBlock(
     onChange: (String) -> Unit,
     readOnly: Boolean = false,
     grayWhenEmpty: Boolean = false,
-    trailing: @Composable RowScope.() -> Unit = {},
     onFocused: () -> Unit = {},
 ) {
     val c = LocalSrsColors.current
@@ -36,7 +35,6 @@ fun FieldBlock(
         Row(Modifier.padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(label, fontWeight = FontWeight.Bold, fontSize = 20.sp)
             Spacer(Modifier.width(4.dp))
-            trailing()
         }
         val gray = if (grayWhenEmpty && value.isBlank()) c.divider else Color.Transparent
         TextField(

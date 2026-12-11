@@ -34,11 +34,11 @@ fun StudyScreen(
 ) {
     val container = LocalAppContainer.current
     val vm: StudyViewModel = viewModel(factory = viewModelFactory { initializer { StudyViewModel(container, deckId, mode) } })
-    val s by vm.state.collectAsStateWithLifecycle()
+    val s = vm.state.collectAsStateWithLifecycle()
     val c = LocalSrsColors.current
     val snack = remember { SnackbarHostState() }
-    var menuOpen by remember { mutableStateOf(false) }
-    var confirmDelete by remember { mutableStateOf(false) }
+    val menuOpen = remember { mutableStateOf(false) }
+    val confirmDelete = remember { mutableStateOf(false) }
 
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.refreshContent() }
 
@@ -50,34 +50,33 @@ fun StudyScreen(
                 title = {},
                 navigationIcon = { MenuButton(onMenu) },
                 actions = {
-                    IconButton(onClick = { vm.undo() }, enabled = s.canUndo) {
+                    IconButton(onClick = { vm.undo() }, enabled = s.value.canUndo) {
                         Icon(Icons.Default.Undo, "Отменить")
                     }
                     Box {
-                        IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.MoreVert, "Ещё") }
-                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        IconButton(onClick = { menuOpen.value = true }) { Icon(Icons.Default.MoreVert, "Ещё") }
+                        DropdownMenu(expanded = menuOpen.value, onDismissRequest = { menuOpen.value = false }) {
                             DropdownMenuItem(
                                 text = { Text("Настройки колоды") },
                                 onClick = {
-                                    menuOpen = false
+                                    menuOpen.value = false
                                     onOpenDeckSettings(deckId)
                                 },
                             )
                             DropdownMenuItem(
                                 text = { Text("Править запись") },
-                                enabled = s.current != null,
+                                enabled = s.value.current != null,
                                 onClick = {
-                                    menuOpen = false
-                                    // let - функция-расширение вызова лямбды и передачи самого объекта в качесте аргумента
-                                    s.current?.let { onEditNote(it.note.id, deckId) }
+                                    menuOpen.value = false
+                                    s.value.current?.let { onEditNote(it.note.id, deckId) }
                                 },
                             )
                             DropdownMenuItem(
                                 text = { Text("Удалить запись") },
-                                enabled = s.current != null,
+                                enabled = s.value.current != null,
                                 onClick = {
-                                    menuOpen = false
-                                    confirmDelete = true
+                                    menuOpen.value = false
+                                    confirmDelete.value = true
                                 },
                             )
                         }
@@ -86,17 +85,17 @@ fun StudyScreen(
             )
         },
         bottomBar = {
-            if (s.current != null) {
+            if (s.value.current != null) {
                 StudyBottomBar(
-                    s = s,
-                    onShow = vm::showAnswer,
-                    onRate = vm::rate,
+                    s = s.value,
+                    onShow = { vm.showAnswer() },
+                    onRate = { rating -> vm.rate(rating) },
                 )
             }
         },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
-            if (s.finished) {
+            if (s.value.finished) {
                 Column(
                     Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.Center,
@@ -109,29 +108,31 @@ fun StudyScreen(
                         colors = ButtonDefaults.buttonColors(containerColor = c.action),
                     ) { Text("К колодам") }
                 }
-            } else if (s.current != null) {
+            } else if (s.value.current != null) {
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    CountsRow(s.counts, fontSize = 16)
-                    s.deck?.language?.let { LanguageBadge(it.tag) }
+                    CountsRow(s.value.counts, fontSize = 16)
+                    s.value.deck
+                        ?.language
+                        ?.let { LanguageBadge(it.tag) }
                 }
-                CardBody(s)
+                CardBody(s.value)
             }
         }
     }
-    if (confirmDelete) {
+    if (confirmDelete.value) {
         ConfirmDialog(
             title = "Удалить запись?",
             text = "Запись и все ее карточки будут удалены. Это действие нельзя отменить.",
             confirmLabel = "Удалить",
             onConfirm = {
-                confirmDelete = false
+                confirmDelete.value = false
                 vm.deleteCurrentNote()
             },
-            onDismiss = { confirmDelete = false },
+            onDismiss = { confirmDelete.value = false },
         )
     }
 }

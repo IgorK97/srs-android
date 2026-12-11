@@ -38,11 +38,11 @@ fun DayBarChart(bars: List<DayBar>) {
     val haptics = LocalHapticFeedback.current
     val n = bars.size
     val top = niceMax(bars.maxOf { it.total })
-    var selected by remember(n, bars.first().day) { mutableStateOf<Int?>(null) }
+    val selected = remember(n, bars.first().day) { mutableStateOf<Int?>(null) }
 
     Column {
         Box(Modifier.fillMaxWidth().heightIn(min = 44.dp)) {
-            val picked = selected?.let { bars.getOrNull(it) }
+            val picked = selected.value?.let { bars.getOrNull(it) }
             Text(
                 picked?.description ?: "Удерживайте столбец, чтобы увидеть день",
                 fontSize = 13.sp,
@@ -67,9 +67,9 @@ fun DayBarChart(bars: List<DayBar>) {
                         detectTapGestures(
                             onLongPress = { offset ->
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                selected = (offset.x / (size.width.toFloat() / n)).toInt().coerceIn(0, n - 1)
+                                selected.value = (offset.x / (size.width.toFloat() / n)).toInt().coerceIn(0, n - 1)
                             },
-                            onTap = { selected = null },
+                            onTap = { selected.value = null },
                         )
                     },
             ) {
@@ -77,7 +77,7 @@ fun DayBarChart(bars: List<DayBar>) {
                 val barW = slot * 0.8f
                 bars.forEachIndexed { i, bar ->
                     val x = i * slot + (slot - barW) / 2
-                    if (selected == i) {
+                    if (selected.value == i) {
                         drawRect(
                             c.onSurface.copy(alpha = 0.15f),
                             Offset(i * slot, 0f),

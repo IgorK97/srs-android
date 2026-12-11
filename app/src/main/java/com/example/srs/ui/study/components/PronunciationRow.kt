@@ -19,10 +19,8 @@ fun PronunciationRow(ipa: String?) {
     if (ipa == null) return
     val c = LocalSrsColors.current
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (ipa != null) {
-            Box(Modifier.border(1.dp, c.onSurfaceVariant, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 1.dp)) {
-                Text(ipa, fontSize = 24.sp)
-            }
+        Box(Modifier.border(1.dp, c.onSurfaceVariant, RoundedCornerShape(4.dp)).padding(horizontal = 6.dp, vertical = 1.dp)) {
+            Text(ipa, fontSize = 24.sp)
         }
     }
 }

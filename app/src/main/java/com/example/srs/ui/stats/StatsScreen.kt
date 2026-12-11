@@ -53,9 +53,9 @@ fun StatsScreen(
 ) {
     val container = LocalAppContainer.current
     val vm: StatsViewModel = viewModel(factory = viewModelFactory { initializer { StatsViewModel(container, deckId) } })
-    val s by vm.state.collectAsStateWithLifecycle() // ключевое слово by для делегирования свойства
+    val s = vm.state.collectAsStateWithLifecycle()
     val c = LocalSrsColors.current
-    var pickDeck by remember { mutableStateOf(false) }
+    var pickDeck = remember { mutableStateOf(false) }
 
     Scaffold(
         containerColor = c.background,
@@ -63,24 +63,24 @@ fun StatsScreen(
             SrsTopBar(
                 title = {
                     TitleWithSubtitle(
-                        s.deck?.name ?: "Статистика",
+                        s.value.deck?.name ?: "Статистика",
                         dropdown = true,
-                        modifier = Modifier.clickable { pickDeck = true },
+                        modifier = Modifier.clickable { pickDeck.value = true },
                     )
                 },
                 navigationIcon = { MenuButton(onMenu) },
             )
         },
     ) { padding ->
-        val st = s.stats
+        val st = s.value.stats
         if (st == null) {
             Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text("Нет данных", color = c.onSurfaceVariant)
             }
             return@Scaffold
         }
-        val reviews = st.reviews.takeLast(s.range.days)
-        val added = st.added.takeLast(s.range.days)
+        val reviews = st.reviews.takeLast(s.value.range.days)
+        val added = st.added.takeLast(s.value.range.days)
         val studyDays = reviews.count { it.total > 0 }
         val totalReviews = reviews.sumOf { it.total }
         val addedTotal = added.sumOf { it.count }
@@ -115,7 +115,7 @@ fun StatsScreen(
                 Pie(parts.map { it.second to it.third }, Modifier.size(120.dp))
             }
 
-            RangeChips(s.range, vm::setRange)
+            RangeChips(s.value.range, vm::setRange)
             SectionTitle("Повторение карточек")
             Legend(
                 listOf(
@@ -144,11 +144,11 @@ fun StatsScreen(
         }
     }
 
-    if (pickDeck) {
-        DeckPickerDialog(s.decks, {
+    if (pickDeck.value) {
+        DeckPickerDialog(s.value.decks, {
             vm.setDeck(it.id)
-            pickDeck = false
-        }, { pickDeck = false })
+            pickDeck.value = false
+        }, { pickDeck.value = false })
     }
 }
 

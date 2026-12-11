@@ -12,7 +12,8 @@ import com.example.srs.ui.utils.LocalSrsColors
 fun SrsTopBar(
     title: @Composable () -> Unit,
     navigationIcon: @Composable () -> Unit = {},
-    actions: @Composable RowScope.() -> Unit = {},
+    actions: @Composable RowScope.() -> Unit = {
+    }, // метод-расширение класса RowScope, функцион тип с получателем (с объектом, на котором метод вызывается
 ) {
     val c = LocalSrsColors.current
     TopAppBar(

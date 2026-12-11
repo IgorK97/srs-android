@@ -39,23 +39,22 @@ fun DecksScreen(
 ) {
     val container = LocalAppContainer.current
     val vm: DecksViewModel = viewModel(factory = viewModelFactory { initializer { DecksViewModel(container) } })
-    val decks by vm.decks.collectAsStateWithLifecycle()
-    val themeMode by vm.themeMode.collectAsStateWithLifecycle()
+    val decks = vm.decks.collectAsStateWithLifecycle()
+    val themeMode = vm.themeMode.collectAsStateWithLifecycle()
     val c = LocalSrsColors.current
 
-    var selectedId by rememberSaveable { mutableStateOf<String?>("") }
-    var fabOpen by rememberSaveable { mutableStateOf(false) }
-    var showCreate by remember { mutableStateOf(false) }
-    var showTheme by remember { mutableStateOf(false) }
-    var menuOpen by remember { mutableStateOf(false) }
-    var deckMenuId by remember { mutableStateOf<String?>(null) }
-    var renameTarget by remember { mutableStateOf<Deck?>(null) }
-    var deleteTarget by remember { mutableStateOf<Deck?>(null) }
+    val selectedId = rememberSaveable { mutableStateOf<String?>("") }
+    val fabOpen = rememberSaveable { mutableStateOf(false) }
+    val showCreate = remember { mutableStateOf(false) }
+    val showTheme = remember { mutableStateOf(false) }
+    val menuOpen = remember { mutableStateOf(false) }
+    val deckMenuId = remember { mutableStateOf<String?>(null) }
+    val renameTarget = remember { mutableStateOf<Deck?>(null) }
+    val deleteTarget = remember { mutableStateOf<Deck?>(null) }
     val haptics = LocalHapticFeedback.current
     val snack = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
 
-    val total = decks.sumOf { it.counts.total }
+    val total = decks.value.sumOf { deck -> deck.counts.total }
 
     Scaffold(
         containerColor = c.background,
@@ -71,14 +70,14 @@ fun DecksScreen(
                 navigationIcon = { MenuButton(onMenu) },
                 actions = {
                     Box {
-                        IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.MoreVert, "Ещё") }
-                        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                        IconButton(onClick = { menuOpen.value = true }) { Icon(Icons.Default.MoreVert, "Ещё") }
+                        DropdownMenu(expanded = menuOpen.value, onDismissRequest = { menuOpen.value = false }) {
                             DropdownMenuItem(
                                 text = { Text("Сменить тему") },
                                 leadingIcon = { Icon(Icons.Default.LightMode, null) },
                                 onClick = {
-                                    menuOpen = false
-                                    showTheme = true
+                                    menuOpen.value = false
+                                    showTheme.value = true
                                 },
                             )
                         }
@@ -89,52 +88,52 @@ fun DecksScreen(
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 120.dp)) {
-                items(decks, key = { it.deck.id }) { item ->
+                items(decks.value, key = { it.deck.id }) { item ->
                     val deck = item.deck
-                    val selected = deck.id == selectedId
+                    val selected = deck.id == selectedId.value
                     Box {
                         DeckRow(
                             item = item,
                             selected = selected,
                             onClick = {
                                 if (deck.isLanguage && !selected) {
-                                    selectedId = deck.id
+                                    selectedId.value = deck.id
                                 } else {
                                     onStudy(deck.id, if (deck.isLanguage) deck.studyMode else StudyMode.PLAIN)
                                 }
                             },
                             onLongClick = {
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                deckMenuId = deck.id
+                                deckMenuId.value = deck.id
                             },
                             onModeChange = { vm.setStudyMode(deck, it) },
                         )
                         DropdownMenu(
-                            expanded = deckMenuId == deck.id,
-                            onDismissRequest = { deckMenuId = null },
+                            expanded = deckMenuId.value == deck.id,
+                            onDismissRequest = { deckMenuId.value = null },
                             offset = DpOffset(16.dp, 0.dp),
                         ) {
                             DropdownMenuItem(
                                 text = { Text("Переименовать") },
                                 leadingIcon = { Icon(Icons.Default.Edit, null) },
                                 onClick = {
-                                    deckMenuId = null
-                                    renameTarget = deck
+                                    deckMenuId.value = null
+                                    renameTarget.value = deck
                                 },
                             )
                             DropdownMenuItem(
                                 text = { Text("Удалить") },
                                 leadingIcon = { Icon(Icons.Default.Delete, null) },
                                 onClick = {
-                                    deckMenuId = null
-                                    deleteTarget = deck
+                                    deckMenuId.value = null
+                                    deleteTarget.value = deck
                                 },
                             )
                             DropdownMenuItem(
                                 text = { Text("Настройки") },
                                 leadingIcon = { Icon(Icons.Default.Settings, null) },
                                 onClick = {
-                                    deckMenuId = null
+                                    deckMenuId.value = null
                                     onDeckSettings(deck.id)
                                 },
                             )
@@ -142,7 +141,7 @@ fun DecksScreen(
                                 text = { Text("Добавить карточку") },
                                 leadingIcon = { Icon(Icons.Default.PostAdd, null) },
                                 onClick = {
-                                    deckMenuId = null
+                                    deckMenuId.value = null
                                     onAddNote(deck.id)
                                 },
                             )
@@ -156,23 +155,28 @@ fun DecksScreen(
                 horizontalAlignment = Alignment.End,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                AnimatedVisibility(visible = fabOpen) {
+                AnimatedVisibility(visible = fabOpen.value) {
                     Column(
                         horizontalAlignment = Alignment.End,
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
                         MiniFab(Icons.Default.LibraryAdd, "Создать колоду") {
-                            fabOpen = false
-                            showCreate = true
+                            fabOpen.value = false
+                            showCreate.value = true
                         }
                         MiniFab(Icons.Default.PostAdd, "Добавить карточку") {
-                            fabOpen = false
-                            onAddNote(selectedId ?: decks.firstOrNull()?.deck?.id)
+                            fabOpen.value = false
+                            onAddNote(
+                                selectedId.value ?: decks.value
+                                    .firstOrNull()
+                                    ?.deck
+                                    ?.id,
+                            )
                         }
                     }
                 }
                 FloatingActionButton(
-                    onClick = { fabOpen = !fabOpen },
+                    onClick = { fabOpen.value = !fabOpen.value },
                     containerColor = c.accent,
                     contentColor = Color.White,
                     shape = RoundedCornerShape(20.dp),
@@ -182,43 +186,43 @@ fun DecksScreen(
         }
     }
 
-    if (showCreate) {
+    if (showCreate.value) {
         CreateDeckDialog(
             languages = vm.languages,
             onCreate = { name, type, lang ->
                 vm.createDeck(name, type, lang)
-                showCreate = false
+                showCreate.value = false
             },
-            onDismiss = { showCreate = false },
+            onDismiss = { showCreate.value = false },
         )
     }
-    renameTarget?.let { deck ->
+    renameTarget.value?.let { deck ->
         RenameDeckDialog(
             currentName = deck.name,
             onConfirm = {
                 vm.renameDeck(deck, it)
-                renameTarget = null
+                renameTarget.value = null
             },
-            onDismiss = { renameTarget = null },
+            onDismiss = { renameTarget.value = null },
         )
     }
-    deleteTarget?.let { deck ->
+    deleteTarget.value?.let { deck ->
         ConfirmDialog(
             title = "Удалить колоду ${deck.name}?",
             text = "Вместе с колодой будут удалены все ее записи, карточки и прогресс. Это действие нельзя отменить.",
             confirmLabel = "Удалить",
             onConfirm = {
-                if (selectedId == deck.id) selectedId = ""
+                if (selectedId.value == deck.id) selectedId.value = ""
                 vm.deleteDeck(deck.id)
-                deleteTarget = null
+                deleteTarget.value = null
             },
-            onDismiss = { deleteTarget = null },
+            onDismiss = { deleteTarget.value = null },
         )
     }
-    if (showTheme) {
-        ThemeDialog(themeMode, {
+    if (showTheme.value) {
+        ThemeDialog(themeMode.value, {
             vm.setTheme(it)
-            showTheme = false
-        }, { showTheme = false })
+            showTheme.value = false
+        }, { showTheme.value = false })
     }
 }

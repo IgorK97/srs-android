@@ -24,9 +24,9 @@ import com.example.srs.ui.utils.LocalSrsColors
 fun SettingsScreen(onMenu: () -> Unit) {
     val container = LocalAppContainer.current
     val vm: SettingsViewModel = viewModel(factory = viewModelFactory { initializer { SettingsViewModel(container) } })
-    val mode by vm.themeMode.collectAsStateWithLifecycle()
+    val mode = vm.themeMode.collectAsStateWithLifecycle()
     val c = LocalSrsColors.current
-    var showTheme by remember { mutableStateOf(false) }
+    val showTheme = remember { mutableStateOf(false) }
 
     Scaffold(
         containerColor = c.background,
@@ -39,12 +39,12 @@ fun SettingsScreen(onMenu: () -> Unit) {
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             Row(
-                Modifier.fillMaxWidth().clickable { showTheme = true }.padding(16.dp),
+                Modifier.fillMaxWidth().clickable { showTheme.value = true }.padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text("Тема", fontSize = 18.sp, modifier = Modifier.weight(1f))
                 Text(
-                    when (mode) {
+                    when (mode.value) {
                         ThemeMode.SYSTEM -> "Как в системе"
                         ThemeMode.LIGHT -> "Светлая"
                         ThemeMode.DARK -> "Тёмная"
@@ -66,10 +66,10 @@ fun SettingsScreen(onMenu: () -> Unit) {
             )
         }
     }
-    if (showTheme) {
-        ThemeDialog(mode, {
+    if (showTheme.value) {
+        ThemeDialog(mode.value, {
             vm.setTheme(it)
-            showTheme = false
-        }, { showTheme = false })
+            showTheme.value = false
+        }, { showTheme.value = false })
     }
 }

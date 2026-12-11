@@ -45,16 +45,16 @@ fun StepperRow(
 ) {
     val c = LocalSrsColors.current
     val focusManager = LocalFocusManager.current
-    var textValue by remember(value) { mutableStateOf(value.toString()) }
+    val textValue = remember(value) { mutableStateOf(value.toString()) }
 
     fun commitText() {
-        val parsed = textValue.toIntOrNull()
+        val parsed = textValue.value.toIntOrNull()
         if (parsed != null) {
             val clamped = parsed.coerceIn(min, max)
             onChange(clamped)
-            textValue = clamped.toString()
+            textValue.value = clamped.toString()
         } else {
-            textValue = value.toString()
+            textValue.value = value.toString()
         }
     }
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -65,7 +65,7 @@ fun StepperRow(
         ) {
             IconButton(onClick = {
                 focusManager.clearFocus()
-                val current = textValue.toIntOrNull() ?: value
+                val current = textValue.value.toIntOrNull() ?: value
                 val next =
                     if (current % step == 0) {
                         current - step
@@ -77,13 +77,13 @@ fun StepperRow(
                 Icon(Icons.Default.Remove, "Меньше", tint = c.onSurfaceVariant)
             }
             BasicTextField(
-                value = textValue,
+                value = textValue.value,
                 onValueChange = { input ->
                     val filtered =
                         input.filter {
                             it.isDigit() || (min < 0 && it == '-')
                         }
-                    textValue = filtered
+                    textValue.value = filtered
                     filtered.toIntOrNull()?.let { num ->
                         if (num in min..max) onChange(num)
                     }
@@ -120,7 +120,7 @@ fun StepperRow(
             )
             IconButton(onClick = {
                 focusManager.clearFocus()
-                val current = textValue.toIntOrNull() ?: value
+                val current = textValue.value.toIntOrNull() ?: value
                 val next = ((current / step) + 1) * step
                 onChange(next.coerceIn(min, max))
             }) {

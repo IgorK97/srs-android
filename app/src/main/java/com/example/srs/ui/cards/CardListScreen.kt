@@ -38,24 +38,25 @@ fun CardListScreen(
 ) {
     val container = LocalAppContainer.current
     val vm: CardListViewModel = viewModel(factory = viewModelFactory { initializer { CardListViewModel(container, deckId) } })
-    val s by vm.state.collectAsStateWithLifecycle()
+    val s = vm.state.collectAsStateWithLifecycle()
     val c = LocalSrsColors.current
-    var pickDeck by remember { mutableStateOf(false) }
-    var moveDialog by remember { mutableStateOf(false) }
-    var confirmDelete by remember { mutableStateOf(false) }
-    var menuOpen by remember { mutableStateOf(false) }
-
-    var sortMenuOpen by remember { mutableStateOf(false) }
-    var queryField by rememberSaveable(stateSaver = TextFieldValue.Saver) {
-        mutableStateOf(
-            TextFieldValue(""),
-        )
-    }
+    val pickDeck = remember { mutableStateOf(false) }
+    val moveDialog = remember { mutableStateOf(false) }
+    val confirmDelete = remember { mutableStateOf(false) }
+    val menuOpen = remember { mutableStateOf(false) }
+    val sortMenuOpen = remember { mutableStateOf(false) }
+    // rememberSaveable???
+    val queryField =
+        remember {
+            mutableStateOf(
+                "",
+            )
+        }
 
     val snack = remember { SnackbarHostState() }
-    val selecting = s.selected.isNotEmpty()
-    val now = remember(s.items) { System.currentTimeMillis() }
-    val deck = s.deck
+    val selecting = s.value.selected.isNotEmpty()
+    val now = remember(s.value.items) { System.currentTimeMillis() }
+    val deck = s.value.deck
 
     Scaffold(
         containerColor = c.background,
@@ -64,53 +65,50 @@ fun CardListScreen(
             when {
                 selecting -> {
                     SrsTopBar(
-                        title = { Text("Выбрано: ${s.selected.size}", fontWeight = FontWeight.Bold) },
+                        title = { Text("Выбрано: ${s.value.selected.size}", fontWeight = FontWeight.Bold) },
                         navigationIcon = {
                             IconButton(onClick = { vm.clearSelection() }) { Icon(Icons.Default.Close, "Отмена") }
                         },
                         actions = {
-                            IconButton(onClick = { moveDialog = true }) { Icon(Icons.Default.Folder, "Переместить") }
-//                            IconButton(onClick = { vm.rescheduleSelected() }) {
-//                                Icon(Icons.Default.Schedule, "Повторить сегодня")
-//                            }
+                            IconButton(onClick = { moveDialog.value = true }) { Icon(Icons.Default.Folder, "Переместить") }
                             if (deck?.isLanguage == true) {
                                 IconButton(onClick = { vm.generateIpaForSelected() }) {
                                     Text("IPA", fontWeight = FontWeight.Bold, fontSize = 14.sp)
                                 }
                             }
-                            IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Default.Delete, "Удалить") }
+                            IconButton(onClick = { confirmDelete.value = true }) { Icon(Icons.Default.Delete, "Удалить") }
                         },
                     )
                 }
 
-                s.searching -> {
+                s.value.searching -> {
                     SrsTopBar(
                         title = {
                             TextField(
-                                value = queryField,
-                                onValueChange = {
-                                    queryField = it
-                                    vm.setQuery(it.text)
+                                value = queryField.value,
+                                onValueChange = { newText ->
+                                    queryField.value = newText
+                                    vm.setQuery(newText)
                                 },
                                 singleLine = true,
-                                placeholder = { Text("Поиск") },
-                                colors =
-                                    TextFieldDefaults.colors(
-                                        focusedContainerColor = Color.Transparent,
-                                        unfocusedContainerColor = Color.Transparent,
-                                        focusedIndicatorColor = Color.Transparent,
-                                        unfocusedIndicatorColor = Color.Transparent,
-                                        focusedTextColor = Color.White,
-                                        unfocusedTextColor = Color.White,
-                                        cursorColor = Color.White,
-                                        focusedPlaceholderColor = Color.White.copy(alpha = 0.7f),
-                                        unfocusedPlaceholderColor = Color.White.copy(alpha = 0.7f),
-                                    ),
+                                placeholder = { Text("Поиск") }, // странно, но это считается не данными, а визуальным компонентом
+//                                colors =
+//                                    TextFieldDefaults.colors(
+//                                        focusedContainerColor = Color.Transparent,
+//                                        unfocusedContainerColor = Color.Transparent,
+//                                        focusedIndicatorColor = Color.Transparent,
+//                                        unfocusedIndicatorColor = Color.Transparent,
+//                                        focusedTextColor = Color.White,
+//                                        unfocusedTextColor = Color.White,
+//                                        cursorColor = Color.White,
+//                                        focusedPlaceholderColor = Color.White.copy(alpha = 0.7f),
+//                                        unfocusedPlaceholderColor = Color.White.copy(alpha = 0.7f),
+//                                    ),
                             )
                         },
                         navigationIcon = {
                             BackButton {
-                                queryField = TextFieldValue("")
+                                queryField.value = ""
                                 vm.setSearching(false)
                             }
                         },
@@ -120,32 +118,30 @@ fun CardListScreen(
                 else -> {
                     SrsTopBar(
                         title = {
-                            val notesWord = Fmt.plural(s.total, "заметка", "заметки", "заметок")
-//                            val cards = if (deck?.isLanguage == true) s.total * 2 else s.total
-                            val cards = s.totalCards
+                            val notesWord = Fmt.plural(s.value.total, "заметка", "заметки", "заметок")
+                            val cards = s.value.totalCards
                             val cardsWord = Fmt.plural(cards, "карточка", "карточки", "карточек")
                             TitleWithSubtitle(
                                 title = deck?.name ?: "Нет колод",
-                                subtitle = "${s.total} $notesWord · $cards $cardsWord",
+                                subtitle = "${s.value.total} $notesWord · $cards $cardsWord",
                                 badge = deck?.language?.tag,
                                 dropdown = true,
-                                modifier = Modifier.clickable { pickDeck = true },
+                                modifier = Modifier.clickable { pickDeck.value = true },
                             )
                         },
                         navigationIcon = { MenuButton(onMenu) },
                         actions = {
-                            IconButton(onClick = { deck?.let { onAddNote(it.id) } }) {
+                            IconButton(onClick = { deck?.let { deck -> onAddNote(deck.id) } }) {
                                 Icon(Icons.Default.Add, "Добавить")
                             }
                             IconButton(onClick = { vm.setSearching(true) }) { Icon(Icons.Default.Search, "Поиск") }
                             Box {
-                                IconButton(onClick = { menuOpen = true }) { Icon(Icons.Default.MoreVert, "Ещё") }
-                                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                                IconButton(onClick = { menuOpen.value = true }) { Icon(Icons.Default.MoreVert, "Ещё") }
+                                DropdownMenu(expanded = menuOpen.value, onDismissRequest = { menuOpen.value = false }) {
                                     DropdownMenuItem(
                                         text = { Text("Выбрать все") },
                                         onClick = {
-                                            menuOpen = false
-//                                            s.notes.forEach { if (it.id !in s.selected) vm.toggleSelect(it.id) }
+                                            menuOpen.value = false
                                             vm.selectAllVisible()
                                         },
                                     )
@@ -168,9 +164,8 @@ fun CardListScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     NoteFilter.entries.forEach { f ->
-                        if (f == NoteFilter.NO_IPA && deck?.isLanguage != true) return@forEach
                         FilterChip(
-                            selected = s.filter == f,
+                            selected = s.value.filter == f,
                             onClick = { vm.setFilter(f) },
                             label = { Text(f.label) },
                             colors =
@@ -180,16 +175,13 @@ fun CardListScreen(
                                 ),
                         )
                     }
-//                    IconButton(onClick = { vm.toggleSort() }) {
-//                        Icon(Icons.Default.SwapVert, "Сортировка", tint = c.onSurfaceVariant)
-//                    }
                     Box {
-                        IconButton(onClick = { sortMenuOpen = true }) {
+                        IconButton(onClick = { sortMenuOpen.value = true }) {
                             Icon(Icons.Default.SwapVert, "Сортировка", tint = c.onSurfaceVariant)
                         }
-                        DropdownMenu(expanded = sortMenuOpen, onDismissRequest = { sortMenuOpen = false }) {
+                        DropdownMenu(expanded = sortMenuOpen.value, onDismissRequest = { sortMenuOpen.value = false }) {
                             CardSortField.entries.forEach { field ->
-                                val active = s.sort.field == field
+                                val active = s.value.sort.field == field
                                 DropdownMenuItem(
                                     text = {
                                         Text(field.label, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal)
@@ -197,15 +189,14 @@ fun CardListScreen(
                                     trailingIcon = {
                                         if (active) {
                                             Icon(
-                                                if (s.sort.ascending) Icons.Default.ArrowUpward else Icons.Default.ArrowDownward,
-                                                contentDescription = if (s.sort.ascending) "По возрастанию" else "По убыванию",
+                                                if (s.value.sort.ascending) Icons.Default.ArrowUpward else Icons.Default.ArrowDownward,
+                                                contentDescription = if (s.value.sort.ascending) "По возрастанию" else "По убыванию",
                                             )
                                         }
                                     },
                                     onClick = {
-                                        // повторный выбор того же поля меняет направление
                                         vm.setSort(field)
-                                        sortMenuOpen = false
+                                        sortMenuOpen.value = false
                                     },
                                 )
                             }
@@ -214,7 +205,7 @@ fun CardListScreen(
                 }
                 HorizontalDivider(color = c.divider)
             }
-            if (s.items.isEmpty()) {
+            if (s.value.items.isEmpty()) {
                 item {
                     Text(
                         "Здесь пока пусто",
@@ -224,13 +215,13 @@ fun CardListScreen(
                     )
                 }
             }
-            items(s.items, key = { it.card.id }) { item ->
+            items(s.value.items, key = { it.card.id }) { item ->
                 val noteId = item.note.id
                 CardRow(
                     item = item,
                     now = now,
                     selecting = selecting,
-                    selected = noteId in s.selected,
+                    selected = noteId in s.value.selected,
                     onClick = {
                         if (selecting) {
                             vm.toggleSelect(noteId)
@@ -247,37 +238,37 @@ fun CardListScreen(
         }
     }
 
-    if (pickDeck) {
+    if (pickDeck.value) {
         DeckPickerDialog(
-            decks = s.decks,
+            decks = s.value.decks,
             onPick = {
-                queryField = TextFieldValue("")
+                queryField.value = ""
                 vm.setDeck(it.id)
-                pickDeck = false
+                pickDeck.value = false
             },
-            onDismiss = { pickDeck = false },
+            onDismiss = { pickDeck.value = false },
         )
     }
-    if (moveDialog) {
+    if (moveDialog.value) {
         DeckPickerDialog(
-            decks = s.decks.filter { it.id != deck?.id },
+            decks = s.value.decks.filter { it.id != deck?.id },
             onPick = {
                 vm.moveSelected(it.id)
-                moveDialog = false
+                moveDialog.value = false
             },
-            onDismiss = { moveDialog = false },
+            onDismiss = { moveDialog.value = false },
         )
     }
-    if (confirmDelete) {
+    if (confirmDelete.value) {
         ConfirmDialog(
             title = "Удалить записи?",
-            text = "Будет удалено: ${s.selected.size}. Это действие нельзя отменить.",
+            text = "Будет удалено: ${s.value.selected.size}. Это действие нельзя отменить.",
             confirmLabel = "Удалить",
             onConfirm = {
                 vm.deleteSelected()
-                confirmDelete = false
+                confirmDelete.value = false
             },
-            onDismiss = { confirmDelete = false },
+            onDismiss = { confirmDelete.value = false },
         )
     }
 }

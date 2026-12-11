@@ -20,7 +20,6 @@ enum class NoteFilter(
     ALL("Все"),
     NEW("Новые"),
     DUE("Повторить"),
-    NO_IPA("Нет IPA"),
 }
 
 enum class CardSortField(
@@ -106,13 +105,9 @@ class CardListViewModel(
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), CardListUiState())
 
     private fun build(
-//        decks: List<Deck>,
-//        deck: Deck,
-//        all: List<NoteWithCards>,
         src: Source,
         p: Params,
     ): CardListUiState {
-//        var cutoff = StudyQueue.endOfDay(System.currentTimeMillis())
         val deck = src.deck ?: return CardListUiState(decks = src.decks)
         val cutoff = StudyQueue.endOfDay(System.currentTimeMillis())
         val items =
@@ -124,30 +119,18 @@ class CardListViewModel(
                 .filter {
                     when (p.filter) {
                         NoteFilter.ALL -> true
-
-                        //                        NoteFilter.NEW -> it.hasNew
-//                        NoteFilter.DUE -> it.hasDue(cutoff)
                         NoteFilter.NEW -> it.card.state == CardState.NEW
-
                         NoteFilter.DUE -> it.card.state != CardState.NEW && (it.card.dueAt ?: 0L) <= cutoff
-
-                        NoteFilter.NO_IPA -> deck.isLanguage && it.note.ipa.isBlank()
                     }
                 }.filter {
                     p.query.isBlank() ||
                         it.note.front.contains(p.query, ignoreCase = true) ||
                         it.note.back.contains(p.query, ignoreCase = true)
                 }
-//        val sorted =
-//            when (p.sort) {
-//                NoteSort.ALPHA -> filtered.sortedBy { it.note.front.lowercase() }
-//                NoteSort.DUE -> filtered.sortedBy { it.summary?.takeIf { card -> card.state != CardState.NEW }?.dueAt ?: Long.MIN_VALUE }
-//            }
+
         return CardListUiState(
             decks = src.decks,
             deck = deck,
-//            notes = sorted,
-//            total = all.size,
             items = filtered.sortedWith(comparator(p.sort)),
             total = src.all.size,
             totalCards = items.size,

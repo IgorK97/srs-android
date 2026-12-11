@@ -26,13 +26,4 @@ interface CardRepository {
         before: Card,
         reviewLogId: String,
     )
-
-    suspend fun rescheduleNotesToNow(noteIds: Set<String>)
-
-    suspend fun setSchedule(
-        cardId: String,
-        state: CardState,
-        dueAt: Long?,
-        lastReviewedAt: Long?,
-    )
 }

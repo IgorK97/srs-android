@@ -7,9 +7,7 @@ import com.example.srs.domain.utils.DeckType
 import kotlinx.coroutines.flow.Flow
 
 interface DeckRepository {
-    fun observeDecks(): Flow<List<DeckWithCounts>>
-
-    fun observeDeck(id: String): Flow<Deck?>
+    fun getDecks(): Flow<List<DeckWithCounts>>
 
     suspend fun getDeck(id: String): Deck?
 

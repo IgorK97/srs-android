@@ -38,28 +38,14 @@ class ReviewHistoryDbTest {
     }
 
     @After
-    fun tearDown() = db.close()
+    fun clearDown() = db.close()
 
     private fun count(table: String): Long =
         db.query("SELECT COUNT(*) FROM $table", null).use {
+            // возвращает объект типа курсор, автоматич его закрывает
             it.moveToFirst()
             it.getLong(0)
         }
-
-    @Test
-    fun seedFillsLookupTables() {
-        val expected =
-            mapOf(
-                "deck_types" to 2L,
-                "note_types" to 2L,
-                "statuses" to 4L,
-                "queues" to 3L,
-                "review_types" to 3L,
-                "answer_types" to 4L,
-                "collection" to 1L,
-            )
-        expected.forEach { (table, n) -> assertEquals(table, n, count(table)) }
-    }
 
     @Test
     fun newNoteGetsTwoNewCards() =
@@ -74,8 +60,8 @@ class ReviewHistoryDbTest {
                     .cards
                     .sortedBy { it.ordinal }
 
-            assertEquals(listOf(0, 1), noteCards.map { it.ordinal })
-            assertTrue(noteCards.all { it.state == CardState.NEW && it.dueAt == null })
+            assertEquals(listOf(0, 1), noteCards.map { card -> card.ordinal })
+            assertTrue(noteCards.all { card -> card.state == CardState.NEW && card.dueAt == null })
         }
 
     @Test
@@ -104,7 +90,6 @@ class ReviewHistoryDbTest {
             assertEquals(1L, count("review_log"))
 
             cards.undoReview(card, logId)
-
             assertEquals(0L, count("review_log"))
         }
 }

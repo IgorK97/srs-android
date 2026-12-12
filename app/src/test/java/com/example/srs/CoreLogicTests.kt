@@ -58,4 +58,28 @@ class CoreLogicTests {
         assertEquals(16, id.toDbId().size)
         assertEquals(id, id.toDbId().toDomainId())
     }
+
+    @Test
+    fun newCardRatedGoodStartsLearning() {
+        val deck = Deck(name = "d")
+        val newCard =
+            Card(
+                id = "c",
+                noteId = "n",
+                ordinal = 0,
+                state = CardState.NEW,
+                dueAt = null,
+                lastReviewedAt = 0,
+                factor = 2.5,
+                learningStep = 0,
+                intervalMillis = 0,
+                totalReps = 5,
+                lapses = 0,
+                schedulerData = null,
+            )
+        val result = SimpleScheduler().schedule(newCard, Rating.GOOD, deck, now)
+
+        assertEquals(CardState.LEARNING, result.state)
+        assertEquals(now + deck.configuration.learningSteps[2], result.dueAt)
+    }
 }

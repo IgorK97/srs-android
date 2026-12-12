@@ -10,7 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.srs.domain.utils.Rating
-import com.example.srs.ui.Fmt
+import com.example.srs.ui.FormatMethods
 import com.example.srs.ui.study.StudyUiState
 import com.example.srs.ui.utils.LocalSrsColors
 
@@ -35,8 +35,8 @@ fun StudyBottomBar(
                 Rating.entries.forEachIndexed { i, r ->
                     if (i > 0) BarDivider()
                     BarButton(
-                        label = Fmt.ratingLabel(r),
-                        sub = s.intervals[r]?.let { Fmt.intervalLabel(it) },
+                        label = FormatMethods.ratingLabel(r),
+                        sub = s.intervals[r]?.let { FormatMethods.intervalLabel(it) },
                         highlighted = false,
                         onClick = { onRate(r) },
                     )

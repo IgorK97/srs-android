@@ -3,12 +3,17 @@ package com.example.srs.data.db.dao
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
+import androidx.room.RawQuery
 import androidx.room.Transaction
+import androidx.sqlite.db.SupportSQLiteQuery
 import com.example.srs.data.db.dao.rows.CARD_ROW_SELECT
+import com.example.srs.data.db.dao.rows.CardListRow
 import com.example.srs.data.db.dao.rows.CardRow
+import com.example.srs.data.db.dao.rows.DeckTotalsRow
 import com.example.srs.data.db.dao.rows.ReviewDayRow
 import com.example.srs.data.db.dao.rows.StatusCountsRow
 import com.example.srs.data.db.entity.core.CardEntity
+import com.example.srs.data.db.entity.core.NoteEntity
 import com.example.srs.data.db.entity.core.ReviewLogEntity
 import com.example.srs.data.db.entity.lookups.constants.QueueIds
 import com.example.srs.data.db.entity.lookups.constants.ReviewTypeIds
@@ -194,6 +199,16 @@ abstract class CardDao {
         )
         deleteLog(logId)
     }
+
+    @RawQuery(observedEntities = [NoteEntity::class, CardEntity::class])
+    abstract fun observeList(query: SupportSQLiteQuery): Flow<List<CardListRow>>
+
+    // Сколько всего заметок и карточек в колоде (для заголовка экрана)
+    @Query(
+        "SELECT COUNT(DISTINCT n.note_id) AS note_count, COUNT(*) AS card_count " +
+            "FROM cards c JOIN notes n ON n.note_id = c.note_id WHERE n.deck_id = :deckId",
+    )
+    abstract fun observeTotals(deckId: ByteArray): Flow<DeckTotalsRow>
 
     @Query(
         "UPDATE cards SET status_id = ${StatusIds.NEW}, queue_id = ${QueueIds.NEW}, due = NULL, reps = 0, lapses = 0, " +

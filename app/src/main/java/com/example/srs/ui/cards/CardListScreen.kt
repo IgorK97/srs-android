@@ -15,7 +15,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -24,7 +23,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.srs.di.LocalAppContainer
-import com.example.srs.ui.Fmt
+import com.example.srs.domain.models.CardSortField
+import com.example.srs.domain.models.NoteFilter
+import com.example.srs.ui.FormatMethods
 import com.example.srs.ui.cards.components.CardRow
 import com.example.srs.ui.components.*
 import com.example.srs.ui.utils.LocalSrsColors
@@ -47,7 +48,7 @@ fun CardListScreen(
     val sortMenuOpen = remember { mutableStateOf(false) }
     // rememberSaveable???
     val queryField =
-        remember {
+        rememberSaveable {
             mutableStateOf(
                 "",
             )
@@ -92,18 +93,18 @@ fun CardListScreen(
                                 },
                                 singleLine = true,
                                 placeholder = { Text("Поиск") }, // странно, но это считается не данными, а визуальным компонентом
-//                                colors =
-//                                    TextFieldDefaults.colors(
-//                                        focusedContainerColor = Color.Transparent,
-//                                        unfocusedContainerColor = Color.Transparent,
-//                                        focusedIndicatorColor = Color.Transparent,
-//                                        unfocusedIndicatorColor = Color.Transparent,
-//                                        focusedTextColor = Color.White,
-//                                        unfocusedTextColor = Color.White,
-//                                        cursorColor = Color.White,
-//                                        focusedPlaceholderColor = Color.White.copy(alpha = 0.7f),
-//                                        unfocusedPlaceholderColor = Color.White.copy(alpha = 0.7f),
-//                                    ),
+                                colors =
+                                    TextFieldDefaults.colors(
+                                        focusedContainerColor = Color.Transparent,
+                                        unfocusedContainerColor = Color.Transparent,
+                                        focusedIndicatorColor = Color.Transparent,
+                                        unfocusedIndicatorColor = Color.Transparent,
+                                        focusedTextColor = Color.White,
+                                        unfocusedTextColor = Color.White,
+                                        cursorColor = Color.White,
+                                        focusedPlaceholderColor = Color.White.copy(alpha = 0.7f),
+                                        unfocusedPlaceholderColor = Color.White.copy(alpha = 0.7f),
+                                    ),
                             )
                         },
                         navigationIcon = {
@@ -118,9 +119,9 @@ fun CardListScreen(
                 else -> {
                     SrsTopBar(
                         title = {
-                            val notesWord = Fmt.plural(s.value.total, "заметка", "заметки", "заметок")
+                            val notesWord = FormatMethods.plural(s.value.total, "заметка", "заметки", "заметок")
                             val cards = s.value.totalCards
-                            val cardsWord = Fmt.plural(cards, "карточка", "карточки", "карточек")
+                            val cardsWord = FormatMethods.plural(cards, "карточка", "карточки", "карточек")
                             TitleWithSubtitle(
                                 title = deck?.name ?: "Нет колод",
                                 subtitle = "${s.value.total} $notesWord · $cards $cardsWord",

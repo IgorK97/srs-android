@@ -2,6 +2,7 @@ package com.example.srs.data.repository
 
 import androidx.room.withTransaction
 import com.example.srs.data.db.SrsDatabase
+import com.example.srs.data.db.dao.CardListSql
 import com.example.srs.data.db.entity.core.CardEntity
 import com.example.srs.data.db.entity.core.NoteEntity
 import com.example.srs.data.db.entity.lookups.CardTemplates
@@ -16,10 +17,16 @@ import com.example.srs.data.mappers.NoteMapper
 import com.example.srs.data.mappers.toDbId
 import com.example.srs.data.mappers.toDomainId
 import com.example.srs.domain.contracts.repos.NoteRepository
+import com.example.srs.domain.models.CardItem
+import com.example.srs.domain.models.CardList
+import com.example.srs.domain.models.CardSort
 import com.example.srs.domain.models.Note
+import com.example.srs.domain.models.NoteFilter
 import com.example.srs.domain.models.NoteWithCards
+import com.example.srs.domain.services.StudyQueue
 import com.example.srs.domain.utils.newId
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 
 class RoomNoteRepository(
@@ -126,6 +133,36 @@ class RoomNoteRepository(
                     )
                 }
         }
+
+    // пока не смог, как решить проблему с ILIKE в SQLite (не учитывает регистр)
+    override fun observeCardList(
+        deckId: String,
+        filter: NoteFilter,
+        sort: CardSort,
+        query: String,
+    ): Flow<CardList> {
+        val id = deckId.toDbId()
+        val sql = CardListSql.build(id, filter, sort, until = StudyQueue.endOfDay(clock()))
+        return combine(cards.observeList(sql), cards.observeTotals(id)) { rows, totals ->
+            CardList(
+                items =
+                    rows
+                        .map {
+                            CardItem(
+                                NoteMapper.toDomain(it.card),
+                                CardMapper.toDomain(it.card),
+                                it.cardsInNote,
+                            )
+                        }.filter { cardItem ->
+                            query.isBlank() ||
+                                cardItem.note.front.contains(query, ignoreCase = true) ||
+                                cardItem.note.back.contains(query, ignoreCase = true)
+                        },
+                notes = totals.notes,
+                cards = totals.cards,
+            )
+        }
+    }
 
     override suspend fun move(
         ids: Set<String>,

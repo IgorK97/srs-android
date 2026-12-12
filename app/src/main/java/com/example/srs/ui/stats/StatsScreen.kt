@@ -9,6 +9,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -22,7 +23,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.srs.di.LocalAppContainer
 import com.example.srs.domain.models.DayAdded
 import com.example.srs.domain.models.DayReviews
-import com.example.srs.ui.Fmt
+import com.example.srs.ui.FormatMethods
 import com.example.srs.ui.components.*
 import com.example.srs.ui.stats.components.DayBar
 import com.example.srs.ui.stats.components.DayBarChart
@@ -32,6 +33,7 @@ import com.example.srs.ui.stats.components.RangeChips
 import com.example.srs.ui.stats.components.SectionTitle
 import com.example.srs.ui.stats.components.StatLine
 import com.example.srs.ui.utils.LocalSrsColors
+import java.util.Locale
 
 enum class StatsRange(
     val label: String,
@@ -55,7 +57,8 @@ fun StatsScreen(
     val vm: StatsViewModel = viewModel(factory = viewModelFactory { initializer { StatsViewModel(container, deckId) } })
     val s = vm.state.collectAsStateWithLifecycle(initialValue = StatsUiState())
     val c = LocalSrsColors.current
-    val pickDeck = remember { mutableStateOf(false) }
+    val pickDeck = rememberSaveable { mutableStateOf(false) }
+    val range = rememberSaveable { mutableStateOf(StatsRange.MONTH) }
 
     Scaffold(
         containerColor = c.background,
@@ -79,8 +82,8 @@ fun StatsScreen(
             }
             return@Scaffold
         }
-        val reviews = st.reviews.takeLast(s.value.range.days)
-        val added = st.added.takeLast(s.value.range.days)
+        val reviews = st.reviews.takeLast(range.value.days)
+        val added = st.added.takeLast(range.value.days)
         val studyDays = reviews.count { it.total > 0 }
         val totalReviews = reviews.sumOf { it.total }
         val addedTotal = added.sumOf { it.count }
@@ -107,7 +110,7 @@ fun StatsScreen(
                             Box(Modifier.size(12.dp).clip(CircleShape).background(color))
                             Spacer(Modifier.width(8.dp))
                             Text("$name $n", fontSize = 16.sp, modifier = Modifier.weight(1f))
-                            Text(Fmt.percent(n, st.totalCards), fontSize = 14.sp, color = c.onSurfaceVariant)
+                            Text(FormatMethods.percent(n, st.totalCards), fontSize = 14.sp, color = c.onSurfaceVariant)
                         }
                     }
                 }
@@ -115,7 +118,7 @@ fun StatsScreen(
                 Pie(parts.map { it.second to it.third }, Modifier.size(120.dp))
             }
 
-            RangeChips(s.value.range, vm::setRange)
+            RangeChips(range.value) { range.value = it }
             SectionTitle("Повторение карточек")
             Legend(
                 listOf(
@@ -127,19 +130,21 @@ fun StatsScreen(
             DayBarChart(reviews.map { it.toBar() })
             Spacer(Modifier.height(12.dp))
             StatLine("Дней учёбы:", "$studyDays из ${reviews.size}")
-            StatLine("Всего:", "$totalReviews ${Fmt.plural(totalReviews, "повторение", "повторения", "повторений")}")
+            StatLine("Всего:", "$totalReviews ${FormatMethods.plural(totalReviews, "повторение", "повторения", "повторений")}")
+            val avgPerStudyDay = if (studyDays == 0) 0.0 else totalReviews.toDouble() / studyDays
             StatLine(
                 "В среднем в день учёбы:",
-                "${if (studyDays == 0) 0 else totalReviews.toDouble() / studyDays} повторений",
+                "${String.format(Locale.US,"%.1f", avgPerStudyDay)} повторений",
             )
 
             SectionTitle("Добавленные")
             DayBarChart(added.map { it.toBar() })
             Spacer(Modifier.height(12.dp))
-            StatLine("Всего:", "$addedTotal ${Fmt.plural(addedTotal, "карточка", "карточки", "карточек")}")
+            StatLine("Всего:", "$addedTotal ${FormatMethods.plural(addedTotal, "карточка", "карточки", "карточек")}")
+            val avgAdded = if (added.isEmpty()) 0.0 else addedTotal.toDouble() / added.size
             StatLine(
                 "В среднем:",
-                "${if (added.isEmpty()) 0 else addedTotal.toDouble() / added.size} карточек в день",
+                "${String.format(Locale.US, "%.1f", avgAdded)} карточек в день",
             )
         }
     }
@@ -157,7 +162,7 @@ private fun DayReviews.toBar() =
         day = day,
         parts = listOf(review to BlueBar, learn to GreenBar, relearn to RedBar),
         description =
-            "${Fmt.fullDate(day)}\nПовторений: $total" +
+            "${FormatMethods.fullDate(day)}\nПовторений: $total" +
                 if (total > 0) " (повторение $review --- изучение $learn --- переучивание $relearn)" else "",
     )
 
@@ -165,5 +170,5 @@ private fun DayAdded.toBar() =
     DayBar(
         day = day,
         parts = listOf(count to BlueBar),
-        description = "${Fmt.fullDate(day)}\nДобавлено карточек: $count",
+        description = "${FormatMethods.fullDate(day)}\nДобавлено карточек: $count",
     )

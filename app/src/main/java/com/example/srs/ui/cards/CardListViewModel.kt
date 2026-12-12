@@ -3,43 +3,11 @@ package com.example.srs.ui.cards
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.srs.di.AppContainer
-import com.example.srs.domain.models.Card
-import com.example.srs.domain.models.Deck
-import com.example.srs.domain.models.Note
-import com.example.srs.domain.models.NoteWithCards
-import com.example.srs.domain.services.StudyQueue
-import com.example.srs.domain.utils.CardState
+import com.example.srs.domain.models.*
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
-import java.text.Collator
-
-enum class NoteFilter(
-    val label: String,
-) {
-    ALL("Все"),
-    NEW("Новые"),
-    DUE("Повторить"),
-}
-
-enum class CardSortField(
-    val label: String,
-) {
-    TEXT("По тексту"),
-    CREATED("По дате создания"),
-    DUE("По дате повторения"),
-}
-
-data class CardSort(
-    val field: CardSortField = CardSortField.TEXT,
-    val ascending: Boolean = true,
-)
-
-class CardItem(
-    val note: Note,
-    val card: Card,
-    val cardsInNote: Int,
-)
 
 data class CardListUiState(
     val decks: List<Deck> = emptyList(),
@@ -59,119 +27,108 @@ data class SearchParams(
     val filter: NoteFilter = NoteFilter.ALL,
     val sort: CardSort = CardSort(),
     val query: String = "",
-    val searching: Boolean = false,
-    val selected: Set<String> = emptySet(),
 )
 
-class Source(
-    val decks: List<Deck>,
-    val deck: Deck?,
-    val all: List<NoteWithCards>,
-)
-
-@OptIn(ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 class CardListViewModel(
     private val c: AppContainer,
     initialDeckId: String,
 ) : ViewModel() {
-    private val params = MutableStateFlow(SearchParams(initialDeckId))
-    private val source: Flow<Source> =
-        combine(
-            c.deckRepository
-                .getDecks()
-                .map { list -> list.map { it.deck } }
-                .distinctUntilChanged(),
-            params.map { it.deckId }.distinctUntilChanged(),
-            c.settingsRepository.lastStudiedDeckId,
-        )
-            { decks, chosenId, lastStudiedId ->
-                decks to
-                    (
-                        decks.firstOrNull { it.id == chosenId }
-                            ?: decks.firstOrNull { it.id == lastStudiedId }
-                            ?: decks.firstOrNull()
-                    )
-            }.distinctUntilChanged().flatMapLatest { (decks, deck) ->
-                if (deck == null) {
-                    flowOf(Source(decks, null, emptyList()))
-                } else {
-                    c.noteRepository.observeNotes(deck.id).map { Source(decks, deck, it) }
-                }
+    private val deckId = MutableStateFlow(initialDeckId)
+    private val filter = MutableStateFlow(NoteFilter.ALL)
+    private val sort = MutableStateFlow(CardSort())
+    private val query = MutableStateFlow("")
+    private val searching = MutableStateFlow(false)
+    private val selected = MutableStateFlow(emptySet<String>())
+
+    private val debouncedQuery =
+        query
+            .map { it.trim() }
+            .debounce { 300 }
+            .distinctUntilChanged()
+
+    private val request: Flow<SearchParams> =
+        combine(deckId, filter, sort, debouncedQuery)
+        { dId, filter, sort, debQuery -> SearchParams(dId, filter, sort, debQuery) }
+
+    private val decks: Flow<List<Deck>> =
+        c.deckRepository.getDecks().map { list -> list.map { it.deck } }
+
+    private val content: Flow<CardListUiState> =
+        combine(decks, c.settingsRepository.lastStudiedDeckId, request) { decks, lastId, p ->
+            Triple(decks, lastId, p)
+        }.flatMapLatest { (decks, lastId, p) ->
+            val deck =
+                decks.firstOrNull { it.id == p.deckId }
+                    ?: decks.firstOrNull { it.id == lastId }
+                    ?: decks.firstOrNull()
+
+            if (deck == null) {
+                flowOf(CardListUiState(decks = decks))
+            } else {
+                c.noteRepository
+                    .observeCardList(deck.id, p.filter, p.sort, p.query)
+                    .map { list ->
+                        CardListUiState(
+                            decks = decks,
+                            deck = deck,
+                            items = list.items,
+                            total = list.notes,
+                            totalCards = list.cards,
+                            filter = p.filter,
+                            sort = p.sort,
+                        )
+                    }
             }
+        }
 
     val state: StateFlow<CardListUiState> =
-        combine(source, params) { src, p -> build(src, p) }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), CardListUiState())
-
-    private fun build(
-        src: Source,
-        p: SearchParams,
-    ): CardListUiState {
-        val deck = src.deck ?: return CardListUiState(decks = src.decks)
-        val until = StudyQueue.endOfDay(System.currentTimeMillis())
-        val items =
-            src.all.flatMap { nwc ->
-                nwc.cards.map { CardItem(nwc.note, it, nwc.cards.size) }
-            }
-        val filtered =
-            items
-                .filter {
-                    when (p.filter) {
-                        NoteFilter.ALL -> true
-                        NoteFilter.NEW -> it.card.state == CardState.NEW
-                        NoteFilter.DUE -> it.card.state != CardState.NEW && (it.card.dueAt ?: 0L) <= until
-                    }
-                }.filter {
-                    p.query.isBlank() ||
-                        it.note.front.contains(p.query, ignoreCase = true) ||
-                        it.note.back.contains(p.query, ignoreCase = true)
-                }
-
-        return CardListUiState(
-            decks = src.decks,
-            deck = deck,
-            items = filtered.sortedWith(comparator(p.sort)),
-            total = src.all.size,
-            totalCards = items.size,
-            filter = p.filter,
-            sort = p.sort,
-            query = p.query,
-            searching = p.searching,
-            selected = p.selected,
+        combine(content, selected, searching, query) { data, sel, isSearching, q ->
+            data.copy(selected = sel, searching = isSearching, query = q)
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5_000),
+            initialValue = CardListUiState(),
         )
+
+    fun setDeck(id: String) {
+        deckId.value = id
+        query.value = ""
+        selected.value = emptySet()
     }
 
-    fun setDeck(id: String) = params.update { it.copy(deckId = id, selected = emptySet(), query = "") }
-
-    fun setFilter(f: NoteFilter) = params.update { it.copy(filter = f) }
+    fun setFilter(f: NoteFilter) {
+        filter.value = f
+    }
 
     fun setSort(field: CardSortField) =
-        params.update {
-            it.copy(
-                sort =
-                    if (it.sort.field == field) {
-                        it.sort.copy(ascending = !it.sort.ascending)
-                    } else {
-                        CardSort(field, ascending = true)
-                    },
-            )
+        sort.update { cur ->
+            if (cur.field == field) {
+                cur.copy(ascending = !cur.ascending)
+            } else {
+                CardSort(field, ascending = true)
+            }
         }
 
-    fun setQuery(q: String) = params.update { it.copy(query = q) }
+    fun setQuery(q: String) {
+        query.value = q
+    }
 
-    fun setSearching(on: Boolean) = params.update { it.copy(searching = on, query = if (on) it.query else "") }
+    fun setSearching(on: Boolean) {
+        searching.value = on
+        if (!on) query.value = ""
+    }
 
-    fun clearSelection() = params.update { it.copy(selected = emptySet()) }
+    fun clearSelection() {
+        selected.value = emptySet()
+    }
 
-    fun toggleSelect(id: String) =
-        params.update {
-            it.copy(selected = if (id in it.selected) it.selected - id else it.selected + id)
-        }
+    fun toggleSelect(id: String) = selected.update { if (id in it) it - id else it + id }
 
-    fun selectAllVisible() = params.update { p -> p.copy(selected = p.selected + state.value.items.map { it.note.id }) }
+    fun selectAllVisible() = selected.update { it + state.value.items.map { item -> item.note.id } }
 
     fun deleteSelected() {
-        val ids = params.value.selected
+        val ids = selected.value
         viewModelScope.launch {
             c.noteRepository.delete(ids)
             clearSelection()
@@ -179,7 +136,7 @@ class CardListViewModel(
     }
 
     fun moveSelected(deckId: String) {
-        val ids = params.value.selected
+        val ids = selected.value
         viewModelScope.launch {
             c.noteRepository.move(ids, deckId)
             clearSelection()
@@ -187,44 +144,15 @@ class CardListViewModel(
     }
 
     fun generateIpaForSelected() {
-        val ids = params.value.selected
+        val ids = selected.value
         val lang = state.value.deck?.language ?: return
         viewModelScope.launch {
             ids.forEach { id ->
                 val note = c.noteRepository.getNote(id) ?: return@forEach
-                c.noteRepository.update(note.copy(ipa = c.ipaGenerator.generate(note.front, lang)))
+                val ipa = c.ipaGenerator.generate(note.front, lang)
+                c.noteRepository.update(note.copy(ipa = ipa))
             }
             clearSelection()
         }
-    }
-
-    val collator: Collator = Collator.getInstance().apply { strength = Collator.SECONDARY }
-
-    fun compareDue(
-        a: CardItem,
-        b: CardItem,
-        ascending: Boolean,
-    ): Int {
-        val x = if (a.card.state == CardState.NEW) null else a.card.dueAt
-        val y = if (b.card.state == CardState.NEW) null else b.card.dueAt
-        return when {
-            x == null && y == null -> 0
-            x == null -> 1
-            y == null -> -1
-            ascending -> x.compareTo(y)
-            else -> y.compareTo(x)
-        }
-    }
-
-    fun comparator(sort: CardSort): Comparator<CardItem> {
-        val byNote = compareBy<CardItem>({ "it.note.id" }, { it.card.ordinal })
-        val primary: Comparator<CardItem> =
-            when (sort.field) {
-                CardSortField.TEXT -> Comparator { a, b -> collator.compare(a.note.front, b.note.front) }
-                CardSortField.CREATED -> compareBy { it.note.createdAt }
-                CardSortField.DUE -> Comparator { a, b -> compareDue(a, b, sort.ascending) }
-            }
-        val directed = if (sort.ascending || sort.field == CardSortField.DUE) primary else primary.reversed()
-        return directed.then(byNote)
     }
 }

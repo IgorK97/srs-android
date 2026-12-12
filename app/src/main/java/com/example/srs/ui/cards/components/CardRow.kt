@@ -28,9 +28,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.srs.domain.models.CardItem
 import com.example.srs.domain.utils.CardState
-import com.example.srs.ui.Fmt
-import com.example.srs.ui.cards.CardItem
+import com.example.srs.ui.FormatMethods
 import com.example.srs.ui.utils.LocalSrsColors
 import com.example.srs.ui.utils.repeatingCard
 
@@ -49,7 +49,7 @@ fun CardRow(
     val note = item.note
     val reverse = item.cardsInNote > 1 && card.ordinal != 0
     val state = card.state
-    val overdue = Fmt.isOverdue(card, now)
+    val overdue = FormatMethods.isOverdue(card, now)
     val boxColor =
         when {
             state == CardState.NEW -> c.newCards
@@ -104,7 +104,7 @@ fun CardRow(
         }
         Spacer(Modifier.width(8.dp))
         Text(
-            Fmt.dueLabel(card, now),
+            FormatMethods.dueLabel(card, now),
             color = dueColor,
             fontSize = 14.sp,
             textAlign = TextAlign.End,

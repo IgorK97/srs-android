@@ -24,10 +24,10 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.srs.di.LocalAppContainer
 import com.example.srs.domain.models.Deck
 import com.example.srs.domain.utils.StudyMode
-import com.example.srs.ui.FormatMethods
 import com.example.srs.ui.components.*
 import com.example.srs.ui.decks.components.DeckRow
 import com.example.srs.ui.decks.components.MiniFab
+import com.example.srs.ui.utils.FormatMethods
 import com.example.srs.ui.utils.LocalSrsColors
 
 @Composable

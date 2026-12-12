@@ -1,4 +1,4 @@
-package com.example.srs.ui
+package com.example.srs.ui.utils
 
 import com.example.srs.domain.models.Card
 import com.example.srs.domain.services.StudyQueue

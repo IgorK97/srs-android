@@ -25,9 +25,9 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.srs.di.LocalAppContainer
 import com.example.srs.domain.models.CardSortField
 import com.example.srs.domain.models.NoteFilter
-import com.example.srs.ui.FormatMethods
 import com.example.srs.ui.cards.components.CardRow
 import com.example.srs.ui.components.*
+import com.example.srs.ui.utils.FormatMethods
 import com.example.srs.ui.utils.LocalSrsColors
 
 @Composable
@@ -38,7 +38,12 @@ fun CardListScreen(
     onEditNote: (noteId: String, deckId: String) -> Unit,
 ) {
     val container = LocalAppContainer.current
-    val vm: CardListViewModel = viewModel(factory = viewModelFactory { initializer { CardListViewModel(container, deckId) } })
+    val vm: CardListViewModel =
+        viewModel(
+            factory =
+                viewModelFactory
+                { initializer { CardListViewModel(container, deckId) } },
+        )
     val s = vm.state.collectAsStateWithLifecycle()
     val c = LocalSrsColors.current
     val pickDeck = remember { mutableStateOf(false) }
@@ -46,7 +51,6 @@ fun CardListScreen(
     val confirmDelete = remember { mutableStateOf(false) }
     val menuOpen = remember { mutableStateOf(false) }
     val sortMenuOpen = remember { mutableStateOf(false) }
-    // rememberSaveable???
     val queryField =
         rememberSaveable {
             mutableStateOf(

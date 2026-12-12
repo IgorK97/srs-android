@@ -30,7 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.srs.domain.models.CardItem
 import com.example.srs.domain.utils.CardState
-import com.example.srs.ui.FormatMethods
+import com.example.srs.ui.utils.FormatMethods
 import com.example.srs.ui.utils.LocalSrsColors
 import com.example.srs.ui.utils.repeatingCard
 

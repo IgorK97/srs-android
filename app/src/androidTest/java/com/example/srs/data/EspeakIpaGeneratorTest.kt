@@ -16,13 +16,25 @@ class EspeakIpaGeneratorTest {
     private val generator = EspeakIpaGenerator(ApplicationProvider.getApplicationContext())
 
     @Test
-    fun americanAndBritishGiveValidIpa() =
+    fun americanGivesValidIpa() =
         runBlocking {
-            for (lang in Languages.all) {
-                val ipa = generator.generate("contender", lang)
-                assertTrue("Пустая последовательность IPA ${lang.tag}", ipa.startsWith("/") && ipa.length > 3)
-                assertTrue("Невалидный IPA: $ipa", IpaSymbols.isValid(ipa))
-                assertTrue("Нет ударения: $ipa", ipa.contains('ˈ'))
-            }
+            val lang = Languages.americanEnglish
+            val ipa = generator.generate("contender", lang)
+            assertTrue(
+                "Пустая последовательность IPA ${lang.tag}",
+                ipa.startsWith("/") && ipa.length > 3,
+            )
+            assertTrue("Невалидный IPA: $ipa", IpaSymbols.isValid(ipa))
+            assertTrue("Нет ударения: $ipa", ipa.contains('ˈ'))
+        }
+
+    @Test
+    fun britishGivesValidIpa() =
+        runBlocking {
+            val lang = Languages.britishEnglish
+            val ipa = generator.generate("contender", lang)
+            assertTrue("Пустая последовательность IPA ${lang.tag}", ipa.startsWith("/") && ipa.length > 3)
+            assertTrue("Невалидный IPA: $ipa", IpaSymbols.isValid(ipa))
+            assertTrue("Нет ударения: $ipa", ipa.contains('ˈ'))
         }
 }

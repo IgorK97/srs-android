@@ -26,7 +26,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.srs.ui.FormatMethods
+import com.example.srs.ui.utils.FormatMethods
 import com.example.srs.ui.utils.LocalSrsColors
 
 @Composable

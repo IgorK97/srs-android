@@ -29,7 +29,6 @@ data class SearchParams(
     val query: String = "",
 )
 
-@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 class CardListViewModel(
     private val c: AppContainer,
     initialDeckId: String,
@@ -37,9 +36,10 @@ class CardListViewModel(
     private val deckId = MutableStateFlow(initialDeckId)
     private val filter = MutableStateFlow(NoteFilter.ALL)
     private val sort = MutableStateFlow(CardSort())
-    private val query = MutableStateFlow("")
     private val searching = MutableStateFlow(false)
     private val selected = MutableStateFlow(emptySet<String>())
+
+    private val query = MutableStateFlow("")
 
     private val debouncedQuery =
         query

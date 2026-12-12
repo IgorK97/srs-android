@@ -19,14 +19,12 @@ interface DeckDao {
 
     @Query(
         "UPDATE decks SET deck_name = :name, " +
-//                "deck_type_id = :typeId, " +
             "configuration = :config, " +
             "modified = :now, usn = :usn WHERE deck_id = :id",
     )
     suspend fun update(
         id: ByteArray,
         name: String,
-//        typeId: Int,
         config: String,
         now: Long,
         usn: Long,

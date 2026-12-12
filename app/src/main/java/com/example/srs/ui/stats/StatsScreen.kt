@@ -23,7 +23,6 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import com.example.srs.di.LocalAppContainer
 import com.example.srs.domain.models.DayAdded
 import com.example.srs.domain.models.DayReviews
-import com.example.srs.ui.FormatMethods
 import com.example.srs.ui.components.*
 import com.example.srs.ui.stats.components.DayBar
 import com.example.srs.ui.stats.components.DayBarChart
@@ -32,6 +31,7 @@ import com.example.srs.ui.stats.components.Pie
 import com.example.srs.ui.stats.components.RangeChips
 import com.example.srs.ui.stats.components.SectionTitle
 import com.example.srs.ui.stats.components.StatLine
+import com.example.srs.ui.utils.FormatMethods
 import com.example.srs.ui.utils.LocalSrsColors
 import java.util.Locale
 

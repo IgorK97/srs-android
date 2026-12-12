@@ -10,8 +10,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.example.srs.domain.utils.Rating
-import com.example.srs.ui.FormatMethods
 import com.example.srs.ui.study.StudyUiState
+import com.example.srs.ui.utils.FormatMethods
 import com.example.srs.ui.utils.LocalSrsColors
 
 @Composable

@@ -9,7 +9,7 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.abs
 
-object Fmt {
+object FormatMethods {
     private val ru = Locale.forLanguageTag("ru")
     private val fullDateFormat = DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", ru)
     private val shortDateFormat = DateTimeFormatter.ofPattern("d MMM", ru)

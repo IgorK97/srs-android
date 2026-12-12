@@ -6,11 +6,11 @@ import com.example.srs.data.common.Languages
 import com.example.srs.data.ipa.EspeakIpaGenerator
 import com.example.srs.domain.ipa.IpaSymbols
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Проверка, что нативная библиотека и данные собраны правильно (запускать на устройстве/эмуляторе). */
 @RunWith(AndroidJUnit4::class)
 class EspeakIpaGeneratorTest {
     private val generator = EspeakIpaGenerator(ApplicationProvider.getApplicationContext())
@@ -20,9 +20,9 @@ class EspeakIpaGeneratorTest {
         runBlocking {
             for (lang in Languages.all) {
                 val ipa = generator.generate("contender", lang)
-                assertTrue("empty IPA for ${lang.tag}", ipa.startsWith("/") && ipa.length > 3)
-                assertTrue("not IPA: $ipa", IpaSymbols.isValid(ipa))
-                assertTrue("no stress mark: $ipa", ipa.contains('ˈ'))
+                assertTrue("Пустая последовательность IPA ${lang.tag}", ipa.startsWith("/") && ipa.length > 3)
+                assertTrue("Невалидный IPA: $ipa", IpaSymbols.isValid(ipa))
+                assertTrue("Нет ударения: $ipa", ipa.contains('ˈ'))
             }
         }
 }

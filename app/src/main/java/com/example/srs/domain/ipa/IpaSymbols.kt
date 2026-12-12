@@ -107,7 +107,7 @@ object IpaSymbols {
     private val allowedChars: Set<Char> =
         (vowels + diphthongs + consonants + marks)
             .flatMap { it.label.toList() }
-            .toSet() + ' '
+            .toSet() + ' ' + '/'
 
     fun isAllowed(ch: Char): Boolean = ch in allowedChars
 

@@ -12,8 +12,6 @@ enum class DeckType { REGULAR, LANGUAGE }
 
 enum class StudyMode { PLAIN, TRANSCRIPTION }
 
-enum class NoteState { NEW, LEARNING, REPETITION, RELEARNING }
-
 enum class Rating { AGAIN, HARD, GOOD, EASY }
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }

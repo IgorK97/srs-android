@@ -26,7 +26,7 @@ class CoreLogicTests {
     }
 
     @Test
-    fun forgottenReviewCardGoesToRelearningAndLosesEase() {
+    fun forgottenReviewCardGoesToRelearning() {
         val card =
             Card(
                 id = "c",
@@ -52,7 +52,7 @@ class CoreLogicTests {
     }
 
     @Test
-    fun idSurvivesRoundTripThroughDbBlob() {
+    fun idSurvives() {
         val id = newId()
 
         assertEquals(16, id.toDbId().size)

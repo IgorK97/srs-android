@@ -14,6 +14,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class CoreLogicTests {
+    // 1_767_225_600_000
     private val now = 1_700_000_000_000L
 
     @Test

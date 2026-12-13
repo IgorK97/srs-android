@@ -42,7 +42,7 @@ fun IpaField(
         rememberInfiniteTransition(label = "ipa-caret").animateFloat(
             initialValue = 1f,
             targetValue = 0f,
-            animationSpec = infiniteRepeatable(tween(durationMillis = 500, easing = LinearEasing), RepeatMode.Reverse),
+            animationSpec = infiniteRepeatable(tween(durationMillis = 700, easing = LinearEasing), RepeatMode.Reverse),
             label = "ipa-caret-alpha",
         )
     val caretColor = c.onSurface

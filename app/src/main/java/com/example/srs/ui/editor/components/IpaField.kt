@@ -15,10 +15,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -39,13 +37,14 @@ fun IpaField(
     modifier: Modifier = Modifier,
 ) {
     val c = LocalSrsColors.current
-    var layout by remember { mutableStateOf<TextLayoutResult?>(null) }
-    val blink by rememberInfiniteTransition(label = "ipa-caret").animateFloat(
-        initialValue = 1f,
-        targetValue = 0f,
-        animationSpec = infiniteRepeatable(tween(durationMillis = 530, easing = LinearEasing), RepeatMode.Reverse),
-        label = "ipa-caret-alpha",
-    )
+    val layout = remember { mutableStateOf<TextLayoutResult?>(null) }
+    val blink =
+        rememberInfiniteTransition(label = "ipa-caret").animateFloat(
+            initialValue = 1f,
+            targetValue = 0f,
+            animationSpec = infiniteRepeatable(tween(durationMillis = 530, easing = LinearEasing), RepeatMode.Reverse),
+            label = "ipa-caret-alpha",
+        )
     val caretColor = c.onSurface
 
     Row(
@@ -66,20 +65,20 @@ fun IpaField(
                         if (!editing) {
                             onStartEdit()
                         } else {
-                            layout?.let { onCursorChange(it.getOffsetForPosition(pos)) }
+                            layout.value?.let { onCursorChange(it.getOffsetForPosition(pos)) }
                         }
                     }
                 }.drawWithContent {
                     drawContent()
-                    val l = layout
-                    if (editing && l != null && blink > 0.5f) {
+                    val l = layout.value
+                    if (editing && l != null && blink.value > 0.5f) {
                         val pos = cursor.coerceIn(0, l.layoutInput.text.length)
                         val r = l.getCursorRect(pos)
                         drawLine(caretColor, r.topCenter, r.bottomCenter, strokeWidth = 2.dp.toPx())
                     }
                 },
         ) {
-            Text(text, fontSize = 22.sp, onTextLayout = { layout = it })
+            Text(text, fontSize = 22.sp, onTextLayout = { layout.value = it })
         }
         Text("/", fontSize = 22.sp, color = c.onSurfaceVariant)
     }

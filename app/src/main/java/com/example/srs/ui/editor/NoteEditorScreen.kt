@@ -121,7 +121,7 @@ fun NoteEditorScreen(
                 Icon(Icons.Default.ArrowDropDown, null)
             }
 
-            FieldBlock("Лицевая", s.value.front, vm::onFront, onFocused = vm::stopIpaEdit)
+            FieldBlock("Лицевая", s.value.front, { str -> vm.onFront(str) }, onFocused = { vm.stopIpaEdit() })
 
             if (s.value.showIpa) {
                 val startIpaEdit = {
@@ -141,14 +141,14 @@ fun NoteEditorScreen(
                         text = IpaSymbols.strip(s.value.ipa),
                         cursor = s.value.ipaCursor,
                         editing = s.value.ipaEditable,
-                        onCursorChange = vm::ipaSetCursor,
+                        onCursorChange = { intValuePosition -> vm.ipaSetCursor(intValuePosition) },
                         onStartEdit = startIpaEdit,
                     )
                     HorizontalDivider(color = c.onSurface)
                 }
             }
 
-            FieldBlock("Оборотная", s.value.back, vm::onBack, onFocused = vm::stopIpaEdit)
+            FieldBlock("Оборотная", s.value.back, onChange = { str -> vm.onBack(str) }, onFocused = { vm.stopIpaEdit() })
         }
     }
 

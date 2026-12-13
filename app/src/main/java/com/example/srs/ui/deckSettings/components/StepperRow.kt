@@ -48,9 +48,9 @@ fun StepperRow(
     fun commitText() {
         val parsed = textValue.value.toIntOrNull()
         if (parsed != null) {
-            val clamped = parsed.coerceIn(min, max)
-            onChange(clamped)
-            textValue.value = clamped.toString()
+            val coercedValue = parsed.coerceIn(min, max)
+            onChange(coercedValue)
+            textValue.value = coercedValue.toString()
         } else {
             textValue.value = value.toString()
         }

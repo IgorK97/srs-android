@@ -21,7 +21,7 @@ class DeckSettingsViewModel(
     }
 
     // редактирование в памяти, сохранение ниже
-    fun edit(transform: (Deck) -> Deck) = deck.update { deck -> if (deck != null) transform(deck) else null }
+    fun edit(transformDeck: (Deck) -> Deck) = deck.update { deck -> if (deck != null) transformDeck(deck) else null }
 
     fun save(onDone: () -> Unit) {
         val currentDeck = deck.value ?: return

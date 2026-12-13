@@ -2,7 +2,6 @@ package com.example.srs.data.repository
 
 import androidx.room.withTransaction
 import com.example.srs.data.db.SrsDatabase
-import com.example.srs.data.db.entity.lookups.constants.SQL_CHUNK
 import com.example.srs.data.mappers.CardMapper
 import com.example.srs.data.mappers.DeckMapper
 import com.example.srs.data.mappers.toDbId

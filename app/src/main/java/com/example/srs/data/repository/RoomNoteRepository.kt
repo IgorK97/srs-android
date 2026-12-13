@@ -8,7 +8,6 @@ import com.example.srs.data.db.entity.core.NoteEntity
 import com.example.srs.data.db.entity.lookups.CardTemplates
 import com.example.srs.data.db.entity.lookups.constants.DeckTypeIds
 import com.example.srs.data.db.entity.lookups.constants.QueueIds
-import com.example.srs.data.db.entity.lookups.constants.SQL_CHUNK
 import com.example.srs.data.db.entity.lookups.constants.StatusIds
 import com.example.srs.data.db.entity.lookups.constants.Usn
 import com.example.srs.data.mappers.CardMapper

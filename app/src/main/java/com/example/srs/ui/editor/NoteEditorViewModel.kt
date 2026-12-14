@@ -162,7 +162,7 @@ class NoteEditorViewModel(
             try {
                 val base = existing
                 val note =
-                    (base ?: Note(deckId = deck.id, front = "", back = "")).copy(
+                    (base ?: Note(id = noteId, deckId = deck.id, front = "", back = "")).copy(
                         deckId = deck.id,
                         front = st.front.trim(),
                         back = st.back.trim(),
